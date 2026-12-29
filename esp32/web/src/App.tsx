@@ -205,7 +205,7 @@ export function App() {
   return (
     <div class="shell">
       <Header title={title} tag={tab === 'home' ? 'Reimagined' : undefined} subtitle={sub} pill={pill} />
-      <main class="screen">
+      <main class="screen" key={tab}>
         {tab === 'home' && <Home ctl={ctl} />}
         {tab === 'picture' && <Picture ctl={ctl} />}
         {tab === 'layout' && <Layout ctl={ctl} />}

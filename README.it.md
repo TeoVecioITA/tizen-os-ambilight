@@ -1,8 +1,24 @@
-# Tizen OS Ambilight Reimagined
+<h1 align="center">🌈 Tizen OS Ambilight Reimagined</h1>
 
-**Ambilight per le TV Samsung, direttamente dal processore video.** Una striscia LED dietro la TV segue i colori dell'immagine: senza fotocamera e senza splitter HDMI.
+<p align="center">
+  <b>Ambilight per le TV Samsung, direttamente dal processore video.</b><br>
+  Una striscia LED dietro la TV segue i colori dell'immagine: senza fotocamera e senza splitter HDMI.
+</p>
 
-[English](README.md) · **Italiano**
+<p align="center">🇬🇧 <a href="README.md">English</a> · 🇮🇹 <b>Italiano</b></p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
+  <img src="https://img.shields.io/badge/Samsung_Tizen-5.5%2B-1428a0" alt="Samsung Tizen 5.5+">
+  <img src="https://img.shields.io/badge/controller-ESP32-e7352c" alt="ESP32">
+  <img src="https://img.shields.io/badge/lingue-EN_%7C_IT-3dd68c" alt="EN / IT">
+</p>
+
+<p align="center">
+  <a href="#-cosa-aggiunge-reimagined">✨ Novità</a> · <a href="#-schermate">📸 Schermate</a> · <a href="#-hardware">🔧 Hardware</a> · <a href="#-per-cominciare">🚀 Avvio rapido</a> · <a href="#-guida">📖 Guida</a> · <a href="#-tv-supportate">📺 TV</a> · <a href="#-stato">📌 Stato</a>
+</p>
+
+---
 
 <p align="center">
   <img src="docs/assets/hardware/tv-led-strip-installation.webp" width="420" alt="Retro di un televisore con la striscia LED lungo il perimetro">
@@ -13,21 +29,21 @@
 Questo è un fork di [tizen-os-ambilight](https://github.com/exzos28/tizen-os-ambilight) di [exzos28](https://github.com/exzos28), a partire dalla versione 1.6.0. Il progetto, il codice originale e le fotografie sono del suo autore.
 
 > [!IMPORTANT]
-> Reimagined **non ha release pubblicate**: si compila da questo repository. I file delle release del progetto originale e la voce nel catalogo di Apps2Samsung installano il software originale, senza le novità qui sotto. **Nulla di ciò che è stato aggiunto è stato provato su hardware vero** (vedi [stato](#stato)).
+> Reimagined **non ha release pubblicate**: si compila da questo repository. I file delle release del progetto originale e la voce nel catalogo di Apps2Samsung installano il software originale, senza le novità qui sotto. **Nulla di ciò che è stato aggiunto è stato provato su hardware vero** (vedi [stato](#-stato)).
 
-## Cosa aggiunge Reimagined
+## ✨ Cosa aggiunge Reimagined
 
-| | |
+| Funzione | Cosa fa |
 |---|---|
-| **Inglese e italiano** | Web controller e app TV, nella stessa compilazione. Di partenza l'inglese, si cambia dall'interfaccia: scheda *Dispositivo* o prima configurazione; sulla TV ultima voce del menu o primo passo della procedura guidata. |
-| **Stato della connessione** | Riquadro *Stato* nel web controller: server web, Wi-Fi, TV, fotogrammi, uscita LED stimata, salute. Avvisi solo quando qualcosa cambia. |
-| **Niente dati vecchi** | Se il controller non risponde, il web controller dice che lo stato è sconosciuto. |
-| **Rilevamento della TV** | `GET /metrics` riporta `last_discovery_ms`: quando la TV ha cercato il controller l'ultima volta. |
-| **Più chiaro e prudente** | Conferma prima di cambiare rete o pin dati; l'app TV mostra gli errori anche a servizio spento. |
-| **Animazione di apertura** | Una breve intro nel web controller, una volta per sessione, si può saltare, spenta con il movimento ridotto. |
-| **Guida e sito** | Dieci capitoli illustrati con schema di cablaggio, in due lingue. |
+| 🌍 **Inglese e italiano** | Web controller e app TV, nella stessa compilazione. Di partenza l'inglese, si cambia dall'interfaccia: scheda *Dispositivo* o prima configurazione; sulla TV ultima voce del menu o primo passo della procedura guidata. |
+| 📡 **Stato della connessione** | Riquadro *Stato* nel web controller: server web, Wi-Fi, TV, fotogrammi, uscita LED stimata, salute. Avvisi solo quando qualcosa cambia. |
+| 🧹 **Niente dati vecchi** | Se il controller non risponde, il web controller dice che lo stato è sconosciuto. |
+| 🔎 **Rilevamento della TV** | `GET /metrics` riporta `last_discovery_ms`: quando la TV ha cercato il controller l'ultima volta. |
+| 🔒 **Più chiaro e prudente** | Conferma prima di cambiare rete o pin dati; l'app TV mostra gli errori anche a servizio spento. |
+| 🎬 **Animazioni** | Una breve intro e transizioni fluide nel web controller, spente con il movimento ridotto. |
+| 📚 **Guida e sito** | Dieci capitoli illustrati con schema di cablaggio, in due lingue. |
 
-## Schermate
+## 📸 Schermate
 
 Con dati simulati.
 
@@ -44,7 +60,7 @@ Con dati simulati.
   <img src="docs/assets/screens/tv-diagnostics.png" width="49%" alt="App per la TV, schermata Diagnostica">
 </p>
 
-## Come funziona
+## 🧠 Come funziona
 
 ```mermaid
 flowchart LR
@@ -69,7 +85,7 @@ flowchart LR
 
 La TV trova i controller da sola.
 
-## Hardware
+## 🔧 Hardware
 
 | Componente | Cosa prendere |
 |---|---|
@@ -85,9 +101,9 @@ I dati escono da **GPIO 23**, passano dalla resistenza da 330 Ω e vanno alla st
   <img src="docs/assets/img/cablaggio.svg" width="520" alt="Schema di cablaggio">
 </p>
 
-## Per cominciare
+## 🚀 Per cominciare
 
-Servono una TV compatibile ([sotto](#tv-supportate)), i componenti, un saldatore, un multimetro, [PlatformIO](https://platformio.org/install), [Node.js](https://nodejs.org/) (18 o successivo; 24 per l'app TV) e Tizen Studio o VS Code con l'estensione Tizen.
+Servono una TV compatibile ([sotto](#-tv-supportate)), i componenti, un saldatore, un multimetro, [PlatformIO](https://platformio.org/install), [Node.js](https://nodejs.org/) (18 o successivo; 24 per l'app TV) e Tizen Studio o VS Code con l'estensione Tizen.
 
 Su Windows clona in una cartella dal percorso breve, per esempio `C:\ambilight`: con percorsi lunghi la compilazione del firmware fallisce con un fuorviante «No such file or directory».
 
@@ -113,7 +129,7 @@ cd tizen-os-ambilight
 
    Se sulla TV c'è già l'app originale, cancellala prima.
 
-## Guida
+## 📖 Guida
 
 La guida illustrata è fatta di pagine statiche in [`docs/`](docs/). GitHub mostra i file HTML come sorgente, quindi **scarica il repository e apri `docs/it/index.html` nel browser**.
 
@@ -127,7 +143,7 @@ La guida illustrata è fatta di pagine statiche in [`docs/`](docs/). GitHub most
 
 Documentazione tecnica del progetto originale, in inglese: [Architettura](docs/ARCHITECTURE.md) · [Rete e protocollo](docs/NETWORKING.md) · [Hardware](docs/HARDWARE.md) · [Installazione](docs/INSTALL.md) · [Costruzione](docs/BUILDING.md) · [Aggiornamenti](docs/UPDATING.md) · [HyperHDR](docs/HYPERHDR.md) · [Contribuire](docs/CONTRIBUTING.md) · [App TV](tv/README.md) · [Kit UI](packages/ui/README.md) · [Strumenti](tools/README.md)
 
-## TV supportate
+## 📺 TV supportate
 
 L'app si installa da Tizen 5.5 in poi (TV dal 2020). La cattura richiede anche l'hardware di misura dell'immagine che Samsung ha aperto per Hue Sync, quindi non tutti i modelli lo hanno. I dati vengono dalle segnalazioni al progetto originale.
 
@@ -146,7 +162,7 @@ L'app si installa da Tizen 5.5 in poi (TV dal 2020). La cattura richiede anche l
 
 ¹ Dalla [v1.5.0](https://github.com/exzos28/tizen-os-ambilight/releases/tag/v1.5.0), installata con un certificato Partner. Su queste TV l’app legge il video da sé, quindi menu, l’app stessa e video protetti (Netflix, HDMI con HDCP) restano al buio.
 
-## Stato
+## 📌 Stato
 
 - Le novità di Reimagined sono state compilate e provate nel browser con dati simulati. **Nessuna prova su un ESP32, una striscia LED o una TV veri.**
 - L'interfaccia dell'app TV è stata compilata, ma il pacchetto TV completo (`.wgt`, con il servizio .NET) non è mai stato creato.
@@ -154,7 +170,7 @@ L'app si installa da Tizen 5.5 in poi (TV dal 2020). La cattura richiede anche l
 - I documenti tecnici e alcuni messaggi del servizio TV sono solo in inglese.
 - I comandi del controller non richiedono password: tienilo sulla rete di casa, mai esposto a Internet, e cambia la password di aggiornamento predefinita.
 
-## Crediti e licenza
+## 🙏 Crediti e licenza
 
 Progetto originale, codice e fotografie: [exzos28/tizen-os-ambilight](https://github.com/exzos28/tizen-os-ambilight). Distribuito con [licenza MIT](LICENSE), come questo fork.
 
