@@ -89,6 +89,8 @@ I dati escono da **GPIO 23**, passano dalla resistenza da 330 Ω e vanno alla st
 
 Servono una TV compatibile ([sotto](#tv-supportate)), i componenti, un saldatore, un multimetro, [PlatformIO](https://platformio.org/install), [Node.js](https://nodejs.org/) (18 o successivo; 24 per l'app TV) e Tizen Studio o VS Code con l'estensione Tizen.
 
+Su Windows clona in una cartella dal percorso breve, per esempio `C:\ambilight`: con percorsi lunghi la compilazione del firmware fallisce con un fuorviante «No such file or directory».
+
 ```sh
 git clone https://github.com/TeoVecioITA/tizen-os-ambilight
 cd tizen-os-ambilight

@@ -94,6 +94,8 @@ Data goes from **GPIO 23** through the 330 Ω resistor to the strip. Measure the
 
 You need a compatible TV ([below](#supported-tvs)), the parts above, a soldering iron, a multimeter, [PlatformIO](https://platformio.org/install), [Node.js](https://nodejs.org/) (18 or later; 24 for the TV app) and Tizen Studio or VS Code with the Tizen extension.
 
+On Windows, clone into a short folder such as `C:\ambilight`: with long paths the firmware build fails with a misleading "No such file or directory".
+
 ```sh
 git clone https://github.com/TeoVecioITA/tizen-os-ambilight
 cd tizen-os-ambilight
