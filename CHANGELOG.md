@@ -1,5 +1,11 @@
 # tizen-os-ambilight
 
+## 1.7.0
+
+### Minor Changes
+
+- [`45ef028`](https://github.com/exzos28/tizen-os-ambilight/commit/45ef028bc9d8b7b5530f7246b47fad8b92cb0a2e) - Tizen OS Ambilight Reimagined: web controller and TV app in English (default) and Italian, selectable in the interface; detailed connection status with notices in the web controller; `last_discovery_ms` in `GET /metrics`; opening animation in the web controller; website and illustrated guide in both languages in `docs/`.
+
 ## 1.6.0
 
 ### Minor Changes
