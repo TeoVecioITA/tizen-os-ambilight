@@ -7,6 +7,7 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import { configChanged, type Esp32Config, type Esp32Metrics, type Esp32Status, type LedMode, type ResponsePreset } from '@ambilight/protocol';
 import type { Backend } from './data';
+import { errText } from './i18n';
 
 export interface Controller {
   host: string;
@@ -85,7 +86,7 @@ export function useControllers(backend: Backend, hosts: string[] | null, active:
   const ok = (host: string, p: Partial<Controller>) =>
     patch(host, (c) => ({ ...p, failures: 0, lastOkAt: Date.now(), lastSeenAt: Date.now(), error: undefined, present: c.present }));
   const failed = (host: string, e: unknown) =>
-    patch(host, (c) => ({ failures: c.failures + 1, error: e instanceof Error ? e.message : String(e) }));
+    patch(host, (c) => ({ failures: c.failures + 1, error: errText(e) }));
 
   const refresh = useCallback(async (c: Controller) => {
     if (inFlight.current.has(c.host)) return;

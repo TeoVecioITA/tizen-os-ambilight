@@ -13,6 +13,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { Controller } from '../controllers';
 import type { ServiceLink } from '../data';
+import { commandError, hyperHdrError, num, warningText } from '../i18n';
 import { qrEncode } from '../qr';
 import { allReadsFail, controllerRow, controllerTitle, fps, hyperHdrRow, live, noPicture, noPictureText, software, softwareName, stalled, videoPlane } from '../status';
 import { Footer } from '../components/Footer';
@@ -36,42 +37,42 @@ interface Verdict { tone: Tone; title: string; text: string }
 
 /** Same reading of the status as Home's banner and pill (status.ts). */
 function verdict(link: ServiceLink): Verdict {
-  if (link.kind === 'checking') return { tone: 'off', title: 'Checking this TV…', text: 'Asking the Ambilight service' };
+  if (link.kind === 'checking') return { tone: 'off', title: 'Controllo della TV…', text: 'Chiedo al servizio Ambilight' };
   if (link.kind === 'down') {
-    return { tone: 'off', title: 'Can’t check this TV', text: link.reason === 'unavailable' ? 'This TV offers no message ports to reach the service' : 'The Ambilight service is not running. Start it on Home.' };
+    return { tone: 'off', title: 'Impossibile controllare la TV', text: link.reason === 'unavailable' ? 'Questa TV non offre porte di messaggi per raggiungere il servizio' : 'Il servizio Ambilight non è in esecuzione. Avvialo dalla Home.' };
   }
   const c = link.status.capture;
   if (c.state === 'failed') {
     if (c.failure === 'library' || c.failure === 'symbols') {
-      return { tone: 'bad', title: 'This TV does not expose the capture API', text: 'The strip cannot follow the picture here. A static color still works.' };
+      return { tone: 'bad', title: 'La TV non permette la cattura', text: 'Qui la striscia non può seguire l’immagine. Il colore fisso funziona comunque.' };
     }
     if (c.failure === 'hardware' && software(c)) {
-      return { tone: 'bad', title: `${softwareName(c)} keeps failing`, text: `This TV has no hardware capture, and its ${softwareName(c).toLowerCase()} returns errors.${retry(c)}` };
+      return { tone: 'bad', title: `${softwareName(c)}: errori continui`, text: `Questa TV non ha la cattura hardware e la ${softwareName(c).toLowerCase()} restituisce errori.${retry(c)}` };
     }
     if (c.failure === 'hardware') {
-      return { tone: 'bad', title: 'The capture hardware is not ready', text: `The API is there, but the video processor reported an unusable state.${retry(c)}` };
+      return { tone: 'bad', title: 'L’hardware di cattura non è pronto', text: `L’API c’è, ma il processore video segnala uno stato inutilizzabile.${retry(c)}` };
     }
-    return { tone: 'bad', title: 'Capture failed to start', text: `An unexpected error.${retry(c)}` };
+    return { tone: 'bad', title: 'La cattura non è partita', text: `Errore imprevisto.${retry(c)}` };
   }
-  if (stalled(c)) return { tone: 'bad', title: 'Capture stalled', text: `No new frames for ${Math.round((c.lastFrameAgoMs ?? 0) / 1000)} s` };
-  if (noPicture(c)) return { tone: 'off', title: 'This TV is supported (experimental)', text: `Software capture: ${noPictureText(c)}. Play a video and watch the strip.` };
-  if (allReadsFail(c) && software(c)) return { tone: 'warn', title: `${softwareName(c)} returns errors`, text: `Every capture of the picture fails right now (ret=${c.lastBadRet}). The service retries if it goes on.` };
-  if (allReadsFail(c)) return { tone: 'bad', title: 'Capture does not work on this TV', text: `Every read of the screen colors fails (ret=${c.lastBadRet})` };
-  if (c.state === 'running' && software(c)) return { tone: 'ok', title: 'This TV is supported (experimental)', text: videoPlane(c) ? 'Software capture of the video plane works' : 'Software capture of the screen works' };
+  if (stalled(c)) return { tone: 'bad', title: 'La cattura si è bloccata', text: `Nessun nuovo fotogramma da ${Math.round((c.lastFrameAgoMs ?? 0) / 1000)} s` };
+  if (noPicture(c)) return { tone: 'off', title: 'TV supportata (sperimentale)', text: `Cattura software: ${noPictureText(c)}. Avvia un video e guarda la striscia.` };
+  if (allReadsFail(c) && software(c)) return { tone: 'warn', title: `${softwareName(c)}: errori`, text: `Al momento ogni cattura dell’immagine fallisce (ret=${c.lastBadRet}). Se continua, il servizio riprova.` };
+  if (allReadsFail(c)) return { tone: 'bad', title: 'La cattura non funziona su questa TV', text: `Ogni lettura dei colori dello schermo fallisce (ret=${c.lastBadRet})` };
+  if (c.state === 'running' && software(c)) return { tone: 'ok', title: 'TV supportata (sperimentale)', text: videoPlane(c) ? 'La cattura software del video funziona' : 'La cattura software dello schermo funziona' };
   if (c.state === 'running') {
     return c.badReads
-      ? { tone: 'warn', title: 'This TV is supported', text: `Hardware capture works, but ${c.badReads} of ${c.reads} reads per frame fail` }
-      : { tone: 'ok', title: 'This TV is supported', text: 'Hardware screen capture works' };
+      ? { tone: 'warn', title: 'TV supportata', text: `La cattura hardware funziona, ma falliscono ${c.badReads} letture su ${c.reads} per fotogramma` }
+      : { tone: 'ok', title: 'TV supportata', text: 'La cattura hardware dello schermo funziona' };
   }
   if (c.state === 'paused') {
     return c.frames > 0 && c.hw?.ret === 0
-      ? { tone: 'ok', title: 'This TV is supported', text: 'Capture worked; it is paused while the lighting is off' }
-      : { tone: 'off', title: 'Capture is paused', text: 'The lighting is off' };
+      ? { tone: 'ok', title: 'TV supportata', text: 'La cattura ha funzionato; è in pausa finché l’illuminazione è spenta' }
+      : { tone: 'off', title: 'Cattura in pausa', text: 'L’illuminazione è spenta' };
   }
-  return { tone: 'off', title: 'Checking the hardware…', text: 'Capture is starting' };
+  return { tone: 'off', title: 'Controllo dell’hardware…', text: 'La cattura si sta avviando' };
 }
 
-const retry = (c: CaptureStatus) => (c.retryInMs != null ? ` Trying again in ${Math.ceil(c.retryInMs / 1000)} s.` : '');
+const retry = (c: CaptureStatus) => (c.retryInMs != null ? ` Nuovo tentativo tra ${Math.ceil(c.retryInMs / 1000)} s.` : '');
 
 /** The issue form's `result` option, when the status tells; otherwise the reporter picks it. */
 function result(link: ServiceLink): 'Works' | 'Partially works' | "Doesn't work" | null {
@@ -126,12 +127,12 @@ const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`;
 
 function duration(s: number): string {
   const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60);
-  return d ? `${d} d ${h} h` : h ? `${h} h ${m} min` : `${m} min ${s % 60} s`;
+  return d ? `${d} g ${h} h` : h ? `${h} h ${m} min` : `${m} min ${s % 60} s`;
 }
 
 function since(ms: number): string {
-  if (ms < 0) return 'none yet';
-  return ms < 1000 ? `${ms} ms ago` : `${Math.round(ms / 1000)} s ago`;
+  if (ms < 0) return 'mai';
+  return ms < 1000 ? `${ms} ms fa` : `${Math.round(ms / 1000)} s fa`;
 }
 
 // ---------------------------------------------------------------- view
@@ -190,7 +191,7 @@ export function Diagnostics(p: Props) {
       backend.service.setCapture({ delayMs: next }).then((r) => {
         sending.current = false;
         if (!r.ok) {
-          setDelayError(r.error ?? 'The service refused the delay');
+          setDelayError(r.error ? commandError(r.error) : 'Il servizio ha rifiutato il ritardo');
           setDraft(undefined);
         }
       });
@@ -248,91 +249,91 @@ export function Diagnostics(p: Props) {
   const qr = useMemo(() => qrEncode(reportUrl(model, res, reportLog(app, status))), [stable]);
 
   const api = !c ? '—'
-    : c.failure === 'library' ? `${LIBRARY} · not loaded`
-      : c.failure === 'symbols' ? `${LIBRARY} · functions missing`
-        : hw ? `${LIBRARY} · loaded` : LIBRARY;
+    : c.failure === 'library' ? `${LIBRARY} · non caricata`
+      : c.failure === 'symbols' ? `${LIBRARY} · funzioni mancanti`
+        : hw ? `${LIBRARY} · caricata` : LIBRARY;
   const reads = c?.reads != null
-    ? `${c.badReads ?? 0} of ${c.reads} per frame${c.badReads ? ` · last ret ${c.lastBadRet}` : ''}`
+    ? `${c.badReads ?? 0} su ${c.reads} per fotogramma${c.badReads ? ` · ultimo ret ${c.lastBadRet}` : ''}`
     : '—';
 
   return (
     <main class="main diag">
       <header class="header">
         <div class="header-titles">
-          <h1>Diagnostics</h1>
-          <p class="subtitle">What this TV’s hardware reports, and what the outputs report back</p>
+          <h1>Diagnostica</h1>
+          <p class="subtitle">Cosa segnala l’hardware della TV e cosa rispondono le uscite</p>
         </div>
       </header>
 
       <div class="diag-body" ref={body}>
         <div class="diag-col">
           <div data-section="tv">
-            <Card label="This TV" focused={f('tv')}>
+            <Card label="Questa TV" focused={f('tv')}>
               <div class={`diag-verdict ui-tone-${v.tone}`}>
                 <span class="diag-verdict-icon">{v.tone === 'ok' ? <CheckIcon size={26} /> : v.tone === 'off' ? <PulseIcon size={26} /> : v.tone === 'warn' ? <WarnIcon size={26} /> : <ErrorIcon size={26} />}</span>
                 <span class="diag-verdict-text"><h2>{v.title}</h2><span>{v.text}</span></span>
               </div>
               <Facts rows={[
-                ['Model', model ?? '—'],
-                ['TV app', app ?? '—'],
-                ['Service', status ? status.version ?? 'unknown' : '—'],
-                ['Capture API', api],
-                ['Hardware reply', hw ? <span class={hw.ret ? 'diag-bad' : ''}>ret {hw.ret}</span> : '—'],
-                ['Screen', hw ? `${hw.fullW}×${hw.fullH}` : '—'],
-                ['Measuring', hw ? `${hw.blocks} slots · ${hw.blockW}×${hw.blockH} px · ${hw.delayMs} ms${hw.delayMs !== hw.hwDelayMs ? ` (asks ${hw.hwDelayMs} ms)` : ''}` : '—'],
-                ['Frame time', c?.frameMs != null ? `${c.frameMs} ms · ${fps(c)} fps · ${c.frames} frames` : '—'],
-                ['Failed reads', <span class={c?.badReads ? 'diag-warn' : ''}>{reads}</span>],
-                ...(c?.state === 'failed' ? [['Attempts', `${c.failedAttempts}${c.retryInMs != null ? ` · next in ${Math.ceil(c.retryInMs / 1000)} s` : ''}`] as Fact] : []),
-                ...(c?.error ? [['Error', <span class="diag-bad diag-wrap">{c.error}</span>] as Fact] : []),
+                ['Modello', model ?? '—'],
+                ['App TV', app ?? '—'],
+                ['Servizio', status ? status.version ?? 'sconosciuta' : '—'],
+                ['API di cattura', api],
+                ['Risposta hardware', hw ? <span class={hw.ret ? 'diag-bad' : ''}>ret {hw.ret}</span> : '—'],
+                ['Schermo', hw ? `${hw.fullW}×${hw.fullH}` : '—'],
+                ['Misura', hw ? `${hw.blocks} punti · ${hw.blockW}×${hw.blockH} px · ${hw.delayMs} ms${hw.delayMs !== hw.hwDelayMs ? ` (HW: ${hw.hwDelayMs} ms)` : ''}` : '—'],
+                ['Tempo fotogramma', c?.frameMs != null ? `${c.frameMs} ms · ${fps(c)} fps · totale ${c.frames}` : '—'],
+                ['Letture fallite', <span class={c?.badReads ? 'diag-warn' : ''}>{reads}</span>],
+                ...(c?.state === 'failed' ? [['Tentativi', `${c.failedAttempts}${c.retryInMs != null ? ` · prossimo tra ${Math.ceil(c.retryInMs / 1000)} s` : ''}`] as Fact] : []),
+                ...(c?.error ? [['Errore', <span class="diag-bad diag-wrap">{c.error}</span>] as Fact] : []),
               ]} />
             </Card>
           </div>
 
           <div data-section="timing">
-            <Card title="Capture timing" focused={f('timing')} adjusting={f('timing') && editing}>
+            <Card title="Tempi di cattura" focused={f('timing')} adjusting={f('timing') && editing}>
               <Timing settings={cs} status={status} chosen={chosen} editing={f('timing') && editing} error={delayError} />
             </Card>
           </div>
 
           <div data-section="settings">
-            <Card title="Output settings" focused={f('settings')}
-              aside={status && <span class="diag-muted">{status.outputs.source === 'saved' ? 'Saved on the TV' : 'res/ambilight.json'}</span>}>
+            <Card title="Impostazioni uscite" focused={f('settings')}
+              aside={status && <span class="diag-muted">{status.outputs.source === 'saved' ? 'Salvate sulla TV' : 'res/ambilight.json'}</span>}>
               {!status ? <p class="diag-muted">—</p>
                 : status.configWarnings.length
-                  ? <ul class="diag-warnings">{status.configWarnings.map((w) => <li key={w}>{w}</li>)}</ul>
-                  : <p class="diag-note">No problems in the settings in effect.</p>}
+                  ? <ul class="diag-warnings">{status.configWarnings.map((w) => <li key={w}>{warningText(w)}</li>)}</ul>
+                  : <p class="diag-note">Nessun problema nelle impostazioni in uso.</p>}
             </Card>
           </div>
         </div>
 
         <div class="diag-col">
           <div data-section="preview">
-            <Card label="Live preview" focused={f('preview')} class="diag-preview">
-              <LivePreview rgb={c?.rgb} h={c?.h} v={c?.v} live={!!c && live(c)} config={lead} width={420} />
+            <Card label="Anteprima dal vivo" focused={f('preview')} class="diag-preview">
+              <LivePreview rgb={c?.rgb} h={c?.h} v={c?.v} live={!!c && live(c)} config={lead} width={400} />
               <div class="diag-preview-text">
-                <h2>Live preview</h2>
-                <p class="diag-muted">Inner bands: what the TV samples. Dots: what the {lead ? `${lead.num_leds} ` : ''}LEDs show.</p>
-                {c && videoPlane(c) && <p class="diag-muted">Software capture sees only video: this screen and the test patterns stay dark.</p>}
+                <h2>Anteprima dal vivo</h2>
+                <p class="diag-muted">Fasce interne: ciò che la TV legge. Punti: ciò che mostrano i {lead ? `${lead.num_leds} ` : ''}LED.</p>
+                {c && videoPlane(c) && <p class="diag-muted">La cattura software vede solo il video: questa schermata e le immagini di prova restano scure.</p>}
                 <span class="ui-num diag-fps">{c && live(c) ? `${fps(c)} fps` : '—'}</span>
-                <Button tabIndex={-1} focused={f('preview')}>Test pattern</Button>
+                <Button tabIndex={-1} focused={f('preview')}>Immagini di prova</Button>
               </div>
             </Card>
           </div>
 
           <div data-section="outputs">
-            <Card title="Outputs" focused={f('outputs')}>
+            <Card title="Uscite" focused={f('outputs')}>
               <Outputs link={link} controllers={controllers} prev={hist.current.prev} />
             </Card>
           </div>
 
           <div data-section="report">
-            <Card label="Report this TV" focused={f('report')} class="diag-report">
+            <Card label="Segnala questa TV" focused={f('report')} class="diag-report">
               {qr ? <QrCode modules={qr} /> : null}
               <div class="diag-report-text">
-                <h2>Report this TV</h2>
+                <h2>Segnala questa TV</h2>
                 {qr
-                  ? <p>Scan with a phone: a GitHub report opens with the model{res ? ', the result' : ''} and the values on this screen filled in. It helps other owners of this model.</p>
-                  : <p>Open github.com/exzos28/tizen-os-ambilight/issues, choose “TV compatibility report” and paste the values on this screen.</p>}
+                  ? <p>Inquadra col telefono: si apre una segnalazione GitHub (in inglese) con modello{res ? ', risultato' : ''} e valori di questa schermata già compilati. Aiuta chi ha il tuo stesso modello.</p>
+                  : <p>Apri github.com/exzos28/tizen-os-ambilight/issues, scegli “TV compatibility report” e copia i valori di questa schermata.</p>}
                 <span class="diag-url">github.com/exzos28/tizen-os-ambilight</span>
               </div>
             </Card>
@@ -341,22 +342,22 @@ export function Diagnostics(p: Props) {
       </div>
 
       <Footer>
-        <KeyHint k="▲▼">Sections, scroll</KeyHint>
-        {focus === 'preview' && <KeyHint k="OK">Test pattern</KeyHint>}
+        <KeyHint k="▲▼">Sezioni, scorri</KeyHint>
+        {focus === 'preview' && <KeyHint k="OK">Immagini di prova</KeyHint>}
         {focus === 'timing' && cs && (editing
-          ? <><KeyHint k="◀▶">Delay</KeyHint><KeyHint k="OK">Done</KeyHint></>
-          : <KeyHint k="OK">Change the delay</KeyHint>)}
+          ? <><KeyHint k="◀▶">Ritardo</KeyHint><KeyHint k="OK">Fine</KeyHint></>
+          : <KeyHint k="OK">Cambia il ritardo</KeyHint>)}
         {!editing && <KeyHint k="◀">Menu</KeyHint>}
         {!editing && <KeyHint k="↩">Menu</KeyHint>}
-        <span class="footer-note">Updates every second · the event log is in tools/server.py</span>
+        <span class="footer-note">Si aggiorna ogni secondo · il registro eventi è in tools/server.py</span>
       </Footer>
     </main>
   );
 }
 
-/** "Default · 35 ms" or "35 ms". */
+/** "Predefinito · 35 ms" or "35 ms". */
 const delayName = (d: number | null, settings: CaptureSettingsStatus) =>
-  d === null ? `Default · ${settings.defaultDelayMs} ms` : `${d} ms`;
+  d === null ? `Predefinito · ${settings.defaultDelayMs} ms` : `${d} ms`;
 
 /**
  * The frame rate a delay gives: delay × batches per frame (points / slots), from the hardware
@@ -364,7 +365,7 @@ const delayName = (d: number | null, settings: CaptureSettingsStatus) =>
  */
 function fpsAt(delayMs: number, c: CaptureStatus | undefined): string | null {
   if (!c?.hw || !c.reads || c.hw.blocks < 1) return null;
-  return (1000 / (delayMs * Math.ceil(c.reads / c.hw.blocks))).toFixed(1);
+  return num(1000 / (delayMs * Math.ceil(c.reads / c.hw.blocks)), 1);
 }
 
 function Timing({ settings, status, chosen, editing, error }: {
@@ -376,13 +377,13 @@ function Timing({ settings, status, chosen, editing, error }: {
 }) {
   if (!status) return <p class="diag-muted">—</p>;
   if (!settings || chosen === undefined) {
-    return <p class="diag-note">The running service is older than this app and can’t change the delay. Restart the TV to update it.</p>;
+    return <p class="diag-note">Il servizio in esecuzione è più vecchio dell’app e non può cambiare il ritardo. Riavvia la TV per aggiornarlo.</p>;
   }
   const ms = chosen ?? settings.defaultDelayMs;
   const rate = fpsAt(ms, status.capture);
   return (
     <div class="diag-timing">
-      <p class="diag-note">How long the video processor measures each spot. Raise it if single LEDs jump or pulse on a still picture; a longer delay lowers the frame rate.</p>
+      <p class="diag-note">Per quanto tempo il processore video misura ogni punto. Aumentalo se singoli LED sfarfallano con un’immagine ferma; un ritardo più lungo riduce gli fps.</p>
       <div class={`diag-timing-value${editing ? ' editing' : ''}`} data-testid="capture-delay">
         <span class={`diag-arrow${editing ? ' on' : ''}`} aria-hidden="true">◀</span>
         <span class="ui-num">{delayName(chosen, settings)}</span>
@@ -390,9 +391,9 @@ function Timing({ settings, status, chosen, editing, error }: {
         {rate && <span class="diag-muted ui-num">≈ {rate} fps</span>}
       </div>
       <Facts rows={[
-        ['In use', `${settings.delayMs} ms · ${settings.source === 'saved' ? 'saved on the TV' : settings.source === 'model' ? 'default for this model' : 'default'}`],
-        ['This TV’s default', `${settings.defaultDelayMs} ms${settings.model ? ` · ${settings.model}` : ''}`],
-        ...(error ? [['Error', <span class="diag-bad diag-wrap">{error}</span>] as Fact] : []),
+        ['In uso', `${settings.delayMs} ms · ${settings.source === 'saved' ? 'salvato sulla TV' : settings.source === 'model' ? 'predefinito del modello' : 'predefinito'}`],
+        ['Predefinito TV', `${settings.defaultDelayMs} ms${settings.model ? ` · ${settings.model}` : ''}`],
+        ...(error ? [['Errore', <span class="diag-bad diag-wrap">{error}</span>] as Fact] : []),
       ]} />
     </div>
   );
@@ -417,10 +418,10 @@ function Outputs({ link, controllers, prev }: { link: ServiceLink; controllers: 
   const hrow = hyperHdrRow(link);
 
   return (
-    <StatusList label="Outputs">
-      {!esp ? <StatusLine tone="off" title="LED controller" detail="—" value="—" />
-        : !esp.enabled ? <StatusLine tone="off" title="LED controllers" detail="Turned off in the output settings" value="Off" />
-          : !listed.length ? <StatusLine tone="warn" title="LED controller" detail="Searching the network" value="Not found" /> : null}
+    <StatusList label="Uscite">
+      {!esp ? <StatusLine tone="off" title="Controller LED" detail="—" value="—" />
+        : !esp.enabled ? <StatusLine tone="off" title="Controller LED" detail="Disattivati nelle impostazioni uscite" value="Disattivati" />
+          : !listed.length ? <StatusLine tone="warn" title="Controller LED" detail="Ricerca in rete" value="Non trovato" /> : null}
       {listed.map((x, i) => {
         const row = controllerRow(x, controllerTitle(i, listed.length), status, prev);
         const m = x.metrics;
@@ -428,11 +429,11 @@ function Outputs({ link, controllers, prev }: { link: ServiceLink; controllers: 
           <div key={x.host} class="diag-output">
             <StatusLine tone={row.tone} title={row.title} detail={row.detail} value={row.value} />
             <Facts rows={[
-              ['Firmware', x.status ? `${x.status.version} · ${x.status.mode === 'AP' ? 'setup hotspot' : `Wi-Fi ${x.status.ssid} ${x.status.rssi} dBm`}` : '—'],
-              ['Uptime', m ? duration(m.uptime_s) : '—'],
-              ['Heap', m ? `${kb(m.heap_free)} free · lowest ${kb(m.heap_min)} · of ${kb(m.heap_total)}` : '—'],
-              ['Frames received', m ? `${m.frames_rx} · last ${since(m.last_frame_ms)}` : '—'],
-              ...(x.error ? [['Last error', <span class="diag-bad diag-wrap">{x.error}</span>] as Fact] : []),
+              ['Firmware', x.status ? `${x.status.version} · ${x.status.mode === 'AP' ? 'hotspot di configurazione' : `Wi-Fi ${x.status.ssid} ${x.status.rssi} dBm`}` : '—'],
+              ['Acceso da', m ? duration(m.uptime_s) : '—'],
+              ['Memoria', m ? `${kb(m.heap_free)} liberi · minimo ${kb(m.heap_min)} · su ${kb(m.heap_total)}` : '—'],
+              ['Dati ricevuti', m ? `${m.frames_rx} · ultimo: ${since(m.last_frame_ms)}` : '—'],
+              ...(x.error ? [['Ultimo errore', <span class="diag-bad diag-wrap">{x.error}</span>] as Fact] : []),
             ]} />
           </div>
         );
@@ -440,8 +441,8 @@ function Outputs({ link, controllers, prev }: { link: ServiceLink; controllers: 
       {esp?.enabled && (
         <div class="diag-output">
           <Facts rows={[
-            ['TV sent', `${esp.framesSent} frames · ${esp.sendErrors} failed`],
-            ...(esp.lastError ? [['Send error', <span class="diag-bad diag-wrap">{esp.lastError}</span>] as Fact] : []),
+            ['Inviati dalla TV', `${esp.framesSent} · falliti ${esp.sendErrors}`],
+            ...(esp.lastError ? [['Errore di invio', <span class="diag-bad diag-wrap">{esp.lastError}</span>] as Fact] : []),
           ]} />
         </div>
       )}
@@ -449,9 +450,9 @@ function Outputs({ link, controllers, prev }: { link: ServiceLink; controllers: 
         <StatusLine tone={hrow.tone} title={hrow.title} detail={hrow.detail} value={hrow.value} />
         {hh?.enabled && (
           <Facts rows={[
-            ['Connection', hh.connected ? 'open' : 'closed'],
-            ['Replies', String(hh.replies)],
-            ...(hh.lastError ? [['Last error', <span class="diag-bad diag-wrap">{hh.lastError}</span>] as Fact] : []),
+            ['Connessione', hh.connected ? 'aperta' : 'chiusa'],
+            ['Risposte', String(hh.replies)],
+            ...(hh.lastError ? [['Ultimo errore', <span class="diag-bad diag-wrap">{hyperHdrError(hh.lastError)}</span>] as Fact] : []),
           ]} />
         )}
       </div>
@@ -473,7 +474,7 @@ function QrCode({ modules }: { modules: boolean[][] }) {
     }
   });
   return (
-    <svg class="diag-qr" viewBox={`0 0 ${n} ${n}`} shape-rendering="crispEdges" role="img" aria-label="QR code of the report link">
+    <svg class="diag-qr" viewBox={`0 0 ${n} ${n}`} shape-rendering="crispEdges" role="img" aria-label="Codice QR del link per la segnalazione">
       <rect width={n} height={n} fill="#fff" />
       <path d={d} fill="#000" />
     </svg>

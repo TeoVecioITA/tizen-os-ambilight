@@ -4,6 +4,7 @@
 import { type Controller, unreachable } from './controllers';
 import { type CaptureStatus, type Esp32OutputStatus, type HyperHdrOutputStatus, LedMode, type ServiceStatus } from '@ambilight/protocol';
 import type { ServiceLink } from './data';
+import { hyperHdrError, num, warningText } from './i18n';
 
 export type Tone = 'ok' | 'warn' | 'bad' | 'off';
 
@@ -12,6 +13,8 @@ export interface Row {
   detail: string;
   value: string;
   tone: Tone;
+  /** The controller reports that frames are arriving. */
+  streaming?: boolean;
 }
 
 export interface Problem {
@@ -22,7 +25,7 @@ export interface Problem {
   detail?: string;
   hints?: string[];
   action?: 'start' | 'search';
-  /** The problem concerns a controller: offer "Controller details". */
+  /** The problem concerns a controller: offer "Dettagli controller". */
   controller?: boolean;
 }
 
@@ -31,16 +34,17 @@ const STALL_MS = 2000;
 /** A controller that got a UDP frame within this window is receiving. */
 const RECEIVING_MS = 2000;
 
-export const fps = (c: CaptureStatus) => (c.frameMs && c.frameMs > 0 ? (1000 / c.frameMs).toFixed(1) : '0');
+export const fpsValue = (c: CaptureStatus) => (c.frameMs && c.frameMs > 0 ? 1000 / c.frameMs : 0);
+export const fps = (c: CaptureStatus) => (fpsValue(c) ? num(fpsValue(c), 1) : '0');
 
 const ago = (ms: number) => {
   const s = Math.max(0, Math.round(ms / 1000));
-  if (s < 60) return `${s} s ago`;
+  if (s < 60) return `${s} s fa`;
   const m = Math.round(s / 60);
-  return m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`;
+  return m < 60 ? `${m} min fa` : `${Math.round(m / 60)} h fa`;
 };
 
-const retry = (c: CaptureStatus) => (c.retryInMs != null ? `retry in ${Math.ceil(c.retryInMs / 1000)} s` : '');
+const retry = (c: CaptureStatus) => (c.retryInMs != null ? `nuovo tentativo tra ${Math.ceil(c.retryInMs / 1000)} s` : '');
 
 export const stalled = (c: CaptureStatus) => c.state === 'running' && (c.lastFrameAgoMs ?? 0) > STALL_MS;
 
@@ -48,8 +52,8 @@ export const stalled = (c: CaptureStatus) => c.state === 'running' && (c.lastFra
 export const videoPlane = (c: CaptureStatus) => c.backend === 'videoPlane';
 /** A software capture is the primary one: the video plane, or the screen capture on a TV with neither of the others. */
 export const software = (c: CaptureStatus) => c.backend === 'videoPlane' || c.backend === 'screen';
-/** "Video capture" / "Screen capture", for texts about the software capture in use. */
-export const softwareName = (c: CaptureStatus) => (c.backend === 'screen' ? 'Screen capture' : 'Video capture');
+/** "Cattura video" / "Cattura dello schermo" (both feminine), for texts about the software capture in use. */
+export const softwareName = (c: CaptureStatus) => (c.backend === 'screen' ? 'Cattura dello schermo' : 'Cattura video');
 /** Software-capture codes in the status that mean "no picture right now", not an error (tv/service/VideoPlaneCapture.cs). */
 const NO_PICTURE = -1;
 const PROTECTED = -4;
@@ -61,9 +65,9 @@ export const noPicture = (c: CaptureStatus) =>
   software(c) && c.state === 'running' && c.reads != null && c.reads > 0 && (c.badReads ?? 0) >= c.reads
   && (c.lastBadRet === NO_PICTURE || c.lastBadRet === PROTECTED);
 export const noPictureText = (c: CaptureStatus) =>
-  c.lastBadRet === PROTECTED ? 'Protected video: the TV keeps it from apps'
-    : c.backend === 'screen' ? 'No signal right now'
-      : 'No video right now (a menu or an app is on screen)';
+  c.lastBadRet === PROTECTED ? 'Video protetto: la TV non lo mostra alle app'
+    : c.backend === 'screen' ? 'Nessun segnale al momento'
+      : 'Nessun video al momento (sullo schermo c’è un menu o un’app)';
 
 export const allReadsFail = (c: CaptureStatus) =>
   c.state === 'running' && c.reads != null && c.reads > 0 && (c.badReads ?? 0) >= c.reads && !noPicture(c);
@@ -72,43 +76,43 @@ export const allReadsFail = (c: CaptureStatus) =>
 export const live = (c: CaptureStatus) => c.state === 'running' && !stalled(c) && !allReadsFail(c) && !noPicture(c);
 
 export function captureRow(link: ServiceLink, compact: boolean): Row {
-  const title = 'Screen capture';
-  if (link.kind === 'checking') return { title, detail: 'Asking the service…', value: '—', tone: 'off' };
-  if (link.kind === 'down') return { title, detail: 'The service is not running', value: '—', tone: 'off' };
+  const title = 'Cattura schermo';
+  if (link.kind === 'checking') return { title, detail: 'Chiedo al servizio…', value: '—', tone: 'off' };
+  if (link.kind === 'down') return { title, detail: 'Il servizio non è in esecuzione', value: '—', tone: 'off' };
   const c = link.status.capture;
   const hw = c.hw ? `${c.hw.fullW}×${c.hw.fullH}` : '';
   switch (c.state) {
     case 'waiting':
-      return { title, detail: 'Waiting for the service', value: 'Starting', tone: 'off' };
+      return { title, detail: 'In attesa del servizio', value: 'Avvio', tone: 'off' };
     case 'starting':
       return {
-        title, value: 'Starting', tone: 'warn',
-        detail: c.hw ? `Hardware found (${hw}, ${c.hw.blocks} slots), waiting for the first frame` : 'Initialising…',
+        title, value: 'Avvio', tone: 'warn',
+        detail: c.hw ? `Hardware trovato (${hw}, ${c.hw.blocks} punti alla volta), in attesa del primo fotogramma` : 'Inizializzazione…',
       };
     case 'paused':
-      return { title, detail: 'Lighting is off', value: 'Paused', tone: 'off' };
+      return { title, detail: 'Illuminazione spenta', value: 'In pausa', tone: 'off' };
     case 'failed':
       return {
-        title, value: c.failure === 'hardware' ? 'Not ready' : 'Not available', tone: 'bad',
-        detail: [c.failure === 'hardware' ? 'Hardware not ready' : 'Not available on this TV', retry(c)].filter(Boolean).join(' · '),
+        title, value: c.failure === 'hardware' ? 'Non pronta' : 'Non disponibile', tone: 'bad',
+        detail: [c.failure === 'hardware' ? 'Hardware non pronto' : 'Non disponibile su questa TV', retry(c)].filter(Boolean).join(' · '),
       };
     case 'running': {
-      if (stalled(c)) return { title, detail: `No new frames for ${Math.round((c.lastFrameAgoMs ?? 0) / 1000)} s`, value: 'Stalled', tone: 'bad' };
-      if (noPicture(c)) return { title, detail: `Software capture · ${noPictureText(c)}`, value: 'No picture', tone: 'off' };
-      if (allReadsFail(c)) return { title, detail: `${software(c) ? softwareName(c) : 'The hardware'} returns errors (ret=${c.lastBadRet})`, value: 'Failing', tone: 'bad' };
-      if (software(c)) return { title, detail: `Software capture (experimental) · ${fps(c)} fps`, value: 'Working', tone: 'ok' };
-      const reads = c.badReads ? `${c.badReads} of ${c.reads} reads failed (ret=${c.lastBadRet})` : 'no failed reads';
+      if (stalled(c)) return { title, detail: `Nessun nuovo fotogramma da ${Math.round((c.lastFrameAgoMs ?? 0) / 1000)} s`, value: 'Bloccata', tone: 'bad' };
+      if (noPicture(c)) return { title, detail: `Cattura software · ${noPictureText(c)}`, value: 'Senza immagine', tone: 'off' };
+      if (allReadsFail(c)) return { title, detail: `${software(c) ? softwareName(c) : 'L’hardware'} restituisce errori (ret=${c.lastBadRet})`, value: 'Errori', tone: 'bad' };
+      if (software(c)) return { title, detail: `Cattura software (sperimentale) · ${fps(c)} fps`, value: 'Attiva', tone: 'ok' };
+      const reads = c.badReads ? `letture fallite: ${c.badReads} su ${c.reads} (ret=${c.lastBadRet})` : 'nessuna lettura fallita';
       return {
-        title, value: 'Working', tone: c.badReads ? 'warn' : 'ok',
+        title, value: 'Attiva', tone: c.badReads ? 'warn' : 'ok',
         detail: [compact ? `${fps(c)} fps` : hw, reads].filter(Boolean).join(' · '),
       };
     }
   }
-  return { title, detail: `Unknown state: ${String(c.state)}`, value: '—', tone: 'off' };
+  return { title, detail: `Stato sconosciuto: ${String(c.state)}`, value: '—', tone: 'off' };
 }
 
 export function controllerTitle(i: number, count: number) {
-  return count > 1 ? `LED controller ${i + 1}` : 'LED controller';
+  return count > 1 ? `Controller LED ${i + 1}` : 'Controller LED';
 }
 
 /**
@@ -117,51 +121,51 @@ export function controllerTitle(i: number, count: number) {
  */
 export function controllerRow(c: Controller, title: string, status: ServiceStatus | null, prev: ServiceStatus | null): Row {
   const detail = `ESP32 · ${c.host}`;
-  if (!c.present) return { title, detail: `Searching · last seen ${ago(Date.now() - c.lastSeenAt)}`, value: 'Not found', tone: 'warn' };
-  if (unreachable(c)) return { title, detail, value: 'Not answering', tone: 'warn' };
-  if (!c.config) return { title, detail, value: 'Connecting', tone: 'off' };
-  if (!c.config.power) return { title, detail, value: 'Off', tone: 'off' };
-  if (c.config.led_mode === LedMode.plain) return { title, detail, value: 'Static color', tone: 'ok' };
+  if (!c.present) return { title, detail: `Ricerca in corso · visto ${ago(Date.now() - c.lastSeenAt)}`, value: 'Non trovato', tone: 'warn' };
+  if (unreachable(c)) return { title, detail, value: 'Non risponde', tone: 'warn' };
+  if (!c.config) return { title, detail, value: 'Connessione…', tone: 'off' };
+  if (!c.config.power) return { title, detail, value: 'Spento', tone: 'off' };
+  if (c.config.led_mode === LedMode.plain) return { title, detail, value: 'Colore fisso', tone: 'ok' };
 
   const capturing = status != null && live(status.capture);
   const m = c.metrics;
   if (m && typeof m.last_frame_ms === 'number') {
-    if (m.last_frame_ms >= 0 && m.last_frame_ms < RECEIVING_MS) return { title, detail, value: 'Streaming', tone: 'ok' };
-    return capturing ? { title, detail, value: 'No frames', tone: 'warn' } : { title, detail, value: 'Waiting', tone: 'off' };
+    if (m.last_frame_ms >= 0 && m.last_frame_ms < RECEIVING_MS) return { title, detail, value: 'In ricezione', tone: 'ok', streaming: true };
+    return capturing ? { title, detail, value: 'Nessun dato', tone: 'warn' } : { title, detail, value: 'In attesa', tone: 'off' };
   }
   const e: Esp32OutputStatus | undefined = status?.esp32;
   const p: Esp32OutputStatus | undefined = prev?.esp32;
   if (e?.enabled) {
     const before = p?.enabled ? p : { framesSent: 0, sendErrors: 0 };
-    if (e.sendErrors > before.sendErrors) return { title, detail: `Sending fails: ${e.lastError ?? ''}`, value: 'Failing', tone: 'bad' };
-    if (e.framesSent > before.framesSent) return { title, detail, value: 'Sending', tone: 'ok' };
+    if (e.sendErrors > before.sendErrors) return { title, detail: `Invio non riuscito: ${e.lastError ?? ''}`, value: 'Errori', tone: 'bad' };
+    if (e.framesSent > before.framesSent) return { title, detail, value: 'In invio', tone: 'ok' };
   }
-  return capturing ? { title, detail, value: 'No frames sent', tone: 'warn' } : { title, detail, value: 'Waiting', tone: 'off' };
+  return capturing ? { title, detail, value: 'Nessun invio', tone: 'warn' } : { title, detail, value: 'In attesa', tone: 'off' };
 }
 
 export function hyperHdrRow(link: ServiceLink): Row {
   const title = 'HyperHDR';
   if (link.kind !== 'up') return { title, detail: '—', value: '—', tone: 'off' };
   const h: HyperHdrOutputStatus = link.status.hyperhdr;
-  if (!h.enabled) return { title, detail: 'Not set up', value: 'Off', tone: 'off' };
-  if (h.connected && h.replies > 0) return { title, detail: h.endpoint, value: 'Connected', tone: 'ok' };
-  if (h.connected) return { title, detail: h.endpoint, value: 'Connecting', tone: 'warn' };
-  return { title, detail: h.lastError ? `${h.endpoint} · ${h.lastError}` : h.endpoint, value: 'Not connected', tone: 'bad' };
+  if (!h.enabled) return { title, detail: 'Non configurato', value: 'Disattivato', tone: 'off' };
+  if (h.connected && h.replies > 0) return { title, detail: h.endpoint, value: 'Connesso', tone: 'ok' };
+  if (h.connected) return { title, detail: h.endpoint, value: 'Connessione…', tone: 'warn' };
+  return { title, detail: h.lastError ? `${h.endpoint} · ${hyperHdrError(h.lastError)}` : h.endpoint, value: 'Non connesso', tone: 'bad' };
 }
 
-const CONTROLLER_HINTS = ['Is the controller powered?', 'Same Wi-Fi as the TV?', 'Hotspot “ambilight-setup” visible on a phone?'];
+const CONTROLLER_HINTS = ['Il controller è alimentato?', 'È sulla stessa rete Wi-Fi della TV?', 'Dal telefono vedi l’hotspot “ambilight-setup”?'];
 
 /** Everything that needs the user's attention, most important first. */
 export function problems(link: ServiceLink, controllers: Controller[]): Problem[] {
   if (link.kind === 'checking') return [];
   if (link.kind === 'down') {
     if (link.reason === 'unavailable') {
-      return [{ tone: 'bad', title: 'The app cannot reach the Ambilight service', text: 'This TV does not offer the message ports the app uses to talk to the service.', detail: link.detail }];
+      return [{ tone: 'bad', title: 'L’app non raggiunge il servizio Ambilight', text: 'Questa TV non offre le porte di messaggi che l’app usa per parlare con il servizio.', detail: link.detail }];
     }
     return [{
       tone: 'bad', action: 'start',
-      title: link.reason === 'not-running' ? 'Ambilight service is not running' : 'Ambilight service is not responding',
-      text: 'The service captures the screen and sends the colors to the strip. It normally starts with the TV.',
+      title: link.reason === 'not-running' ? 'Il servizio Ambilight non è in esecuzione' : 'Il servizio Ambilight non risponde',
+      text: 'Il servizio cattura lo schermo e invia i colori alla striscia LED. Di solito si avvia insieme alla TV.',
       detail: link.detail,
     }];
   }
@@ -171,30 +175,30 @@ export function problems(link: ServiceLink, controllers: Controller[]): Problem[
   const c = s.capture;
   if (c.state === 'failed' && (c.failure === 'library' || c.failure === 'symbols')) {
     out.push({
-      tone: 'bad', title: 'This TV does not expose the capture API',
+      tone: 'bad', title: 'Questa TV non permette di catturare lo schermo',
       text: software(c)
-        ? `This TV has no hardware capture, and its ${softwareName(c).toLowerCase()} is not available to the app. A static color still works.`
-        : 'The strip cannot follow the picture on this TV. A static color still works.',
+        ? `Questa TV non ha la cattura hardware e la ${softwareName(c).toLowerCase()} non è disponibile per l’app. Il colore fisso funziona comunque.`
+        : 'Su questa TV la striscia LED non può seguire l’immagine. Il colore fisso funziona comunque.',
       detail: c.error ?? undefined,
     });
   } else if (c.state === 'failed' && software(c)) {
     out.push({
-      tone: 'bad', title: `${softwareName(c)} does not work right now`,
-      text: `The TV's ${softwareName(c).toLowerCase()} keeps failing. The service tries again${c.retryInMs != null ? ` in ${Math.ceil(c.retryInMs / 1000)} s` : ''}.`,
+      tone: 'bad', title: `${softwareName(c)}: al momento non funziona`,
+      text: `La ${softwareName(c).toLowerCase()} di questa TV continua a dare errori. Il servizio riprova${c.retryInMs != null ? ` tra ${Math.ceil(c.retryInMs / 1000)} s` : ''}.`,
       detail: c.error ?? undefined,
     });
   } else if (c.state === 'failed') {
     out.push({
-      tone: 'bad', title: 'Capture does not work on this TV right now',
-      text: `The TV's video processor reported an unusable state. The service tries again${c.retryInMs != null ? ` in ${Math.ceil(c.retryInMs / 1000)} s` : ''}.`,
+      tone: 'bad', title: 'Al momento la cattura non funziona',
+      text: `Il processore video della TV segnala uno stato inutilizzabile. Il servizio riprova${c.retryInMs != null ? ` tra ${Math.ceil(c.retryInMs / 1000)} s` : ''}.`,
       detail: c.error ?? undefined,
     });
   } else if (stalled(c)) {
-    out.push({ tone: 'bad', title: 'Capture stalled', text: `No new frames for ${Math.round((c.lastFrameAgoMs ?? 0) / 1000)} s.` });
+    out.push({ tone: 'bad', title: 'La cattura si è bloccata', text: `Nessun nuovo fotogramma da ${Math.round((c.lastFrameAgoMs ?? 0) / 1000)} s.` });
   } else if (allReadsFail(c)) {
     out.push(software(c)
-      ? { tone: 'bad', title: `${softwareName(c)} returns errors`, text: `Every capture of the picture fails (ret=${c.lastBadRet}). The service gives up and retries if it goes on.` }
-      : { tone: 'bad', title: 'Capture does not work on this TV', text: `Every read of the screen colors fails (ret=${c.lastBadRet}).` });
+      ? { tone: 'bad', title: `${softwareName(c)}: errori`, text: `Ogni cattura dell’immagine fallisce (ret=${c.lastBadRet}). Se continua, il servizio si ferma e riprova.` }
+      : { tone: 'bad', title: 'La cattura non funziona su questa TV', text: `Ogni lettura dei colori dello schermo fallisce (ret=${c.lastBadRet}).` });
   }
 
   // The ESP32 output switched off (Outputs, or res/ambilight.json): a HyperHDR-only setup must
@@ -206,23 +210,23 @@ export function problems(link: ServiceLink, controllers: Controller[]): Problem[
       out.push(lost
         ? {
           tone: 'warn', action: 'search', controller: true, hints: CONTROLLER_HINTS,
-          title: 'The LED controller stopped answering',
-          text: `Last seen ${ago(Date.now() - lost.lastSeenAt)} at ${lost.host}. ${live(c) ? 'The screen is still captured; the colors have nowhere to go. ' : ''}The TV keeps searching every 10 s.`,
+          title: 'Il controller LED non risponde più',
+          text: `Visto ${ago(Date.now() - lost.lastSeenAt)} all’indirizzo ${lost.host}. ${live(c) ? 'Lo schermo viene ancora catturato, ma i colori non arrivano a destinazione. ' : ''}La TV continua a cercarlo ogni 10 s.`,
         }
         : {
           tone: 'warn', action: 'search', hints: CONTROLLER_HINTS,
-          title: 'No LED controller found',
-          text: 'The TV looks for controllers on the local network and keeps searching every 10 s.',
+          title: 'Nessun controller LED trovato',
+          text: 'La TV cerca i controller sulla rete locale e riprova ogni 10 s.',
         });
     } else {
       for (const x of present) {
         if (!unreachable(x)) continue;
         out.push({
           tone: 'warn', action: 'search', controller: true,
-          title: `The LED controller at ${x.host} does not answer`,
+          title: `Il controller LED ${x.host} non risponde`,
           text: x.lastOkAt
-            ? `It stopped answering ${ago(Date.now() - x.lastOkAt)}. The TV still sends it the colors, but brightness and mode can't be changed.`
-            : 'The TV found it on the network, but it does not answer the app. Update the controller firmware if it is older than this app.',
+            ? `Ha smesso di rispondere ${ago(Date.now() - x.lastOkAt)}. La TV continua a inviargli i colori, ma non puoi cambiare luminosità e modalità.`
+            : 'La TV lo vede in rete, ma non risponde all’app. Se il suo firmware è più vecchio dell’app, aggiornalo.',
           detail: x.error,
         });
       }
@@ -231,19 +235,19 @@ export function problems(link: ServiceLink, controllers: Controller[]): Problem[
 
   if (s.configWarnings.length) {
     out.push({
-      tone: 'warn', title: 'The service settings have problems',
-      text: 'res/ambilight.json in the TV package: the service uses its defaults where it can’t read a setting.',
-      detail: s.configWarnings.join(' · '),
+      tone: 'warn', title: 'Le impostazioni del servizio hanno dei problemi',
+      text: 'Dove non riesce a leggere un’impostazione, il servizio usa quella predefinita. I dettagli sono in Diagnostica.',
+      detail: s.configWarnings.map(warningText).join(' · '),
     });
   }
   return out;
 }
 
 export function summary(link: ServiceLink, list: Problem[]): { tone: Tone; text: string } {
-  if (link.kind === 'checking') return { tone: 'off', text: 'Checking…' };
-  if (link.kind === 'down') return { tone: 'bad', text: 'Not running' };
+  if (link.kind === 'checking') return { tone: 'off', text: 'Controllo…' };
+  if (link.kind === 'down') return { tone: 'bad', text: 'Non in esecuzione' };
   const c = link.status.capture;
-  if (c.state === 'failed' && (c.failure === 'library' || c.failure === 'symbols')) return { tone: 'bad', text: 'Not supported' };
-  if (!list.length) return c.state === 'paused' ? { tone: 'off', text: 'Lighting off' } : { tone: 'ok', text: 'Everything works' };
-  return list.some((p) => p.tone === 'bad') ? { tone: 'bad', text: 'Not working' } : { tone: 'warn', text: 'Needs attention' };
+  if (c.state === 'failed' && (c.failure === 'library' || c.failure === 'symbols')) return { tone: 'bad', text: 'Non supportata' };
+  if (!list.length) return c.state === 'paused' ? { tone: 'off', text: 'Illuminazione spenta' } : { tone: 'ok', text: 'Tutto funziona' };
+  return list.some((p) => p.tone === 'bad') ? { tone: 'bad', text: 'Non funziona' } : { tone: 'warn', text: 'Da controllare' };
 }

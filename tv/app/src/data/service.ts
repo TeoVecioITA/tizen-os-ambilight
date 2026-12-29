@@ -72,12 +72,12 @@ export function createServiceClient(tz: TizenApi.Tizen): ServiceApi {
   // One command request with a fresh id; resolves with the reply that carries that id.
   const send = (build: (id: string) => MessagePortDataItem[]) =>
     new Promise<ServiceCommandResult>((resolve) => {
-      if (!localPort) return resolve({ ok: false, error: 'Message ports are unavailable' });
+      if (!localPort) return resolve({ ok: false, error: 'Le porte di messaggi non sono disponibili' });
       let port: TizenApi.RemoteMessagePort;
       try {
         port = remote();
       } catch {
-        return resolve({ ok: false, error: 'The service is not running' });
+        return resolve({ ok: false, error: 'Il servizio non è in esecuzione' });
       }
       const entry: PendingCommand = {
         id: String(nextId++),
@@ -85,7 +85,7 @@ export function createServiceClient(tz: TizenApi.Tizen): ServiceApi {
         timer: window.setTimeout(() => {
           const i = pending.indexOf(entry);
           if (i >= 0) pending.splice(i, 1);
-          resolve({ ok: false, error: 'The service did not answer' });
+          resolve({ ok: false, error: 'Il servizio non ha risposto' });
         }, COMMAND_TIMEOUT_MS),
       };
       pending.push(entry);

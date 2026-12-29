@@ -12,6 +12,7 @@ import {
 import { Footer } from '../components/Footer';
 import { type Controller, unreachable } from '../controllers';
 import { EDGE_LEFT, type FocusGrid, step } from '../focus';
+import { errText } from '../i18n';
 import { controllerTitle } from '../status';
 import type { ScreenProps } from './types';
 import './layout.css';
@@ -29,8 +30,8 @@ const PREVIEW_DELAY_MS = 400;
 /** Digits typed within this time make one number. */
 const TYPE_MS = 1500;
 const PREVIEW_S = constants.esp32.calibrationPreviewMs / 1000;
-const SIDE_NAME: Record<Side, string> = { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' };
-const STEPS = ['Start corner', 'Direction', 'LEDs per side', 'Check on the strip'];
+const SIDE_NAME: Record<Side, string> = { top: 'Alto', right: 'Destra', bottom: 'Basso', left: 'Sinistra' };
+const STEPS = ['Angolo iniziale', 'Verso', 'LED per lato', 'Prova'];
 const DIGITS = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
 
 const draftOf = (c: Esp32Config): Draft => ({
@@ -42,7 +43,6 @@ const body = (d: Draft): CalibrationRequest => ({
   led_top: d.top, led_right: d.right, led_bottom: d.bottom, led_left: d.left, start_corner: d.corner, clockwise: d.clockwise ? 1 : 0,
 });
 const clampSide = (s: Side, v: number) => Math.max(limits[`led_${s}`].min, Math.min(limits[`led_${s}`].max, v));
-const errText = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 /** An unsaved draft survives a trip to another section through the rail (never saved by itself). */
 let kept: { host: string; base: Draft; draft: Draft } | null = null;
@@ -65,10 +65,10 @@ function Empty(p: ScreenProps) {
   const silent = present.length > 0 && present.every(unreachable);
   const reading = p.link.kind === 'checking' || (present.length > 0 && !silent);
   const [title, text] = reading
-    ? ['Reading the layout…', 'The layout is stored on the LED controller; the TV is asking it for the current one.']
+    ? ['Lettura della disposizione…', 'La disposizione è salvata sul controller LED: la TV gli sta chiedendo quella attuale.']
     : silent
-      ? ['The controller does not answer', `It is listed at ${present[0].host} but does not reply over the network. Outputs shows the controllers the TV found and can search again.`]
-      : ['No LED controller found', 'The layout is stored on the LED controller, so this screen needs one on the network. Outputs shows the controllers the TV found and can search again.'];
+      ? ['Il controller non risponde', `Risulta all’indirizzo ${present[0].host} ma non risponde in rete. In Uscite vedi i controller trovati dalla TV e puoi cercare di nuovo.`]
+      : ['Nessun controller LED trovato', 'La disposizione è salvata sul controller LED, quindi ne serve uno in rete. In Uscite vedi i controller trovati dalla TV e puoi cercare di nuovo.'];
 
   p.bindKeys((key) => {
     if (key === 'ok') { p.open('outputs'); return true; }
@@ -78,13 +78,13 @@ function Empty(p: ScreenProps) {
 
   return (
     <main class="main lay">
-      <Header subtitle="LEDs per side, the corner the strip starts at and its direction" step={null} />
+      <Header subtitle="LED per lato, angolo di partenza della striscia e verso" step={null} />
       <Card class="lay-empty" title={title}>
         <p class="lay-text">{text}</p>
-        <Button variant="primary" class="lay-empty-btn" focused={p.active}>Open Outputs</Button>
+        <Button variant="primary" class="lay-empty-btn" focused={p.active}>Apri Uscite</Button>
       </Card>
       <Footer>
-        <KeyHint k="OK">Open Outputs</KeyHint>
+        <KeyHint k="OK">Apri Uscite</KeyHint>
         <KeyHint k="◀">Menu</KeyHint>
         <KeyHint k="↩">Menu</KeyHint>
       </Footer>
@@ -150,8 +150,8 @@ function Editor({ p, c, list, onPick }: EditorProps) {
   // ---------------------------------------------------------------- requests
   const esp = () => p.backend.esp32(c.host);
   const preview = (next: Draft, told: boolean) => esp().previewCalibration(body(next)).then(
-    () => setNote(told ? { tone: 'ok', text: `The strip shows this layout for ${PREVIEW_S} s.` } : (n) => (n?.tone === 'bad' ? null : n)),
-    (e) => setNote({ tone: 'bad', text: `Preview failed: ${errText(e)}` }),
+    () => setNote(told ? { tone: 'ok', text: `La striscia mostra questa disposizione per ${PREVIEW_S} s.` } : (n) => (n?.tone === 'bad' ? null : n)),
+    (e) => setNote({ tone: 'bad', text: `Anteprima non riuscita: ${errText(e)}` }),
   );
   const change = (patch: Partial<Draft>) => {
     if (off) return;
@@ -179,9 +179,9 @@ function Editor({ p, c, list, onPick }: EditorProps) {
     try {
       await esp().saveCalibration(body(draft));
       setBase(draft);
-      setNote({ tone: 'ok', text: `Saved. The strip shows the layout for ${PREVIEW_S} s.` });
+      setNote({ tone: 'ok', text: `Salvata. La striscia mostra la disposizione per ${PREVIEW_S} s.` });
     } catch (e) {
-      setNote({ tone: 'bad', text: `Not saved: ${errText(e)}` });
+      setNote({ tone: 'bad', text: `Non salvata: ${errText(e)}` });
     } finally {
       setBusy(false);
     }
@@ -290,16 +290,16 @@ function Editor({ p, c, list, onPick }: EditorProps) {
   const diagramFocus = p.active && !confirm && area >= 0 && area <= 1 ? current : undefined;
 
   // ---------------------------------------------------------------- view
-  const dir = d.clockwise ? 'clockwise' : 'counter-clockwise';
+  const dir = d.clockwise ? 'senso orario' : 'senso antiorario';
   // With several controllers the picker shows the addresses.
   const where = list.length > 1 ? controllerTitle(index, list.length) : c.host;
 
   return (
     <main class="main lay">
-      <Header subtitle={`Tell the controller where its LEDs are · ${where}`} step={area} />
+      <Header subtitle={`Di’ al controller dove sono i suoi LED · ${where}`} step={area} />
 
       <div class="lay-body">
-        <Card class="lay-front" title="Seen from the front" aside={<span class="lay-aside">Start: {CORNER_NAMES[d.corner]} · {dir}</span>}>
+        <Card class="lay-front" title="Vista frontale" aside={<span class="lay-aside">Inizio {CORNER_NAMES[d.corner]} · {dir}</span>}>
           {list.length > 1 && (
             <div class="lay-picker" role="radiogroup" aria-label="Controller">
               {list.map((x, i) => (
@@ -308,25 +308,25 @@ function Editor({ p, c, list, onPick }: EditorProps) {
                   {controllerTitle(i, list.length)} <span class="lay-pick-host">{x.host}</span>
                 </span>
               ))}
-              <span class="lay-picker-note">Each controller keeps its own layout</span>
+              <span class="lay-picker-note">Ogni controller ha la sua disposizione</span>
             </div>
           )}
           <div class={`lay-diagram start-${d.corner}${list.length > 1 ? ' compact' : ''}`}>
-            <span class="lay-led1">LED 1 · cable here</span>
+            <span class="lay-led1">LED 1 · il cavo è qui</span>
             <StripLayoutDiagram top={d.top} right={d.right} bottom={d.bottom} left={d.left} startCorner={d.corner}
               clockwise={d.clockwise} focused={diagramFocus} disabled={off} />
           </div>
-          <p class="lay-tip"><span>OK on a corner: start there</span><span>OK on a side: reverse the direction</span></p>
+          <p class="lay-tip"><span>OK su un angolo: si parte da lì</span><span>OK su un lato: inverti il verso</span></p>
         </Card>
 
         <div class="lay-side">
-          <Card class="lay-counts" title="LEDs per side">
+          <Card class="lay-counts" title="LED per lato">
             {SIDES.map((s) => {
               const v = d[s];
               const { min, max } = limits[`led_${s}`];
               return (
                 <div key={s} class={`lay-row${on(`n-${s}`) ? ' focused' : ''}${typing === s ? ' typing' : ''}`}
-                  aria-label={`${SIDE_NAME[s]}: ${v} LEDs`}>
+                  aria-label={`${SIDE_NAME[s]}: ${v} LED`}>
                   <span class={`lay-chip ${s}`} aria-hidden="true" />
                   <span class="lay-name">{SIDE_NAME[s]}</span>
                   <span class="lay-stepper" aria-hidden="true">
@@ -338,37 +338,37 @@ function Editor({ p, c, list, onPick }: EditorProps) {
               );
             })}
             <div class="lay-total">
-              <span class="lay-total-label">Total</span>
-              <span class="lay-total-value">{total} <span class="lay-unit">LEDs</span></span>
+              <span class="lay-total-label">Totale</span>
+              <span class="lay-total-value">{total} <span class="lay-unit">LED</span></span>
             </div>
             {total > c.config!.max_leds ? (
-              <p class="lay-warn">The controller drives at most {c.config!.max_leds} LEDs.</p>
+              <p class="lay-warn">Il controller pilota al massimo {c.config!.max_leds} LED.</p>
             ) : !dirty && same(base, fromCfg) && c.config!.num_leds !== total ? (
-              <p class="lay-small">It drives {c.config!.num_leds} LEDs now; saving the layout sets it to {total}.</p>
+              <p class="lay-small">Ora pilota {c.config!.num_leds} LED; salvando passa a {total}.</p>
             ) : null}
           </Card>
 
           {confirm ? (
-            <Card class="lay-check" title="Discard the changes?" aside={<StatusPill tone="warn">Not saved</StatusPill>}>
-              <p class="lay-text">The controller keeps its saved layout; the strip shows it again when the preview ends.</p>
+            <Card class="lay-check" title="Annullare le modifiche?" aside={<StatusPill tone="warn">Non salvata</StatusPill>}>
+              <p class="lay-text">Il controller tiene la disposizione salvata: la striscia la riprende alla fine dell’anteprima.</p>
               <div class="lay-actions">
-                <Button focused={p.active && confirmFocus === 'keep'}>Keep editing</Button>
-                <Button variant="danger" focused={p.active && confirmFocus === 'discard'}>Discard</Button>
+                <Button focused={p.active && confirmFocus === 'keep'}>Continua a modificare</Button>
+                <Button variant="danger" focused={p.active && confirmFocus === 'discard'}>Annulla modifiche</Button>
               </div>
             </Card>
           ) : (
-            <Card class="lay-check" title="Check on the strip"
-              aside={busy ? <StatusPill tone="off">Saving…</StatusPill> : dirty ? <StatusPill tone="warn">Not saved</StatusPill> : <StatusPill tone="ok">Saved</StatusPill>}>
+            <Card class="lay-check" title="Prova sulla striscia"
+              aside={busy ? <StatusPill tone="off">Salvataggio…</StatusPill> : dirty ? <StatusPill tone="warn">Non salvata</StatusPill> : <StatusPill tone="ok">Salvata</StatusPill>}>
               {unreachable(c) ? (
-                <p class="lay-text bad">The controller does not answer. The changes stay here until it does.</p>
+                <p class="lay-text bad">Il controller non risponde. Le modifiche restano qui finché non torna.</p>
               ) : note ? (
                 <p class={`lay-text ${note.tone}`}>{note.text}</p>
               ) : (
-                <p class="lay-text">For {PREVIEW_S} s each side lights in its color from the diagram and LED 1 turns white. If a side shows the wrong color, change the start corner or the direction.</p>
+                <p class="lay-text">Per {PREVIEW_S} s ogni lato si accende col colore dello schema e il LED 1 diventa bianco. Se un lato ha il colore sbagliato, cambia angolo iniziale o verso.</p>
               )}
               <div class="lay-actions">
-                <Button focused={on('preview')} disabled={off}>Light up the strip</Button>
-                <Button variant="primary" focused={on('save')} disabled={off || !dirty}>{busy ? 'Saving…' : 'Save layout'}</Button>
+                <Button focused={on('preview')} disabled={off}>Accendi la striscia</Button>
+                <Button variant="primary" focused={on('save')} disabled={off || !dirty}>{busy ? 'Salvataggio…' : 'Salva disposizione'}</Button>
               </div>
             </Card>
           )}
@@ -378,24 +378,24 @@ function Editor({ p, c, list, onPick }: EditorProps) {
       <Footer>
         {confirm ? (
           <>
-            <KeyHint k="◀▶">Choose</KeyHint>
-            <KeyHint k="OK">Confirm</KeyHint>
-            <KeyHint k="↩">Keep editing</KeyHint>
+            <KeyHint k="◀▶">Scegli</KeyHint>
+            <KeyHint k="OK">Conferma</KeyHint>
+            <KeyHint k="↩">Continua a modificare</KeyHint>
           </>
         ) : area === 2 ? (
           <>
-            <KeyHint k="▲▼">Side</KeyHint>
-            <KeyHint k="◀▶">Fewer / more LEDs</KeyHint>
-            {digits && <KeyHint k="0–9">Type a number</KeyHint>}
-            <KeyHint k="↩">Back</KeyHint>
-            <span class="footer-note">Up to {limits.led_top.max} LEDs per side</span>
+            <KeyHint k="▲▼">Lato</KeyHint>
+            <KeyHint k="◀▶">Meno / più LED</KeyHint>
+            {digits && <KeyHint k="0–9">Scrivi un numero</KeyHint>}
+            <KeyHint k="↩">Indietro</KeyHint>
+            <span class="footer-note">Fino a {limits.led_top.max} LED per lato</span>
           </>
         ) : (
           <>
-            <KeyHint k="OK">{area === 0 ? 'Start the strip here' : area === 1 ? 'Reverse the direction' : current === 'save' ? 'Save layout' : current === 'preview' ? 'Light up the strip' : 'Edit this controller'}</KeyHint>
-            <KeyHint k="◀▶▲▼">Move</KeyHint>
-            <KeyHint k="↩">Back</KeyHint>
-            {dirty && <span class="footer-note">Changes are not saved until Save layout</span>}
+            <KeyHint k="OK">{area === 0 ? 'Fai partire da qui' : area === 1 ? 'Inverti il verso' : current === 'save' ? 'Salva disposizione' : current === 'preview' ? 'Accendi la striscia' : 'Modifica questo controller'}</KeyHint>
+            <KeyHint k="◀▶▲▼">Spostati</KeyHint>
+            <KeyHint k="↩">Indietro</KeyHint>
+            {dirty && <span class="footer-note">Per tenere le modifiche premi Salva disposizione</span>}
           </>
         )}
       </Footer>
@@ -408,10 +408,10 @@ function Header({ subtitle, step: cur }: { subtitle: string; step: number | null
   return (
     <header class="header">
       <div class="header-titles">
-        <h1>Strip layout</h1>
+        <h1>Disposizione</h1>
         <p class="subtitle">{subtitle}</p>
       </div>
-      {cur != null && <ol class="lay-steps" aria-label="Steps">
+      {cur != null && <ol class="lay-steps" aria-label="Passaggi">
         {STEPS.map((s, i) => (
           <li key={s} class={i === cur ? 'current' : i < cur ? 'done' : ''} aria-current={i === cur ? 'step' : undefined}>
             {i < cur ? <CheckIcon size={20} /> : <span class="lay-step-n">{i + 1}</span>}{s}

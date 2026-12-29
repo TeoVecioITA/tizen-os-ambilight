@@ -125,21 +125,21 @@ const solid = (id: string, name: string, color: string, note: string): Pattern =
 });
 
 const PATTERNS: Pattern[] = [
-  { id: 'wheel', name: 'Color wheel', note: 'The strip should follow the colors at the screen edges', view: Wheel },
-  solid('red', 'Red', '#ff0000', 'The whole strip red'),
-  solid('green', 'Green', '#00ff00', 'The whole strip green'),
-  solid('blue', 'Blue', '#0000ff', 'The whole strip blue'),
-  solid('white', 'White', '#ffffff', 'An even, neutral white: checks white balance'),
-  solid('grey', 'Grey 50%', '#808080', 'An even, neutral grey at about half brightness'),
-  solid('black', 'Black', '#000000', 'The strip should go dark'),
+  { id: 'wheel', name: 'Ruota dei colori', note: 'La striscia deve seguire i colori ai bordi dello schermo', view: Wheel },
+  solid('red', 'Rosso', '#ff0000', 'Tutta la striscia rossa'),
+  solid('green', 'Verde', '#00ff00', 'Tutta la striscia verde'),
+  solid('blue', 'Blu', '#0000ff', 'Tutta la striscia blu'),
+  solid('white', 'Bianco', '#ffffff', 'Un bianco uniforme e neutro: controlla il bilanciamento'),
+  solid('grey', 'Grigio 50%', '#808080', 'Un grigio uniforme e neutro, a circa metà luminosità'),
+  solid('black', 'Nero', '#000000', 'La striscia deve spegnersi'),
   {
-    id: 'sides', name: 'Sides',
-    note: 'Top red, right green, bottom yellow, left blue: the controller’s calibration preview colors',
+    id: 'sides', name: 'Lati',
+    note: 'Rosso in alto, verde a destra, giallo in basso, blu a sinistra: i colori dell’anteprima del controller',
     view: () => <Edges top={['#ff0000']} right={['#00ff00']} bottom={['#ffff00']} left={['#0000ff']} />,
   },
   {
-    id: 'quadrants', name: 'Quadrants',
-    note: 'Red top-left, green top-right, blue bottom-right, white bottom-left',
+    id: 'quadrants', name: 'Quadranti',
+    note: 'Rosso in alto a sinistra, verde in alto a destra, blu in basso a destra, bianco in basso a sinistra',
     view: () => (
       <div class="tp-quads">
         <i style={{ background: '#ff0000' }} />
@@ -150,23 +150,23 @@ const PATTERNS: Pattern[] = [
     ),
   },
   {
-    id: 'chase', name: 'Chase',
-    note: 'One white block running clockwise from the top-left corner, a lap in 6 s',
+    id: 'chase', name: 'Inseguimento',
+    note: 'Un blocco bianco gira in senso orario dall’angolo in alto a sinistra, un giro in 6 s',
     view: () => <div class="tp-chase" />,
   },
   {
-    id: 'ramp', name: 'Grey ramp',
-    note: 'Black to white clockwise along each edge: even steps, no color tint',
+    id: 'ramp', name: 'Scala di grigi',
+    note: 'Dal nero al bianco in senso orario lungo ogni bordo: passi uniformi, senza dominanti',
     view: () => <Edges top={ramp(H_POINTS)} right={ramp(V_POINTS)} bottom={ramp(H_POINTS)} left={ramp(V_POINTS)} />,
   },
   {
-    id: 'hue', name: 'Hue sweep',
-    note: 'The whole screen cycles through the hue circle in 20 s',
+    id: 'hue', name: 'Ciclo dei colori',
+    note: 'Tutto lo schermo percorre il cerchio dei colori in 20 s',
     view: () => <div class="tp-fill tp-hue" />,
   },
   {
-    id: 'flicker', name: 'Flicker torture',
-    note: 'Fine moving detail at the sample points: compare smoothing settings',
+    id: 'flicker', name: 'Prova sfarfallio',
+    note: 'Dettagli fini in movimento nei punti campionati: confronta gli stili di risposta',
     view: Flicker,
   },
 ];
@@ -206,7 +206,7 @@ export function TestPattern({ bindKeys }: { bindKeys: (h: KeyHandler) => void })
         <div class="test-hint">
           <b>{p.name} <span class="ui-muted">{index + 1}/{PATTERNS.length}</span></b>
           <span>{p.note}</span>
-          <span class="ui-muted">◀ ▶ switch · OK/Back close</span>
+          <span class="ui-muted">◀ ▶ cambia · OK o Indietro chiude</span>
         </div>
       )}
     </div>

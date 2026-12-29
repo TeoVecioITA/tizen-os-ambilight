@@ -28,12 +28,12 @@ Riconnessione Wi-Fi, ritorno in modalità access point, scoperta automatica, val
 ## Piano
 
 - [x] Analisi e misura di partenza
-- [ ] Kit UI e preset in italiano
-- [ ] Web controller: stati di connessione, notifiche, diagnostica
-- [ ] App TV in italiano
-- [ ] Affidabilità: metrica di scoperta, messaggi di errore
-- [ ] Sito e guida illustrata (`docs/`)
-- [ ] Verifiche e audit finale
+- [x] Kit UI e preset in italiano
+- [x] Web controller: stati di connessione, notifiche, diagnostica
+- [x] App TV in italiano
+- [x] Affidabilità: metrica di scoperta, messaggi di errore
+- [x] Sito e guida illustrata (`docs/`)
+- [x] Verifiche e audit finale
 
 ## Misure di partenza (codice originale)
 

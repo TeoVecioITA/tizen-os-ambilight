@@ -9,6 +9,7 @@ import '@ambilight/ui/tokens.css';
 import { Button, Card, CheckIcon, KeyHint, SliderBar, cssRgb, parseEdgeColors, type Rgb } from '@ambilight/ui';
 import { type CaptureStatus, type Esp32Config, limits } from '@ambilight/protocol';
 import { Footer } from '../components/Footer';
+import { num } from '../i18n';
 import { type Controller, unreachable } from '../controllers';
 import { EDGE_LEFT, type FocusGrid, step } from '../focus';
 import { live } from '../status';
@@ -39,8 +40,8 @@ const RESET_CONFIRM_MS = 3000;
 const PRESET_KEY = 'ambilight.picture.preset';
 
 const NAMES: Record<Field, string> = {
-  brightness: 'brightness', gamma: 'gamma', saturation: 'saturation', wb_r: 'red', wb_g: 'green', wb_b: 'blue',
-  power_limit_w: 'the power limit', pixel_watts: 'LED power',
+  brightness: 'la luminosità', gamma: 'la gamma', saturation: 'la saturazione', wb_r: 'il rosso', wb_g: 'il verde', wb_b: 'il blu',
+  power_limit_w: 'il limite di potenza', pixel_watts: 'i watt per LED',
 };
 
 const DEFAULTS: Correction = {
@@ -51,9 +52,9 @@ const DEFAULTS: Correction = {
 interface Preset { id: string; name: string; desc: string; values: Correction }
 
 const PRESETS: Preset[] = [
-  { id: 'preset-natural', name: 'Natural', desc: 'Gamma 2.2 · saturation 1.0×', values: DEFAULTS },
-  { id: 'preset-cinema', name: 'Cinema', desc: 'Warm white · saturation 1.2×', values: { gamma: 2.4, saturation: 1.2, wb_r: 255, wb_g: 236, wb_b: 214 } },
-  { id: 'preset-vivid', name: 'Vivid', desc: 'Games and animation · 1.6×', values: { gamma: 2.2, saturation: 1.6, wb_r: 255, wb_g: 255, wb_b: 255 } },
+  { id: 'preset-natural', name: 'Naturale', desc: 'Gamma 2,2 · saturazione 1,0×', values: DEFAULTS },
+  { id: 'preset-cinema', name: 'Cinema', desc: 'Toni caldi · saturazione 1,2×', values: { gamma: 2.4, saturation: 1.2, wb_r: 255, wb_g: 236, wb_b: 214 } },
+  { id: 'preset-vivid', name: 'Vivace', desc: 'Giochi e animazione · 1,6×', values: { gamma: 2.2, saturation: 1.6, wb_r: 255, wb_g: 255, wb_b: 255 } },
 ];
 
 const clamp = (f: Field, v: number) => Math.min(limits[f].max, Math.max(limits[f].min, v));
@@ -68,7 +69,7 @@ const same = (a: Correction, b: Correction) =>
 const pick = (v: Values): Correction => ({ gamma: v.gamma, saturation: v.saturation, wb_r: v.wb_r, wb_g: v.wb_g, wb_b: v.wb_b });
 
 /** Shown with one decimal where the value sits on the 0.1 grid, else two (set elsewhere). */
-const dec = (v: number, d: number) => (round(v, d) === round(v, 2) ? v.toFixed(d) : v.toFixed(2));
+const dec = (v: number, d: number) => num(v, round(v, d) === round(v, 2) ? d : 2);
 
 function nudge(f: Field, cur: number, dir: 1 | -1, fast: boolean): number {
   if (f === 'brightness') {
@@ -139,12 +140,12 @@ export function Picture(p: ScreenProps) {
 
 function Empty(p: ScreenProps & { reading: boolean }) {
   const down = p.link.kind !== 'up';
-  const title = p.reading ? 'Reading the controller…' : 'No LED controller';
+  const title = p.reading ? 'Lettura del controller…' : 'Nessun controller LED';
   const text = p.reading
-    ? 'The settings come from the controller and show here in a moment.'
+    ? 'Le impostazioni arrivano dal controller e compaiono qui tra un attimo.'
     : down
-      ? 'The service is not running, so the launcher does not know of any controller. Picture settings live on the controller.'
-      : 'Picture settings live on the controller. Outputs shows the controllers on the network and why one is missing.';
+      ? 'Il servizio non è in esecuzione, quindi l’app non conosce nessun controller. Le impostazioni dell’immagine stanno sul controller.'
+      : 'Le impostazioni dell’immagine stanno sul controller. In Uscite vedi i controller in rete e perché ne manca uno.';
   p.bindKeys((key) => {
     if (key === 'ok') { p.open('outputs'); return true; }
     if (key === 'left') return 'rail';
@@ -155,10 +156,10 @@ function Empty(p: ScreenProps & { reading: boolean }) {
       <Header saving={false} count={0} />
       <Card class="pic-empty" title={title}>
         <p class="pic-empty-text">{text}</p>
-        <div><Button variant="primary" focused={p.active}>Open Outputs</Button></div>
+        <div><Button variant="primary" focused={p.active}>Apri Uscite</Button></div>
       </Card>
       <Footer>
-        <KeyHint k="OK">Open Outputs</KeyHint>
+        <KeyHint k="OK">Apri Uscite</KeyHint>
         <KeyHint k="◀">Menu</KeyHint>
         <KeyHint k="↩">Menu</KeyHint>
       </Footer>
@@ -170,13 +171,13 @@ function Header({ saving, count }: { saving: boolean; count: number }) {
   return (
     <header class="header">
       <div class="header-titles">
-        <h1>Picture</h1>
-        <p class="subtitle">How the strip turns screen colors into light · changes show on the strip at once</p>
+        <h1>Immagine</h1>
+        <p class="subtitle">Come la striscia trasforma i colori in luce · le modifiche si vedono subito</p>
       </div>
       {count > 0 && (
         <span class="pic-saved" role="status">
           {saving ? <span class="pic-saving-dot" /> : <span class="pic-check"><CheckIcon size={20} /></span>}
-          {saving ? 'Saving…' : count === 1 ? 'Saved on the controller' : `Saved on ${count} controllers`}
+          {saving ? 'Salvataggio…' : count === 1 ? 'Salvato sul controller' : `Salvato su ${count} controller`}
         </span>
       )}
     </header>
@@ -235,7 +236,7 @@ function Settings(p: SettingsProps) {
 
   const current = pick(v);
   const presets: Preset[] = mine
-    ? [...PRESETS, { id: 'preset-mine', name: 'My preset', desc: 'Saved on this TV', values: mine }]
+    ? [...PRESETS, { id: 'preset-mine', name: 'Il mio preset', desc: 'Salvato su questa TV', values: mine }]
     : PRESETS;
   const anyMixed = CORRECTION.some(mixed);
 
@@ -275,7 +276,7 @@ function Settings(p: SettingsProps) {
     else if (id === 'preset-save') {
       const saved = writeMine(current);
       setMine(saved ? current : mine);
-      setSaveNote(saved ? 'Saved on this TV as My preset' : 'This TV could not keep the preset');
+      setSaveNote(saved ? 'Salvato come Il mio preset' : 'La TV non è riuscita a salvarlo');
     } else if (id === 'reset') {
       if (!confirmReset) {
         setConfirmReset(true);
@@ -313,10 +314,10 @@ function Settings(p: SettingsProps) {
   const fullW = lead.num_leds * v.pixel_watts * v.brightness / limits.brightness.max;
   const used = m ? m.power_w : null;
   const share = used == null ? 0 : v.power_limit_w > 0 ? used / v.power_limit_w : fullW > 0 ? used / fullW : 0;
-  const meterText = used == null ? 'Waiting for the controller'
+  const meterText = used == null ? 'In attesa del controller'
     : v.power_limit_w > 0
-      ? `${Math.round(share * 100)}% of the limit · ${m!.power_limited ? 'brightness reduced' : 'not reduced'}`
-      : `No limit · full white would draw ${fullW.toFixed(0)} W`;
+      ? `${Math.round(share * 100)}% del limite · ${m!.power_limited ? 'luminosità ridotta' : 'non ridotta'}`
+      : `Nessun limite · tutto bianco consumerebbe ${fullW.toFixed(0)} W`;
 
   const h = capture?.h ?? 0;
   const vv = capture?.v ?? 0;
@@ -341,12 +342,12 @@ function Settings(p: SettingsProps) {
 
       <div class="pic-grid">
         <div class="pic-col">
-          <Card class="pic-color" title="Color" aside={usable.length > 1 ? <span class="pic-aside">Values of {lc.host}</span> : undefined}>
-            {row('brightness', 'Brightness', 'Overall strip level', `${pctOf(v.brightness)}%`)}
-            {row('gamma', 'Gamma', 'Darker shadows, richer color', dec(v.gamma, 1))}
-            {row('saturation', 'Saturation', '1.0× = as on screen', `${dec(v.saturation, 1)}×`)}
+          <Card class="pic-color" title="Colore" aside={usable.length > 1 ? <span class="pic-aside">Valori di {lc.host}</span> : undefined}>
+            {row('brightness', 'Luminosità', 'Intensità della striscia', `${pctOf(v.brightness)}%`)}
+            {row('gamma', 'Gamma', 'Ombre più scure e colori pieni', dec(v.gamma, 1))}
+            {row('saturation', 'Saturazione', '1,0× = come sullo schermo', `${dec(v.saturation, 1)}×`)}
             <div class={`pic-row pic-wb${wbFocused ? ' focused' : ''}${wbFocused && editing ? ' editing' : ''}`}>
-              <div class="pic-label"><span class="pic-name">White balance</span><Desc mixed={wbMixed}>Match the wall's white to the screen</Desc></div>
+              <div class="pic-label"><span class="pic-name">Bilanc. del bianco</span><Desc mixed={wbMixed}>Il bianco sul muro come sullo schermo</Desc></div>
               <div class="pic-wb-lines">
                 {(['wb_r', 'wb_g', 'wb_b'] as const).map((f) => (
                   <div key={f} class={`pic-wb-line pic-${f}`}>
@@ -359,13 +360,13 @@ function Settings(p: SettingsProps) {
             </div>
           </Card>
 
-          <Card class="pic-power" title="Power" aside={<span class="pic-aside">Keeps the strip within your power supply</span>}>
+          <Card class="pic-power" title="Consumo" aside={<span class="pic-aside">Tiene la striscia nei limiti del tuo alimentatore</span>}>
             <div class="pic-tiles">
-              <Tile label="Limit" focused={isF('power_limit_w')} editing={isE('power_limit_w')} mixed={mixed('power_limit_w')}
-                value={v.power_limit_w > 0 ? `${v.power_limit_w} W` : 'Off'} />
-              <Tile label="One LED at full white" focused={isF('pixel_watts')} editing={isE('pixel_watts')} mixed={mixed('pixel_watts')}
-                value={`${v.pixel_watts.toFixed(2)} W`} />
-              <Tile label={usable.length > 1 ? 'Using now (first)' : 'Using now'} value={used == null ? '—' : `${used.toFixed(1)} W`} />
+              <Tile label="Limite" focused={isF('power_limit_w')} editing={isE('power_limit_w')} mixed={mixed('power_limit_w')}
+                value={v.power_limit_w > 0 ? `${v.power_limit_w} W` : 'Nessuno'} />
+              <Tile label="Un LED bianco pieno" focused={isF('pixel_watts')} editing={isE('pixel_watts')} mixed={mixed('pixel_watts')}
+                value={`${num(v.pixel_watts, 2)} W`} />
+              <Tile label={usable.length > 1 ? 'Consumo ora (primo)' : 'Consumo ora'} value={used == null ? '—' : `${num(used, 1)} W`} />
             </div>
             <div class="pic-meter">
               <SliderBar value={share} color={m?.power_limited ? 'var(--ui-warn)' : 'var(--ui-ok)'} />
@@ -375,7 +376,7 @@ function Settings(p: SettingsProps) {
         </div>
 
         <div class="pic-col">
-          <Card class="pic-presets-card" title="Presets" aside={anyMixed ? <span class="pic-aside warn">Controllers differ</span> : undefined}>
+          <Card class="pic-presets-card" title="Preset" aside={anyMixed ? <span class="pic-aside warn">Controller diversi</span> : undefined}>
             <div class="pic-presets" role="radiogroup" aria-label="Preset">
               {presets.map((it) => {
                 const checked = !anyMixed && same(it.values, current);
@@ -387,29 +388,29 @@ function Settings(p: SettingsProps) {
                 );
               })}
               <div class={`pic-preset pic-preset-save${isF('preset-save') ? ' focused' : ''}`}>
-                <span class="pic-preset-name">{mine ? 'Replace My preset' : 'Save as preset'}</span>
-                <span class="pic-preset-desc">{saveNote ?? 'Keep the values on the left'}</span>
+                <span class="pic-preset-name">{mine ? 'Sostituisci il mio' : 'Salva come preset'}</span>
+                <span class="pic-preset-desc">{saveNote ?? 'Conserva i valori a sinistra'}</span>
               </div>
             </div>
           </Card>
 
-          <Card class="pic-compare" title="Before and after">
+          <Card class="pic-compare" title="Prima e dopo">
             <div class="pic-strip-block">
-              <span class="pic-strip-label">From the screen</span>
+              <span class="pic-strip-label">Dallo schermo</span>
               <Strip colors={raw} />
             </div>
             <div class="pic-strip-block">
-              <span class="pic-strip-label">On the strip, roughly: saturation and white balance, without gamma</span>
+              <span class="pic-strip-label">Sulla striscia, circa: saturazione e bianco, senza gamma</span>
               <Strip colors={corrected} />
             </div>
             <p class="pic-note">
               {raw
-                ? 'Live from the current frame, clockwise from the top-left corner.'
-                : 'No picture right now: the strips fill in while the TV captures a frame.'}
+                ? 'Dal fotogramma attuale, in senso orario dall’angolo in alto a sinistra.'
+                : 'Nessuna immagine al momento: le barre si riempiono quando la TV cattura un fotogramma.'}
             </p>
             <div class="pic-buttons">
-              <Button class="pic-btn" focused={isF('reset')}>{confirmReset ? 'OK again to reset' : 'Reset to defaults'}</Button>
-              <Button class="pic-btn" focused={isF('static')}>Static color…</Button>
+              <Button class="pic-btn" focused={isF('reset')}>{confirmReset ? 'OK per confermare' : 'Valori predefiniti'}</Button>
+              <Button class="pic-btn" focused={isF('static')}>Colore fisso…</Button>
             </div>
           </Card>
         </div>
@@ -420,13 +421,13 @@ function Settings(p: SettingsProps) {
           <>
             {editing ? (
               <>
-                <KeyHint k="◀▶">Adjust {NAMES[focusedField]}</KeyHint>
-                <KeyHint k="OK">Done</KeyHint>
+                <KeyHint k="◀▶">Regola {NAMES[focusedField]}</KeyHint>
+                <KeyHint k="OK">Fine</KeyHint>
               </>
             ) : (
               <>
-                <KeyHint k="OK">Adjust {NAMES[focusedField]}</KeyHint>
-                <KeyHint k="◀▶▲▼">Move</KeyHint>
+                <KeyHint k="OK">Regola {NAMES[focusedField]}</KeyHint>
+                <KeyHint k="◀▶▲▼">Spostati</KeyHint>
                 <KeyHint k="↩">Menu</KeyHint>
               </>
             )}
@@ -434,13 +435,13 @@ function Settings(p: SettingsProps) {
           </>
         ) : (
           <>
-            <KeyHint k="OK">{cur === 'reset' ? 'Reset' : cur === 'static' ? 'Open Home' : cur === 'preset-save' ? 'Save' : 'Apply'}</KeyHint>
-            <KeyHint k="◀▶▲▼">Move</KeyHint>
+            <KeyHint k="OK">{cur === 'reset' ? 'Ripristina' : cur === 'static' ? 'Apri Home' : cur === 'preset-save' ? 'Salva' : 'Applica'}</KeyHint>
+            <KeyHint k="◀▶▲▼">Spostati</KeyHint>
             <KeyHint k="↩">Menu</KeyHint>
             <span class="footer-note">
-              {cur === 'reset' ? 'Brightness, gamma, saturation and white balance; the power settings stay'
-                : cur === 'static' ? 'Static colors are on Home'
-                  : 'Presets set gamma, saturation and white balance'}
+              {cur === 'reset' ? 'Ripristina luminosità, gamma, saturazione e bianco; il consumo resta'
+                : cur === 'static' ? 'I colori fissi sono in Home'
+                  : 'I preset impostano gamma, saturazione e bianco'}
             </span>
           </>
         )}
@@ -451,16 +452,16 @@ function Settings(p: SettingsProps) {
 
 function rangeNote(f: Field): string {
   const L = limits[f];
-  if (f === 'brightness') return `Default ${pctOf(L.default)}% · 5% steps`;
-  if (f === 'power_limit_w') return `0 = no limit · range ${L.min}–${L.max} W · hold to move faster`;
+  if (f === 'brightness') return `Predefinita ${pctOf(L.default)}% · passi del 5%`;
+  if (f === 'power_limit_w') return `0 = nessun limite · da ${L.min} a ${L.max} W · tieni premuto per accelerare`;
   const d = DECIMALS[f];
   const unit = f === 'pixel_watts' ? ' W' : '';
-  return `Default ${L.default.toFixed(d)}${unit} · range ${L.min.toFixed(d)}–${L.max.toFixed(d)}${unit}`;
+  return `Valore predefinito ${num(L.default, d)}${unit} · intervallo ${num(L.min, d)}–${num(L.max, d)}${unit}`;
 }
 
 function Desc({ mixed, children }: { mixed: boolean; children: string }) {
   return mixed
-    ? <span class="pic-desc warn">Mixed · ◀▶ sets all controllers</span>
+    ? <span class="pic-desc warn">Valori diversi · ◀▶ li allinea</span>
     : <span class="pic-desc">{children}</span>;
 }
 
@@ -472,7 +473,7 @@ function Track({ f, value, focused, editing }: { f: Field; value: number; focuse
       <span class={`pic-arrow${editing ? ' on' : ''}`} aria-hidden="true">◀</span>
       <div class="pic-bar">
         <SliderBar value={pos(f, value)} knob={!wb || focused} muted={!editing && !wb} color={fill} />
-        {editing && !wb && <span class="pic-default" style={`left:${(pos(f, limits[f].default) * 100).toFixed(2)}%`}>default</span>}
+        {editing && !wb && <span class="pic-default" style={`left:${(pos(f, limits[f].default) * 100).toFixed(2)}%`}>predefinito</span>}
       </div>
       <span class={`pic-arrow${editing ? ' on' : ''}`} aria-hidden="true">▶</span>
     </div>
@@ -483,7 +484,7 @@ function Tile({ label, value, focused, editing, mixed }: { label: string; value:
   const adjustable = focused !== undefined;
   return (
     <div class={`pic-tile${focused ? ' focused' : ''}${editing ? ' editing' : ''}`}>
-      <span class="pic-tile-label">{mixed ? <span class="warn">{label} · Mixed</span> : label}</span>
+      <span class="pic-tile-label">{mixed ? <span class="warn">{label} · diversi</span> : label}</span>
       <span class="pic-tile-value num">
         {adjustable && <span class={`pic-arrow${editing ? ' on' : ''}`} aria-hidden="true">◀</span>}
         {value}

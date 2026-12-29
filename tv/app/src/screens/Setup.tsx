@@ -2,7 +2,7 @@
 // The strip alone is sent at once (set-outputs); HyperHDR asks for the server's address first
 // (step 2), connects and shows whether it answers. Shown once: when the outputs were never
 // set (status.outputs.source "package") and the wizard was not finished or skipped on this TV.
-// Outputs opens it again ("Run setup again"), over its own screen (`inline`).
+// Outputs opens it again ("Ripeti configurazione"), over its own screen (`inline`).
 
 import '@ambilight/ui/tokens.css';
 import type { ComponentChildren } from 'preact';
@@ -11,6 +11,7 @@ import { Button, KeyHint, Logo, StatusDot } from '@ambilight/ui';
 import type { ServiceStatus } from '@ambilight/protocol';
 import { Footer } from '../components/Footer';
 import { EDGE_LEFT, type FocusGrid, step } from '../focus';
+import { commandError } from '../i18n';
 import {
   type EditEnd, Field, type FieldId, type HyperHdrDraft, connectionLine, draftOf, outputsWith, settingsOf, useLastReply,
 } from './hyperhdr';
@@ -78,7 +79,7 @@ export function Setup(p: SetupProps) {
 
   const send = async (enableEsp: boolean, enableHdr: boolean) => {
     if (!outputs || busy) {
-      if (!outputs) setError('The Ambilight service is not running, so nothing can be set yet.');
+      if (!outputs) setError('Il servizio Ambilight non è in esecuzione: per ora non si può impostare nulla.');
       return false;
     }
     const s = settingsOf(shown, enableHdr);
@@ -91,7 +92,7 @@ export function Setup(p: SetupProps) {
       hyperhdr: enableHdr ? s : { ...outputs.hyperhdr, enabled: false },
     }));
     setBusy(false);
-    if (!r.ok) setError(r.error ?? 'The service did not take the settings');
+    if (!r.ok) setError(r.error ? commandError(r.error) : 'Il servizio non ha accettato le impostazioni');
     return r.ok;
   };
 
@@ -181,76 +182,76 @@ export function Setup(p: SetupProps) {
             {p.backend.platform.appVersion() && <span class="setup-brand-version ui-num">v{p.backend.platform.appVersion()}</span>}
           </span>
         </div>
-        <ol class="setup-steps" aria-label="Setup steps">
-          <li class={stepNo === 1 ? 'current' : ''} aria-current={stepNo === 1 ? 'step' : undefined}><span class="ui-num">1</span>Your lights</li>
-          <li class={stepNo === 2 ? 'current' : ''} aria-current={stepNo === 2 ? 'step' : undefined}><span class="ui-num">2</span>Connect and check</li>
+        <ol class="setup-steps" aria-label="Passaggi della configurazione">
+          <li class={stepNo === 1 ? 'current' : ''} aria-current={stepNo === 1 ? 'step' : undefined}><span class="ui-num">1</span>Le tue luci</li>
+          <li class={stepNo === 2 ? 'current' : ''} aria-current={stepNo === 2 ? 'step' : undefined}><span class="ui-num">2</span>Collega e verifica</li>
         </ol>
       </header>
 
       {stepNo === 1 ? (
         <section class="setup-body">
           <div class="setup-titles">
-            <h1>Set up Ambilight</h1>
-            <div class="setup-step-title"><span class="ui-num">Step 1 of 2</span><h2>What lights do you have?</h2></div>
-            <p>The TV sends the colors from the edges of the picture to them. You can change this later in Outputs.</p>
+            <h1>Configura Ambilight</h1>
+            <div class="setup-step-title"><span class="ui-num">Passo 1 di 2</span><h2>Che luci hai?</h2></div>
+            <p>La TV invia loro i colori dei bordi dell’immagine. Puoi cambiare scelta più tardi in Uscite.</p>
           </div>
 
-          <div class="setup-options" role="radiogroup" aria-label="Your lights">
-            <OptionCard checked={choice === 'esp'} focused={f('opt-esp')} badge="Recommended"
-              art={<StripArt />} title="LED strip with an ESP32"
-              text="A WS2811 strip behind the TV. The controller is found automatically."
+          <div class="setup-options" role="radiogroup" aria-label="Le tue luci">
+            <OptionCard checked={choice === 'esp'} focused={f('opt-esp')} badge="Consigliata"
+              art={<StripArt />} title="Striscia LED con ESP32"
+              text="Una striscia WS2811 dietro la TV. Il controller viene trovato da solo."
               foot={found
-                ? <span class="setup-found"><StatusDot tone="ok" />{found} found on this network</span>
-                : <span class="setup-foot">Searching the network…</span>} />
+                ? <span class="setup-found"><StatusDot tone="ok" />Controller in rete: {found}</span>
+                : <span class="setup-foot">Ricerca in rete…</span>} />
             <OptionCard checked={choice === 'hyperhdr'} focused={f('opt-hyperhdr')}
-              art={<ServerArt />} title="HyperHDR server"
-              text="WLED, Philips Hue and other lights, through your HyperHDR."
-              foot={<span class="setup-foot">You type its address · port 19400</span>} />
+              art={<ServerArt />} title="Server HyperHDR"
+              text="WLED, Philips Hue e altre luci, tramite il tuo HyperHDR."
+              foot={<span class="setup-foot">Inserisci il suo indirizzo · porta 19400</span>} />
             <OptionCard checked={choice === 'both'} focused={f('opt-both')}
-              art={<BothArt />} title="Both"
-              text="The strip behind the TV and the HyperHDR lights, at the same time."
-              foot={<span class="setup-foot">Each one has its own switch later</span>} />
+              art={<BothArt />} title="Entrambi"
+              text="La striscia LED dietro la TV e le luci HyperHDR, insieme."
+              foot={<span class="setup-foot">Poi ognuno ha il suo interruttore</span>} />
           </div>
 
           {error && <p class="setup-error" role="alert">{error}</p>}
           <div class="setup-actions">
-            <p>{busy ? 'Saving…' : 'Not sure? Pick the strip: the TV is already looking for controllers, and nothing is sent until you finish.'}</p>
-            <Button focused={f('skip')} tabIndex={-1}>Skip for now</Button>
+            <p>{busy ? 'Salvataggio…' : 'Hai dubbi? Scegli la striscia: la TV sta già cercando i controller e non salva nulla finché non confermi.'}</p>
+            <Button focused={f('skip')} tabIndex={-1}>Salta per ora</Button>
           </div>
         </section>
       ) : (
         <section class="setup-body">
           <div class="setup-titles">
-            <h1>Set up Ambilight</h1>
-            <div class="setup-step-title"><span class="ui-num">Step 2 of 2</span><h2>Where is your HyperHDR?</h2></div>
+            <h1>Configura Ambilight</h1>
+            <div class="setup-step-title"><span class="ui-num">Passo 2 di 2</span><h2>Dov’è il tuo HyperHDR?</h2></div>
             <p>
-              The address of the computer HyperHDR runs on, and the port of its Flatbuffers server.
-              {choice === 'both' ? ' The strip keeps working next to it.' : ''}
+              Indica l’indirizzo del computer su cui gira HyperHDR e la porta del suo server Flatbuffers.
+              {choice === 'both' ? ' La striscia LED continua a funzionare insieme.' : ''}
             </p>
           </div>
 
           <div class="setup-form">
-            <Field id="f-host" label="Host" hint="IP or name of the server, e.g. 192.168.1.20"
+            <Field id="f-host" label="Indirizzo" hint="IP o nome del server, es. 192.168.1.20"
               value={shown.host} focused={f('f-host')} editing={editing?.id === 'host'}
               onInput={(v) => setDraft({ ...shown, host: v })} onEnd={endEdit} />
-            <Field id="f-port" label="Port" hint="Flatbuffers server · default 19400" numeric
+            <Field id="f-port" label="Porta" hint="Server Flatbuffers · di solito 19400" numeric
               value={shown.port} focused={f('f-port')} editing={editing?.id === 'port'}
               onInput={(v) => setDraft({ ...shown, port: v })} onEnd={endEdit} />
 
             <div class="out-conn" role="status">
               <StatusDot tone={applied ? conn.tone : 'off'} />
               <span class="out-conn-text">
-                <span class={`out-conn-title tone-${applied ? conn.tone : 'off'}`}>{applied ? conn.title : 'Not connected yet'}</span>
-                <span class="out-card-sub">{applied ? conn.detail : 'Connect sends the address to the TV service and checks that HyperHDR answers.'}</span>
+                <span class={`out-conn-title tone-${applied ? conn.tone : 'off'}`}>{applied ? conn.title : 'Non ancora connesso'}</span>
+                <span class="out-card-sub">{applied ? conn.detail : 'Con Connetti la TV invia l’indirizzo al servizio e controlla che HyperHDR risponda.'}</span>
               </span>
             </div>
             {error && <p class="setup-error" role="alert">{error}</p>}
 
             <div class="setup-form-actions">
               <Button variant="primary" focused={f('connect')} tabIndex={-1}>
-                {busy ? 'Connecting…' : applied && !error ? 'Done' : 'Connect'}
+                {busy ? 'Connessione…' : applied && !error ? 'Fine' : 'Connetti'}
               </Button>
-              <Button focused={f('back')} tabIndex={-1}>Back</Button>
+              <Button focused={f('back')} tabIndex={-1}>Indietro</Button>
             </div>
           </div>
         </section>
@@ -259,24 +260,24 @@ export function Setup(p: SetupProps) {
       <Footer>
         {editing ? (
           <>
-            <KeyHint k="OK">Done</KeyHint>
-            <KeyHint k="↩">Cancel</KeyHint>
+            <KeyHint k="OK">Fine</KeyHint>
+            <KeyHint k="↩">Annulla</KeyHint>
           </>
         ) : stepNo === 1 ? (
           <>
-            <KeyHint k="◀▶">Choose</KeyHint>
-            <KeyHint k="OK">Continue</KeyHint>
-            <KeyHint k="▼">Skip for now</KeyHint>
-            <KeyHint k="↩">{p.inline ? 'Back to Outputs' : 'Back to TV'}</KeyHint>
+            <KeyHint k="◀▶">Scegli</KeyHint>
+            <KeyHint k="OK">Continua</KeyHint>
+            <KeyHint k="▼">Salta per ora</KeyHint>
+            <KeyHint k="↩">{p.inline ? 'Torna a Uscite' : 'Torna alla TV'}</KeyHint>
           </>
         ) : (
           <>
-            <KeyHint k="OK">{current.startsWith('f-') ? 'Edit' : 'Select'}</KeyHint>
-            <KeyHint k="▲▼">Move</KeyHint>
-            <KeyHint k="↩">Your lights</KeyHint>
+            <KeyHint k="OK">{current.startsWith('f-') ? 'Modifica' : 'Seleziona'}</KeyHint>
+            <KeyHint k="▲▼">Spostati</KeyHint>
+            <KeyHint k="↩">Le tue luci</KeyHint>
           </>
         )}
-        <span class="footer-note">Shown once · run it again from Outputs</span>
+        <span class="footer-note">Compare una volta sola · la ritrovi in Uscite</span>
       </Footer>
     </div>
   );

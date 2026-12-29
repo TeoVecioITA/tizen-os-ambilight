@@ -29,7 +29,7 @@
 import {
   CAPTURE_DELAY_MS, type CaptureSettingsStatus, type ServiceCaptureSettings,
   type CaptureStatus, type HyperHdrOutputStatus, type OutputsStatus, type ServiceOutputs, type Esp32Config, type Esp32Metrics, type Esp32Status, LedMode, type ServiceCommandResult,
-  type ServiceStatus, limits,
+  type ServiceStatus, limits, Esp32Error,
 } from '@ambilight/protocol';
 import type { Backend, ServiceLink } from './api';
 
@@ -60,7 +60,7 @@ function drift(hex: string, t: number, i: number): string {
 }
 
 const delay = <T>(value: T, ms = 60) => new Promise<T>((r) => setTimeout(() => r(value), ms));
-const fail = (ms = 400) => new Promise<never>((_, j) => setTimeout(() => j(new Error('No answer in 3 s')), ms));
+const fail = (ms = 400) => new Promise<never>((_, j) => setTimeout(() => j(new Esp32Error('timeout', 'No reply within 3000 ms', '/')), ms));
 
 export function readMockState(search: string): MockState {
   const s = new URLSearchParams(search).get('state');
@@ -104,7 +104,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
   // Settings revision like the firmware's: random start, bumped by every save.
   let configRev = 0x5eed0001;
   const config: Esp32Config = {
-    wifi_ssid: 'Home', ota_host: 'ambilight', ip_octet: 245,
+    wifi_ssid: 'Casa', ota_host: 'ambilight', ip_octet: 245,
     num_leds: 32, max_leds: limits.num_leds.max, brightness: 200, color: '#ffd9a8', led_mode: LedMode.dynamic,
     led_top: 10, led_right: 6, led_bottom: 10, led_left: 6, start_corner: 0, clockwise: true,
     gamma: 2.2, saturation: 1.0, smoothing_ms: 200, wb_r: 255, wb_g: 240, wb_b: 220,
@@ -171,14 +171,14 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
 
   // Checks like the service's (OutputConfig.cs): the whole command fails on the first problem.
   function setOutputs(o: ServiceOutputs): Promise<ServiceCommandResult> {
-    if (!serviceUp) return delay({ ok: false, error: 'The service is not running' });
+    if (!serviceUp) return delay({ ok: false, error: 'Il servizio non è in esecuzione' });
     const host = o.hyperhdr.host.trim();
     const priority = o.hyperhdr.priority ?? 150;
     const errors: string[] = [];
-    if (!Number.isInteger(o.hyperhdr.port) || o.hyperhdr.port < 1 || o.hyperhdr.port > 65535) errors.push('hyperhdr.port must be an integer from 1 to 65535');
-    if (!Number.isInteger(priority) || priority < 50 || priority > 250) errors.push('hyperhdr.priority must be an integer from 50 to 250');
+    if (!Number.isInteger(o.hyperhdr.port) || o.hyperhdr.port < 1 || o.hyperhdr.port > 65535) errors.push('hyperhdr.port must be an integer 1..65535');
+    if (!Number.isInteger(priority) || priority < 50 || priority > 250) errors.push('hyperhdr.priority must be an integer 50..250');
     if (o.hyperhdr.enabled && !host) errors.push('hyperhdr.host is required when hyperhdr.enabled is true');
-    if (errors.length) return delay({ ok: false, error: errors.join('; ') });
+    if (errors.length) return delay({ ok: false, error: `invalid outputs: ${errors.join('; ')}` });
     const h = outputs.hyperhdr;
     if (host !== h.host || o.hyperhdr.port !== h.port || priority !== h.priority || (o.hyperhdr.enabled && !h.enabled)) {
       hyperHdrSince = Date.now();
@@ -192,7 +192,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
 
   // Checks like the service's (CaptureSettings.Parse).
   function setCapture(c: ServiceCaptureSettings): Promise<ServiceCommandResult> {
-    if (!serviceUp) return delay({ ok: false, error: 'The service is not running' });
+    if (!serviceUp) return delay({ ok: false, error: 'Il servizio non è in esecuzione' });
     if (oldService) return delay({ ok: false, error: 'unknown command "set-capture" (expected pause, resume, rediscover or set-outputs)' });
     const d = c.delayMs;
     if (d !== null && !(Number.isInteger(d) && d >= CAPTURE_DELAY_MS.min && d <= CAPTURE_DELAY_MS.max)) {
@@ -228,7 +228,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
 
   const esp = <T>(make: () => T): Promise<T> => (controllerPresent() ? delay(make()) : fail());
   const espStatus = (): Esp32Status => ({
-    version: '1.2.0', ip: HOST, mode: 'STA', ssid: 'Home', rssi: -58, connected: true, gateway: '192.168.50.1',
+    version: '1.2.0', ip: HOST, mode: 'STA', ssid: 'Casa', rssi: -58, connected: true, gateway: '192.168.50.1',
   });
   const metrics = (): Esp32Metrics => {
     const streaming = config.power && config.led_mode === LedMode.dynamic && captureRuns();
@@ -244,7 +244,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
   };
 
   function command(name: string): Promise<ServiceCommandResult> {
-    if (!serviceUp) return delay({ ok: false, error: 'The service is not running' });
+    if (!serviceUp) return delay({ ok: false, error: 'Il servizio non è in esecuzione' });
     if (name === 'pause') paused = true;
     else if (name === 'resume') paused = false;
     else if (name === 'rediscover') {
@@ -254,7 +254,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
         lostAt = Infinity;
         if (state === 'none') state = 'ok';
       }
-    } else return delay({ ok: false, error: `Unknown command ${name}` });
+    } else return delay({ ok: false, error: `unknown command "${name}" (expected pause, resume or rediscover)` });
     return delay({ ok: true, error: null });
   }
 
