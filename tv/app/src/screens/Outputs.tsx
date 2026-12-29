@@ -7,6 +7,7 @@ import '@ambilight/ui/tokens.css';
 import { useEffect, useState } from 'preact/hooks';
 import { BlinkIcon, Button, CheckIcon, ChipIcon, KeyHint, RefreshIcon, StatusDot, StatusPill, Switch } from '@ambilight/ui';
 import type { HyperHdrOutputStatus, OutputsStatus, ServiceOutputs } from '@ambilight/protocol';
+import { t } from '@ambilight/ui/lang';
 import { Footer } from '../components/Footer';
 import { type Controller, unreachable } from '../controllers';
 import type { ServiceLink } from '../data';
@@ -21,25 +22,25 @@ import { Setup } from './Setup';
 import type { ScreenProps } from './types';
 import './outputs.css';
 
-/** How long "Applica e prova" waits for the connection before showing an error. */
+/** How long "Apply and test" waits for the connection before showing an error. */
 const TEST_MS = 8000;
-/** "Lampeggia…" / "Cerco…" on the buttons. */
+/** "Blinking…" / "Searching…" on the buttons. */
 const FEEDBACK_MS = 3000;
 
 /** Desktop preview only: ?screen=outputs&setup=1 opens the wizard over the screen. */
 const devSetup = !window.tizen && new URLSearchParams(location.search).get('setup') === '1';
 
 const FIELDS: { id: FieldId; label: string; hint: string; numeric?: boolean }[] = [
-  { id: 'host', label: 'Indirizzo', hint: 'IP o nome del server' },
-  { id: 'port', label: 'Porta', hint: 'Server Flatbuffers · di solito 19400', numeric: true },
-  { id: 'priority', label: 'Priorità', hint: 'Da 50 a 250 · di solito 150', numeric: true },
+  { id: 'host', label: t('Host', 'Indirizzo'), hint: t('IP or name of the server', 'IP o nome del server') },
+  { id: 'port', label: t('Port', 'Porta'), hint: t('Flatbuffers server · default 19400', 'Server Flatbuffers · di solito 19400'), numeric: true },
+  { id: 'priority', label: t('Priority', 'Priorità'), hint: t('50–250 · default 150', 'Da 50 a 250 · di solito 150'), numeric: true },
 ];
 
 type Where = 'esp' | 'hdr' | 'blink';
 
 const OK_HINT: Record<string, string> = {
-  'run-setup': 'Configura', 'esp-switch': 'Attiva / disattiva', 'hdr-switch': 'Attiva / disattiva', 'hdr-full': 'Attiva / disattiva',
-  'esp-blink': 'Lampeggia', 'esp-search': 'Cerca', 'hdr-test': 'Prova',
+  'run-setup': t('Run setup', 'Configura'), 'esp-switch': t('On / off', 'Attiva / disattiva'), 'hdr-switch': t('On / off', 'Attiva / disattiva'), 'hdr-full': t('On / off', 'Attiva / disattiva'),
+  'esp-blink': t('Blink', 'Lampeggia'), 'esp-search': t('Search', 'Cerca'), 'hdr-test': t('Test', 'Prova'),
 };
 
 export function Outputs(p: ScreenProps) {
@@ -106,12 +107,12 @@ export function Outputs(p: ScreenProps) {
     setError(null);
     const r = await p.backend.service.setOutputs(next);
     setBusy(null);
-    if (!r.ok) setError({ where, text: r.error ? commandError(r.error) : 'Il servizio non ha accettato le impostazioni' });
+    if (!r.ok) setError({ where, text: r.error ? commandError(r.error) : t('The service did not take the settings', 'Il servizio non ha accettato le impostazioni') });
     return r.ok;
   };
 
   /** Without a status from the service there is nothing to change: say so. */
-  const noService = (where: Where) => setError({ where, text: 'Il servizio Ambilight non è in esecuzione: per ora non si può cambiare nulla.' });
+  const noService = (where: Where) => setError({ where, text: t('The Ambilight service is not running, so nothing can be changed yet.', 'Il servizio Ambilight non è in esecuzione: per ora non si può cambiare nulla.') });
 
   const toggleEsp = () => {
     if (!outputs) return noService('esp');
@@ -146,9 +147,9 @@ export function Outputs(p: ScreenProps) {
 
   const blink = async () => {
     const targets = controllers.filter((c) => c.present && !unreachable(c));
-    if (!targets.length) { setError({ where: 'blink', text: 'Al momento nessun controller risponde.' }); return; }
+    if (!targets.length) { setError({ where: 'blink', text: t('No controller answers right now.', 'Al momento nessun controller risponde.') }); return; }
     setError(null);
-    setFeedback({ id: 'esp-blink', text: 'Lampeggia…' });
+    setFeedback({ id: 'esp-blink', text: t('Blinking…', 'Lampeggia…') });
     const results = await Promise.allSettled(targets.map((c) => p.backend.esp32(c.host).identify()));
     const failed = results.map((r, i) => (r.status === 'rejected' ? `${targets[i].host}: ${errText(r.reason)}` : null)).filter(Boolean);
     if (failed.length) setError({ where: 'blink', text: failed.join(' · ') });
@@ -156,9 +157,9 @@ export function Outputs(p: ScreenProps) {
 
   const search = async () => {
     setError(null);
-    setFeedback({ id: 'esp-search', text: 'Cerco…' });
+    setFeedback({ id: 'esp-search', text: t('Searching…', 'Cerco…') });
     const r = await p.backend.service.command('rediscover');
-    if (!r.ok) setError({ where: 'esp', text: r.error ? commandError(r.error) : 'La ricerca non è partita' });
+    if (!r.ok) setError({ where: 'esp', text: r.error ? commandError(r.error) : t('The search did not start', 'La ricerca non è partita') });
   };
 
   const startEdit = (id: FieldId) => {
@@ -209,24 +210,24 @@ export function Outputs(p: ScreenProps) {
   const esp = status?.esp32;
   const listed = !esp?.enabled ? [] : controllers.filter((c) => c.present === esp.hosts.length > 0);
   const compact = listed.length > 1;
-  const espSub = !status ? 'Il servizio Ambilight non è in esecuzione'
-    : !espOn ? 'Disattivati · non ricevono nulla'
-      : !listed.length ? 'Trovati in automatico · ricerca in corso'
-        : `Trovati in automatico · ${listed.filter((c) => c.present).length} in rete`;
+  const espSub = !status ? t('The Ambilight service is not running', 'Il servizio Ambilight non è in esecuzione')
+    : !espOn ? t('Off · nothing is sent to the controllers', 'Disattivati · non ricevono nulla')
+      : !listed.length ? t('Found automatically · searching the network', 'Trovati in automatico · ricerca in corso')
+        : t(`Found automatically · ${listed.filter((c) => c.present).length} on this network`, `Trovati in automatico · ${listed.filter((c) => c.present).length} in rete`);
 
   const conn = connectionLine(link, lastReplyAt, watching);
-  const testLabel = busy === 'hdr-test' ? 'Applico…' : !hdrOn ? 'Attiva e prova' : dirty ? 'Applica e prova' : 'Prova connessione';
+  const testLabel = busy === 'hdr-test' ? t('Applying…', 'Applico…') : !hdrOn ? t('Turn on and test', 'Attiva e prova') : dirty ? t('Apply and test', 'Applica e prova') : t('Test connection', 'Prova connessione');
 
   return (
     <main class="main outputs">
       <header class="header">
         <div class="header-titles">
-          <h1>Uscite</h1>
-          <p class="subtitle">Dove vanno i colori dello schermo · anche insieme</p>
+          <h1>{t('Outputs', 'Uscite')}</h1>
+          <p class="subtitle">{t('Where the screen colors go · both can run at the same time', 'Dove vanno i colori dello schermo · anche insieme')}</p>
         </div>
         <div class="out-header-aside">
-          <span class="out-chip"><span class="out-chip-check"><CheckIcon size={20} /></span>Le modifiche valgono subito</span>
-          <Button focused={f('run-setup')} icon={<RefreshIcon size={22} />} tabIndex={-1}>Ripeti configurazione</Button>
+          <span class="out-chip"><span class="out-chip-check"><CheckIcon size={20} /></span>{t('Changes apply at once, no reinstall', 'Le modifiche valgono subito')}</span>
+          <Button focused={f('run-setup')} icon={<RefreshIcon size={22} />} tabIndex={-1}>{t('Run setup again', 'Ripeti configurazione')}</Button>
         </div>
       </header>
 
@@ -235,7 +236,7 @@ export function Outputs(p: ScreenProps) {
           <div class="out-card-head">
             <span class="out-icon"><ChipIcon size={34} /></span>
             <div class="out-card-titles">
-              <h2 id="out-esp">Controller LED (ESP32)</h2>
+              <h2 id="out-esp">{t('LED controllers (ESP32)', 'Controller LED (ESP32)')}</h2>
               <span class="out-card-sub">{espSub}</span>
             </div>
             <div class={`out-switch${f('esp-switch') ? ' focused' : ''}`} role="switch" aria-checked={espOn} aria-labelledby="out-esp">
@@ -246,38 +247,38 @@ export function Outputs(p: ScreenProps) {
 
           {espOn ? (
             <>
-              <ul class="out-controllers" aria-label="Controller trovati">
+              <ul class="out-controllers" aria-label={t('Found controllers', 'Controller trovati')}>
                 {listed.length ? listed.slice(0, 4).map((c, i) => (
                   <ControllerItem key={c.host} c={c} title={controllerTitle(i, listed.length)} compact={compact} link={link} />
                 )) : (
                   <li class="out-controller out-empty">
-                    <span class="out-empty-title">Ancora nessun controller</span>
-                    <span class="out-card-sub">La TV continua a cercare ogni 10 s.</span>
+                    <span class="out-empty-title">{t('No controller found yet', 'Ancora nessun controller')}</span>
+                    <span class="out-card-sub">{t('The TV keeps searching every 10 s.', 'La TV continua a cercare ogni 10 s.')}</span>
                   </li>
                 )}
               </ul>
               <div class="out-buttons">
                 <Button block focused={f('esp-blink')} icon={<BlinkIcon size={24} />} tabIndex={-1}>
-                  {feedback?.id === 'esp-blink' ? feedback.text : 'Fai lampeggiare'}
+                  {feedback?.id === 'esp-blink' ? feedback.text : t('Blink to identify', 'Fai lampeggiare')}
                 </Button>
                 <Button block focused={f('esp-search')} icon={<RefreshIcon size={24} />} tabIndex={-1}>
-                  {feedback?.id === 'esp-search' ? feedback.text : 'Cerca ancora'}
+                  {feedback?.id === 'esp-search' ? feedback.text : t('Search again', 'Cerca ancora')}
                 </Button>
               </div>
               {error?.where === 'blink' && <p class="out-error" role="alert">{error.text}</p>}
             </>
           ) : (
             <div class="out-off">
-              <span class="out-empty-title">Uscita disattivata</span>
-              <span class="out-card-sub">La TV non invia colori ai controller. Attivala per usare la striscia LED dietro la TV.</span>
+              <span class="out-empty-title">{t('Switched off', 'Uscita disattivata')}</span>
+              <span class="out-card-sub">{t('The TV sends no colors to the controllers. Switch it on to use the strip behind the TV.', 'La TV non invia colori ai controller. Attivala per usare la striscia LED dietro la TV.')}</span>
             </div>
           )}
 
           <div class="out-help">
-            <h3>Manca un controller?</h3>
-            <p>Dev’essere sulla stessa rete Wi-Fi della TV. Se è nuovo crea l’hotspot “ambilight-setup”, da aprire col telefono. Compare entro 30 s.</p>
+            <h3>{t('A controller is missing?', 'Manca un controller?')}</h3>
+            <p>{t('It must be on the same Wi-Fi as the TV. A new one opens the hotspot “ambilight-setup” for a phone. New controllers appear within 30 s.', 'Dev’essere sulla stessa rete Wi-Fi della TV. Se è nuovo crea l’hotspot “ambilight-setup”, da aprire col telefono. Compare entro 30 s.')}</p>
           </div>
-          <p class="out-note">Se la disattivi, i controller non ricevono nulla e la Home non segnala se ne manca uno.</p>
+          <p class="out-note">{t('Switched off, nothing goes to the controllers and Home never reports a missing one.', 'Se la disattivi, i controller non ricevono nulla e la Home non segnala se ne manca uno.')}</p>
         </section>
 
         <section class="out-card" aria-labelledby="out-hdr">
@@ -285,7 +286,7 @@ export function Outputs(p: ScreenProps) {
             <span class="out-icon"><ServerIcon /></span>
             <div class="out-card-titles">
               <h2 id="out-hdr">HyperHDR</h2>
-              <span class="out-card-sub">WLED, Philips Hue e altre luci tramite un server</span>
+              <span class="out-card-sub">{t('WLED, Philips Hue and other lights through a server', 'WLED, Philips Hue e altre luci tramite un server')}</span>
             </div>
             <div class={`out-switch${f('hdr-switch') ? ' focused' : ''}`} role="switch" aria-checked={hdrOn} aria-labelledby="out-hdr">
               <Switch on={hdrOn} accent />
@@ -323,7 +324,7 @@ export function Outputs(p: ScreenProps) {
           {fullKnown && (
             <div class={`out-full${f('hdr-full') ? ' focused' : ''}`}>
               <span class="out-conn-text">
-                <span class="out-full-title" id="out-hdr-full">Immagine intera <span class="out-tag">Sperimentale</span></span>
+                <span class="out-full-title" id="out-hdr-full">{t('Full picture', 'Immagine intera')} <span class="out-tag">{t('Experimental', 'Sperimentale')}</span></span>
                 <span class="out-card-sub">{fullLine(status?.hyperhdr, fullOn)}</span>
               </span>
               <div class="out-switch" role="switch" aria-checked={fullOn} aria-labelledby="out-hdr-full">
@@ -332,26 +333,26 @@ export function Outputs(p: ScreenProps) {
             </div>
           )}
 
-          <p class="out-note bottom">Se disattivi HyperHDR l’indirizzo resta salvato. Un numero di priorità più basso vince sulle altre sorgenti.</p>
+          <p class="out-note bottom">{t('Switched off, the address is kept and nothing is sent to the server. A lower priority number wins over other HyperHDR sources.', 'Se disattivi HyperHDR l’indirizzo resta salvato. Un numero di priorità più basso vince sulle altre sorgenti.')}</p>
         </section>
       </div>
 
       <Footer>
         {editing ? (
           <>
-            <KeyHint k="OK">Fine</KeyHint>
-            <KeyHint k="↩">Annulla</KeyHint>
-            <KeyHint k="▲▼">Fine, campo successivo</KeyHint>
+            <KeyHint k="OK">{t('Done', 'Fine')}</KeyHint>
+            <KeyHint k="↩">{t('Cancel', 'Annulla')}</KeyHint>
+            <KeyHint k="▲▼">{t('Done, next field', 'Fine, campo successivo')}</KeyHint>
           </>
         ) : (
           <>
-            <KeyHint k="OK">{OK_HINT[current] ?? 'Modifica'}</KeyHint>
-            <KeyHint k="▲▼">Spostati</KeyHint>
-            <KeyHint k="◀▶">Altra uscita</KeyHint>
-            <KeyHint k="↩">Indietro</KeyHint>
+            <KeyHint k="OK">{OK_HINT[current] ?? t('Edit', 'Modifica')}</KeyHint>
+            <KeyHint k="▲▼">{t('Move', 'Spostati')}</KeyHint>
+            <KeyHint k="◀▶">{t('Other output', 'Altra uscita')}</KeyHint>
+            <KeyHint k="↩">{t('Back', 'Indietro')}</KeyHint>
           </>
         )}
-        <span class="footer-note">Salvato sulla TV · subito attivo</span>
+        <span class="footer-note">{t('Saved on the TV · used right away', 'Salvato sulla TV · subito attivo')}</span>
       </Footer>
     </main>
   );
@@ -361,7 +362,7 @@ function ControllerItem({ c, title, compact, link }: { c: Controller; title: str
   const status = link.kind === 'up' ? link.status : null;
   const row = controllerRow(c, title, status, null);
   const value = row.streaming && status ? `${row.value} · ${Math.round(fpsValue(status.capture))} fps` : row.value;
-  const kind = c.config ? `ESP32 · ${c.config.num_leds} LED` : 'ESP32';
+  const kind = c.config ? `ESP32 · ${c.config.num_leds} ${t('LEDs', 'LED')}` : 'ESP32';
   const rssi = c.status?.connected ? c.status.rssi : null;
   return (
     <li class={`out-controller${compact ? ' compact' : ''}`}>
@@ -374,7 +375,7 @@ function ControllerItem({ c, title, compact, link }: { c: Controller; title: str
       </div>
       {!compact && (
         <dl class="out-facts">
-          <div><dt>Indirizzo</dt><dd class="ui-num">{c.host}</dd></div>
+          <div><dt>{t('Address', 'Indirizzo')}</dt><dd class="ui-num">{c.host}</dd></div>
           <div><dt>Wi-Fi</dt><dd class="ui-num">{rssi == null ? '—' : <>{`${rssi} dBm`.replace('-', '−')}<Bars rssi={rssi} /></>}</dd></div>
           <div><dt>Firmware</dt><dd class="ui-num">{c.status?.version ? `v${c.status.version}` : '—'}</dd></div>
         </dl>
@@ -385,19 +386,19 @@ function ControllerItem({ c, title, compact, link }: { c: Controller; title: str
 
 /** The full-picture switch's line: what it does, or what HyperHDR gets now. */
 function fullLine(h: HyperHdrOutputStatus | undefined, on: boolean): string {
-  if (!on) return 'Invia a HyperHDR tutto il video, non solo i bordi. Usa più CPU; con menu e video protetti usa i bordi.';
-  if (!h?.enabled) return 'Attiva · usata quando HyperHDR è attivo';
-  if (h.image === 'picture') return `Attiva · HyperHDR riceve il video · immagini inviate: ${h.pictures ?? 0}`;
+  if (!on) return t('Sends HyperHDR the whole video picture instead of the screen edges. Uses more CPU; menus and protected video use the edges.', 'Invia a HyperHDR tutto il video, non solo i bordi. Usa più CPU; con menu e video protetti usa i bordi.');
+  if (!h?.enabled) return t('On · used while HyperHDR is on', 'Attiva · usata quando HyperHDR è attivo');
+  if (h.image === 'picture') return t(`On · HyperHDR gets the video picture · ${h.pictures ?? 0} sent`, `Attiva · HyperHDR riceve il video · immagini inviate: ${h.pictures ?? 0}`);
   const why: Record<string, string> = {
-    disconnected: 'in attesa della connessione a HyperHDR',
-    noPicture: 'nessun video al momento (un menu, quest’app, un video protetto o cattura video assente)',
-    dark: 'la cattura video vede nero mentre la TV mostra un’immagine (video protetto)',
-    starting: 'sto passando al video',
+    disconnected: t('waits for HyperHDR to connect', 'in attesa della connessione a HyperHDR'),
+    noPicture: t('no video right now (a menu, this app, protected video, or no video capture on this TV)', 'nessun video al momento (un menu, quest’app, un video protetto o cattura video assente)'),
+    dark: t('the video capture shows black while the TV shows a picture (protected video)', 'la cattura video vede nero mentre la TV mostra un’immagine (video protetto)'),
+    starting: t('switching to the video picture', 'sto passando al video'),
   };
-  return `Attiva · per ora solo i bordi: ${why[h.edgesWhy ?? 'noPicture']}`;
+  return t(`On · edges for now: ${why[h.edgesWhy ?? 'noPicture']}`, `Attiva · per ora solo i bordi: ${why[h.edgesWhy ?? 'noPicture']}`);
 }
 
-const SIGNAL = ['Segnale debole', 'Segnale discreto', 'Segnale buono', 'Segnale ottimo'];
+const SIGNAL = [t('Weak signal', 'Segnale debole'), t('Fair signal', 'Segnale discreto'), t('Good signal', 'Segnale buono'), t('Excellent signal', 'Segnale ottimo')];
 
 function Bars({ rssi }: { rssi: number }) {
   const n = rssi >= -50 ? 4 : rssi >= -60 ? 3 : rssi >= -70 ? 2 : 1;

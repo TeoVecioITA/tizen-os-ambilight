@@ -2,6 +2,7 @@
 // (once per second while the page is visible) and the controllers.
 
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { switchLanguage } from './components/Language';
 import { RAIL, Rail, type ScreenId } from './components/Rail';
 import { useControllers } from './controllers';
 import type { ServiceStatus } from '@ambilight/protocol';
@@ -114,9 +115,11 @@ export function App({ backend }: { backend: Backend }) {
       if (zone === 'rail') {
         // ▲ ▼ switch sections right away, the focus stays on the rail; OK / ▶ go into the section.
         if (key === 'up' || key === 'down') {
-          const i = Math.max(0, Math.min(RAIL.length - 1, railIndex + (key === 'up' ? -1 : 1)));
-          if (i !== railIndex) { setRailIndex(i); show(RAIL[i].id); }
-        } else if (key === 'ok' || key === 'right') setZone('content');
+          // One stop past the sections: the language switch, which shows no section of its own.
+          const i = Math.max(0, Math.min(RAIL.length, railIndex + (key === 'up' ? -1 : 1)));
+          if (i !== railIndex) { setRailIndex(i); if (i < RAIL.length) show(RAIL[i].id); }
+        } else if (key === 'ok' && railIndex === RAIL.length) switchLanguage();
+        else if (key === 'ok' || key === 'right') setZone('content');
         else if (key === 'back') { if (screen === 'home') exit(); else open('home'); }
         return;
       }

@@ -3,6 +3,7 @@
 // connection status line.
 
 import { useEffect, useRef } from 'preact/hooks';
+import { t } from '@ambilight/ui/lang';
 import type { HyperHdrOutputSettings, HyperHdrOutputSettingsInEffect, OutputsStatus, ServiceOutputs } from '@ambilight/protocol';
 import type { ServiceLink } from '../data';
 import { hyperHdrError } from '../i18n';
@@ -45,8 +46,8 @@ export const draftDirty = (d: HyperHdrDraft, h: HyperHdrOutputSettingsInEffect) 
 export function settingsOf(d: HyperHdrDraft, enabled: boolean): HyperHdrOutputSettings | string {
   const port = d.port.trim();
   const priority = d.priority.trim();
-  if (!/^\d+$/.test(port)) return 'La porta deve essere un numero (di solito 19400).';
-  if (!/^\d+$/.test(priority)) return 'La priorità deve essere un numero da 50 a 250.';
+  if (!/^\d+$/.test(port)) return t('The port must be a number, 19400 by default.', 'La porta deve essere un numero (di solito 19400).');
+  if (!/^\d+$/.test(priority)) return t('The priority must be a number from 50 to 250.', 'La priorità deve essere un numero da 50 a 250.');
   return { enabled, host: hostOf(d.host), port: +port, priority: +priority };
 }
 
@@ -123,7 +124,7 @@ export function Field(p: FieldProps) {
   return (
     <div class={`out-field${p.focused ? ' focused' : ''}${p.editing ? ' editing' : ''}`}>
       <div class="out-field-text">
-        <label for={p.id} class="out-field-label">{p.label}{p.pending && <span class="out-pending"> · da applicare</span>}</label>
+        <label for={p.id} class="out-field-label">{p.label}{p.pending && <span class="out-pending"> · {t('not applied', 'da applicare')}</span>}</label>
         <span id={`${p.id}-hint`} class="out-field-hint">{p.hint}</span>
       </div>
       <input
@@ -161,16 +162,16 @@ export interface ConnectionLine {
  * after set-outputs), so "not connected yet" is not an error yet.
  */
 export function connectionLine(link: ServiceLink, lastReplyAt: number, watching: boolean): ConnectionLine {
-  if (link.kind !== 'up') return { tone: 'off', title: 'Stato sconosciuto', detail: 'Il servizio Ambilight non è in esecuzione' };
+  if (link.kind !== 'up') return { tone: 'off', title: t('Unknown', 'Stato sconosciuto'), detail: t('The Ambilight service is not running', 'Il servizio Ambilight non è in esecuzione') };
   const h = link.status.hyperhdr;
-  if (!h.enabled) return { tone: 'off', title: 'Disattivato', detail: 'Al server non viene inviato nulla' };
+  if (!h.enabled) return { tone: 'off', title: t('Off', 'Disattivato'), detail: t('Nothing is sent to the server', 'Al server non viene inviato nulla') };
   if (h.connected && h.replies > 0) {
     const s = lastReplyAt ? Math.max(0, Math.round((Date.now() - lastReplyAt) / 1000)) : -1;
-    return { tone: 'ok', title: 'Connesso · risponde', detail: s >= 0 ? `${h.endpoint} · ultima risposta ${s} s fa` : h.endpoint };
+    return { tone: 'ok', title: t('Connected · answering', 'Connesso · risponde'), detail: s >= 0 ? t(`${h.endpoint} · last reply ${s} s ago`, `${h.endpoint} · ultima risposta ${s} s fa`) : h.endpoint };
   }
-  if (h.connected) return { tone: 'warn', title: 'Connesso · ancora nessuna risposta', detail: h.endpoint };
-  if (h.lastError && !watching) return { tone: 'bad', title: 'Non connesso', detail: `${h.endpoint} · ${hyperHdrError(h.lastError)}` };
-  return { tone: 'warn', title: 'Connessione…', detail: h.endpoint };
+  if (h.connected) return { tone: 'warn', title: t('Connected · no reply yet', 'Connesso · ancora nessuna risposta'), detail: h.endpoint };
+  if (h.lastError && !watching) return { tone: 'bad', title: t('Not connected', 'Non connesso'), detail: `${h.endpoint} · ${hyperHdrError(h.lastError)}` };
+  return { tone: 'warn', title: t('Connecting…', 'Connessione…'), detail: h.endpoint };
 }
 
 /** Remembers when HyperHDR's reply count last grew, for "last reply N s ago". */

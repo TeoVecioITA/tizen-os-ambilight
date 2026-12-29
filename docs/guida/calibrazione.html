@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LED e calibrazione · Guida Ambilight</title>
+<title>LED e calibrazione · Guida Tizen OS Ambilight Reimagined</title>
 <meta name="description" content="Numero di pixel, primo pixel, verso e colori.">
 <meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/calibration.html">
+<link rel="alternate" hreflang="it" href="../guida/calibrazione.html">
+<link rel="alternate" hreflang="x-default" href="../guide/calibration.html">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -15,17 +18,18 @@
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="nav">
 <nav class="nav-in" aria-label="Principale">
-<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<a class="brand" href="../it/index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
 <ul class="nav-links" id="menu">
-<li><a href="../index.html">Home</a></li>
-<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../it/index.html">Home</a></li>
+<li><a href="../it/index.html#funzionalita">Funzionalità</a></li>
 <li><a href="../guida/index.html" aria-current="page">Guida</a></li>
-<li><a href="../index.html#hardware">Hardware</a></li>
-<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../it/index.html#hardware">Hardware</a></li>
+<li><a href="../it/index.html#compatibilita">Compatibilità</a></li>
 <li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
-<li><a href="../index.html#faq">FAQ</a></li>
-<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+<li><a href="../it/index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
 </ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/calibration.html" lang="en" hreflang="en">English</a><a href="../guida/calibrazione.html" lang="it" hreflang="it" aria-current="true">Italiano</a></div>
 <a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
 <button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
 </nav>
@@ -67,7 +71,7 @@
 <li>Quando i quattro lati sono giusti, premi <strong>Salva disposizione</strong>. Finché non lo fai, nulla viene memorizzato.</li></ol>
 <figure class="screenshot phone">
 <button type="button" class="zoom" data-full="../assets/screens/web-layout.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, scheda Disposizione">
-<img src="../assets/screens/web-layout.png" alt="Web controller, scheda Disposizione" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<img src="../assets/screens/web-layout.png" alt="Web controller, scheda Disposizione" width="780" height="2424" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
 <figcaption>Web controller, scheda Disposizione.</figcaption>
 </figure>
 <div class="table" tabindex="0" role="region" aria-label="Tabella: Cosa vedi, Cosa correggere"><table><thead><tr><th scope="col">Cosa vedi</th><th scope="col">Cosa correggere</th></tr></thead><tbody><tr><th scope="row">Il bianco non è all'inizio della striscia</th><td>Angolo di partenza</td></tr><tr><th scope="row">I lati sono scambiati o specchiati</th><td>Verso (orario/antiorario) o angolo; ricorda: da davanti</td></tr><tr><th scope="row">Un colore «sconfina» sul lato accanto</th><td>Numero di pixel di quei lati</td></tr><tr><th scope="row">Il rosso appare verde o blu</th><td>Ordine dei colori (sotto)</td></tr></tbody></table></div>
@@ -96,8 +100,8 @@ python3 tools/led_tester.py --host 192.168.1.245 --mode sides</code></pre>
 </main>
 <footer>
 <div class="wrap foot-grid">
-<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
-<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Versione 1.6.0. Un fork di <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../it/index.html#faq">Domande frequenti</a></li></ul></div>
 <div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
 <div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
 </div>

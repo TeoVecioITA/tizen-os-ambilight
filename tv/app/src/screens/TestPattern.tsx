@@ -9,6 +9,7 @@ import type { JSX } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { KeyHandler } from './Home';
 import './test-pattern.css';
+import { t } from '@ambilight/ui/lang';
 
 const LABEL_MS = 3000;
 
@@ -125,21 +126,21 @@ const solid = (id: string, name: string, color: string, note: string): Pattern =
 });
 
 const PATTERNS: Pattern[] = [
-  { id: 'wheel', name: 'Ruota dei colori', note: 'La striscia deve seguire i colori ai bordi dello schermo', view: Wheel },
-  solid('red', 'Rosso', '#ff0000', 'Tutta la striscia rossa'),
-  solid('green', 'Verde', '#00ff00', 'Tutta la striscia verde'),
-  solid('blue', 'Blu', '#0000ff', 'Tutta la striscia blu'),
-  solid('white', 'Bianco', '#ffffff', 'Un bianco uniforme e neutro: controlla il bilanciamento'),
-  solid('grey', 'Grigio 50%', '#808080', 'Un grigio uniforme e neutro, a circa metà luminosità'),
-  solid('black', 'Nero', '#000000', 'La striscia deve spegnersi'),
+  { id: 'wheel', name: t('Color wheel', 'Ruota dei colori'), note: t('The strip should follow the colors at the screen edges', 'La striscia deve seguire i colori ai bordi dello schermo'), view: Wheel },
+  solid('red', t('Red', 'Rosso'), '#ff0000', t('The whole strip red', 'Tutta la striscia rossa')),
+  solid('green', t('Green', 'Verde'), '#00ff00', t('The whole strip green', 'Tutta la striscia verde')),
+  solid('blue', t('Blue', 'Blu'), '#0000ff', t('The whole strip blue', 'Tutta la striscia blu')),
+  solid('white', t('White', 'Bianco'), '#ffffff', t('An even, neutral white: checks white balance', 'Un bianco uniforme e neutro: controlla il bilanciamento')),
+  solid('grey', t('Grey 50%', 'Grigio 50%'), '#808080', t('An even, neutral grey at about half brightness', 'Un grigio uniforme e neutro, a circa metà luminosità')),
+  solid('black', t('Black', 'Nero'), '#000000', t('The strip should go dark', 'La striscia deve spegnersi')),
   {
-    id: 'sides', name: 'Lati',
-    note: 'Rosso in alto, verde a destra, giallo in basso, blu a sinistra: i colori dell’anteprima del controller',
+    id: 'sides', name: t('Sides', 'Lati'),
+    note: t('Top red, right green, bottom yellow, left blue: the controller’s calibration preview colors', 'Rosso in alto, verde a destra, giallo in basso, blu a sinistra: i colori dell’anteprima del controller'),
     view: () => <Edges top={['#ff0000']} right={['#00ff00']} bottom={['#ffff00']} left={['#0000ff']} />,
   },
   {
-    id: 'quadrants', name: 'Quadranti',
-    note: 'Rosso in alto a sinistra, verde in alto a destra, blu in basso a destra, bianco in basso a sinistra',
+    id: 'quadrants', name: t('Quadrants', 'Quadranti'),
+    note: t('Red top-left, green top-right, blue bottom-right, white bottom-left', 'Rosso in alto a sinistra, verde in alto a destra, blu in basso a destra, bianco in basso a sinistra'),
     view: () => (
       <div class="tp-quads">
         <i style={{ background: '#ff0000' }} />
@@ -150,23 +151,23 @@ const PATTERNS: Pattern[] = [
     ),
   },
   {
-    id: 'chase', name: 'Inseguimento',
-    note: 'Un blocco bianco gira in senso orario dall’angolo in alto a sinistra, un giro in 6 s',
+    id: 'chase', name: t('Chase', 'Inseguimento'),
+    note: t('One white block running clockwise from the top-left corner, a lap in 6 s', 'Un blocco bianco gira in senso orario dall’angolo in alto a sinistra, un giro in 6 s'),
     view: () => <div class="tp-chase" />,
   },
   {
-    id: 'ramp', name: 'Scala di grigi',
-    note: 'Dal nero al bianco in senso orario lungo ogni bordo: passi uniformi, senza dominanti',
+    id: 'ramp', name: t('Grey ramp', 'Scala di grigi'),
+    note: t('Black to white clockwise along each edge: even steps, no color tint', 'Dal nero al bianco in senso orario lungo ogni bordo: passi uniformi, senza dominanti'),
     view: () => <Edges top={ramp(H_POINTS)} right={ramp(V_POINTS)} bottom={ramp(H_POINTS)} left={ramp(V_POINTS)} />,
   },
   {
-    id: 'hue', name: 'Ciclo dei colori',
-    note: 'Tutto lo schermo percorre il cerchio dei colori in 20 s',
+    id: 'hue', name: t('Hue sweep', 'Ciclo dei colori'),
+    note: t('The whole screen cycles through the hue circle in 20 s', 'Tutto lo schermo percorre il cerchio dei colori in 20 s'),
     view: () => <div class="tp-fill tp-hue" />,
   },
   {
-    id: 'flicker', name: 'Prova sfarfallio',
-    note: 'Dettagli fini in movimento nei punti campionati: confronta gli stili di risposta',
+    id: 'flicker', name: t('Flicker torture', 'Prova sfarfallio'),
+    note: t('Fine moving detail at the sample points: compare smoothing settings', 'Dettagli fini in movimento nei punti campionati: confronta gli stili di risposta'),
     view: Flicker,
   },
 ];
@@ -206,7 +207,7 @@ export function TestPattern({ bindKeys }: { bindKeys: (h: KeyHandler) => void })
         <div class="test-hint">
           <b>{p.name} <span class="ui-muted">{index + 1}/{PATTERNS.length}</span></b>
           <span>{p.note}</span>
-          <span class="ui-muted">◀ ▶ cambia · OK o Indietro chiude</span>
+          <span class="ui-muted">{t('◀ ▶ switch · OK/Back close', '◀ ▶ cambia · OK o Indietro chiude')}</span>
         </div>
       )}
     </div>

@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP32 firmware · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Build the program and upload it to the board.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/firmware.html">
+<link rel="alternate" hreflang="it" href="../guida/firmware.html">
+<link rel="alternate" hreflang="x-default" href="../guide/firmware.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/firmware.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/firmware.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html" aria-current="page">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 5 of 10</p>
+<h1>ESP32 firmware</h1>
+<p class="lead">Build the program and upload it to the board.</p>
+
+<div class="note warn"><span class="note-title">Build from this repository</span><p>Reimagined has no published releases. The release files of the original project and the Apps2Samsung catalog install the <strong>original software</strong>, without Reimagined's changes (Italian language, connection status, opening intro). Build the firmware from this repository. Uploading an original <code>app.bin</code> later removes those changes from the web controller.</p></div>
+<h2>What to install on the computer</h2>
+<ul>
+<li><a href="https://code.visualstudio.com/">Visual Studio Code</a> with the <a href="https://platformio.org/install">PlatformIO</a> extension (or PlatformIO from the command line).</li>
+<li><a href="https://nodejs.org/">Node.js</a> 18 or later, with npm: the build also builds the web controller.</li>
+<li>The code of <strong>this repository</strong> (the folder this site comes from), saved on the computer.</li>
+</ul>
+<h2>Build and upload over USB</h2>
+<ol class="steps"><li>Connect the ESP32 to the computer with a USB cable that carries <strong>data</strong> (some cables only charge).</li>
+<li>Open a terminal (in VS Code: the PlatformIO terminal) in the repository folder (on Windows keep it on a short path, for example <code>C:\ambilight</code>: with long paths the build fails with a misleading “No such file or directory”) and install the web controller's dependencies, once:<pre tabindex="0"><code>cd esp32/web
+npm install</code></pre></li>
+<li>Build and upload:<pre tabindex="0"><code>cd ..
+pio run -t upload</code></pre></li>
+<li>If you want to read the board's messages:<pre tabindex="0"><code>pio device monitor</code></pre></li></ol>
+<p>The monitor speed is 115200 baud. Uploading with <code>pio run -t upload</code> keeps the saved settings.</p>
+<h2 id="driver">Driver and port</h2>
+<p>The board has a chip that bridges to USB. If the computer doesn't create the port, install the right driver: <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers">CP210x</a> or <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a> (the part number is printed on the chip).</p>
+<div class="table" tabindex="0" role="region" aria-label="Table: System, Typical port name, Where to look"><table><thead><tr><th scope="col">System</th><th scope="col">Typical port name</th><th scope="col">Where to look</th></tr></thead><tbody><tr><th scope="row">Windows</th><td><code>COM3</code> (the number varies)</td><td>Device Manager → Ports (COM &amp; LPT)</td></tr><tr><th scope="row">macOS</th><td><code>/dev/cu.usbserial-…</code></td><td>Terminal: <code>ls /dev/cu.*</code></td></tr><tr><th scope="row">Linux</th><td><code>/dev/ttyUSB0</code></td><td>Terminal: <code>ls /dev/ttyUSB*</code></td></tr></tbody></table></div>
+<p>If PlatformIO picks the wrong port, set <code>upload_port</code> in the <code>[env:esp32dev]</code> section of <code>esp32/platformio.ini</code>.</p>
+<h2 id="webflasher">Alternative: ESP Web Flasher</h2>
+<p>You can create the files to upload with the <code>esp32/scripts/make_release.sh</code> script (needs <code>bash</code>, <code>python3</code>, <code>shasum</code> and PlatformIO; meant for Linux and macOS). You find them in <code>esp32/release/</code>.</p>
+<div class="table wide" tabindex="0" role="region" aria-label="Table: File, Address, When, Settings"><table><thead><tr><th scope="col">File</th><th scope="col">Address</th><th scope="col">When</th><th scope="col">Settings</th></tr></thead><tbody><tr><th scope="row"><code>ambilight-esp32-factory.bin</code></th><td><code>0x0</code></td><td>First upload or clean start</td><td><strong>Erased</strong> (Wi-Fi, layout)</td></tr><tr><th scope="row"><code>ambilight-esp32-app.bin</code></th><td><code>0x10000</code></td><td>Updating a board that is already programmed</td><td>Kept</td></tr></tbody></table></div>
+<ol class="steps"><li>In Chrome or Edge open the <a href="https://espressif.github.io/esptool-js/">ESP Web Flasher</a>.</li>
+<li>Press <em>Connect</em> and pick the board's port.</li>
+<li>In <em>Flash Address</em> enter the address from the table, choose the file and press <em>Program</em>.</li>
+<li>When it finishes, unplug and reconnect the board.</li></ol>
+<h2 id="errori">Common errors</h2>
+<div class="table" tabindex="0" role="region" aria-label="Table: Message or symptom, What to do"><table><thead><tr><th scope="col">Message or symptom</th><th scope="col">What to do</th></tr></thead><tbody><tr><th scope="row">No port, or <code>No serial data received</code></th><td>Change the cable (data) or install the driver.</td></tr><tr><th scope="row"><code>Failed to connect to ESP32: Wrong boot mode detected</code></th><td>Hold <strong>BOOT</strong> while it connects and release it when writing starts.</td></tr><tr><th scope="row">The build stops on npm</th><td>Check Node.js (18 or later) and run <code>npm install</code> in <code>esp32/web</code> again.</td></tr></tbody></table></div>
+<div class="note warn"><span class="note-title">BOOT: two different uses</span><p><strong>While uploading</strong>, BOOT puts the board into write mode. <strong>While the firmware is running</strong>, holding it for 3 seconds <strong>erases all settings</strong>, Wi-Fi included.</p></div>
+<h2 id="primo-avvio">First start</h2>
+<p>With no saved network, the board opens the <code>ambilight-setup</code> Wi-Fi network. The serial monitor shows lines such as <code>Starting Tizen OS Ambilight 1.6.0</code> and a notice that the access point is starting. A dark strip is normal. Continue with <a href="wifi.html">Wi-Fi</a>.</p>
+<h2 id="aggiornare">Updating later over Wi-Fi</h2>
+<p>With the controller on the network, from the <code>esp32</code> folder:</p>
+<pre tabindex="0"><code>pio run -e ota -t upload</code></pre>
+<p>It uses the name <code>ambilight.local</code> and the update password <code>123456</code>. Change it on the <em>Device</em> tab (then update <code>--auth</code> in the <code>[env:ota]</code> section of <code>platformio.ini</code>). If the name doesn't work, put the IP address in <code>upload_port</code>. The computer's firewall must allow the connection. Other ways: <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/UPDATING.md">updating the firmware</a>.</p>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>Flashing</dt><dd>Writing the firmware into the board's memory.</dd><dt>Driver</dt><dd>The small program that lets the computer recognize a device.</dd><dt>Serial port</dt><dd>The channel computer and board use to talk over USB.</dd><dt>OTA</dt><dd>“Over The Air”: updating without cables.</dd><dt>PlatformIO</dt><dd>The tool that builds and uploads programs to electronic boards.</dd><dt>Terminal</dt><dd>The window where you type commands.</dd><dt>0x0, 0x10000</dt><dd>Positions in memory, written in hexadecimal.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="assembly.html">← Assembly</a>
+<a class="btn primary next" href="wifi.html">Wi-Fi →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

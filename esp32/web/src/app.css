@@ -24,12 +24,18 @@ strong.em { color: var(--ui-text); font-weight: 600; }
 .top .ui-logo { flex-shrink: 0; margin: -4px; }
 .top-titles { flex: 1; min-width: 0; }
 .top h1 { font-size: var(--ui-fs-h1); font-weight: 700; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-@media (max-width: 379px) { .top .ui-logo { display: none; } }
+@media (max-width: 379px) {
+  .top .ui-logo { display: none; }
+  .top h1 { font-size: 22px; }
+  .top .top-sub { white-space: normal; }
+  .setup .setup-head h1 { font-size: 24px; }
+}
+.top-tag, .brand { font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ui-accent); line-height: 1.3; }
 .top-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 .screen { display: flex; flex-direction: column; gap: var(--ui-gap); }
 
-.splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.splash { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 0 var(--side); text-align: center; }
 
 .tabbar {
   position: fixed;
@@ -245,6 +251,7 @@ strong.em { color: var(--ui-text); font-weight: 600; }
 
 .confirm { display: flex; flex-direction: column; gap: var(--ui-gap-s); padding: 14px; border-radius: var(--ui-radius-control); background: var(--ui-bad-bg); border: 1px solid var(--ui-bad-line); }
 .confirm .ui-desc { color: var(--ui-bad-body); }
+.lang { display: flex; flex-direction: column; gap: var(--ui-gap-s); }
 
 /* ---------------------------------------------------------------- Setup */
 

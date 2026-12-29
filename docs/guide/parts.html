@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="What you need, how to recognize it and the mistakes to avoid.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/parts.html">
+<link rel="alternate" hreflang="it" href="../guida/componenti.html">
+<link rel="alternate" hreflang="x-default" href="../guide/parts.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/parts.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/componenti.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html" aria-current="page">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 3 of 10</p>
+<h1>Parts</h1>
+<p class="lead">What you need, how to recognize it and the mistakes to avoid.</p>
+
+<h2>Shopping list</h2>
+<div class="table wide" tabindex="0" role="region" aria-label="Table: Part, Quantity, Specifications, Required?"><table><thead><tr><th scope="col">Part</th><th scope="col">Quantity</th><th scope="col">Specifications</th><th scope="col">Required?</th></tr></thead><tbody><tr><th scope="row">ESP32 board</th><td>1</td><td>ESP32-WROOM-32 (classic, DevKitC type)</td><td>Yes</td></tr><tr><th scope="row">LED strip</th><td>TV perimeter</td><td>WS2811, 12 V</td><td>Yes</td></tr><tr><th scope="row">Power supply</th><td>1</td><td>12 V; wattage to match the strip</td><td>Yes</td></tr><tr><th scope="row">DC-DC converter</th><td>1</td><td>12 V to 5 V, at least 1 A</td><td>Yes</td></tr><tr><th scope="row">Capacitor</th><td>1</td><td>1000 µF, 16 V</td><td>Yes</td></tr><tr><th scope="row">Capacitor</th><td>1</td><td>100 µF, 10 V</td><td>Yes</td></tr><tr><th scope="row">Resistor</th><td>1</td><td>330 Ω, 1/4 W</td><td>Yes</td></tr><tr><th scope="row">Female DC jack</th><td>1</td><td>5.5 × 2.1 mm, center positive (with screw terminals)</td><td>Yes</td></tr><tr><th scope="row">JST-SM connector</th><td>1 pair</td><td>3 pins</td><td>Yes</td></tr><tr><th scope="row">USB <em>data</em> cable</th><td>1</td><td>fits the board's port</td><td>Yes, to program it</td></tr><tr><th scope="row">In-line fuse</th><td>1</td><td>slightly above the strip's maximum current</td><td>Optional, recommended</td></tr><tr><th scope="row">Level shifter</th><td>1</td><td>3.3 → 5 V, for example 74AHCT125</td><td>Optional</td></tr><tr><th scope="row">Enclosure</th><td>1</td><td>insulating, plastic</td><td>Recommended</td></tr></tbody></table></div>
+<p>Tools: soldering iron, solder, scissors, <strong>multimeter</strong>, heat-shrink tubing or insulating tape.</p>
+
+<h3 id="esp32">ESP32 board</h3>
+<dl class="glossary"><dt>What it is</dt><dd>A small computer on a circuit board, with Wi-Fi.</dd><dt>What it does</dt><dd>It receives the colors from the TV, processes them and drives the strip. It also hosts the control page.</dd><dt>Why you need it</dt><dd>It is the “brain” of the project.</dd><dt>Specifications</dt><dd><strong>Classic</strong> ESP32, ESP32-WROOM-32 module (the build uses the <code>esp32dev</code> profile). The original hardware document says “any variant”, but the firmware is built only for this one.</dd><dt>How to recognize it</dt><dd>A metal can marked ESP-32 or ESP32-WROOM, a USB port, two rows of pins labeled like <code>VIN</code>, <code>GND</code>, <code>D23</code>.</dd><dt>Buying mistakes</dt><dd>ESP32-S2, S3, C3 or ESP8266: they are not the same board.</dd></dl>
+<h3 id="striscia">12 V WS2811 LED strip</h3>
+<dl class="glossary"><dt>What it is</dt><dd>An adhesive tape with LEDs and small driver chips.</dd><dt>What it does</dt><dd>It shows the colors: every pixel is controlled separately.</dd><dt>Why you need it</dt><dd>It is the light itself.</dd><dt>Specifications</dt><dd>12 V, WS2811 protocol, three connections: +12 V, data and ground (GND). The length is the perimeter of the TV (a 55-inch set is about 3.8 m).</dd><dt>How to recognize it</dt><dd>The tape is marked 12V, DIN/DO, GND and has arrows showing the data direction. Cut marks come every 3 LEDs.</dd><dt>Buying mistakes</dt><dd>Buying a 5 V strip (WS2812B), a non-addressable four-wire “RGB” strip, or a four-color RGBW one.</dd></dl>
+<figure class="mid">
+<button type="button" class="zoom" data-full="../assets/img/en/pixel.svg" data-w="640" data-h="360" aria-haspopup="dialog" aria-label="Enlarge: A 12 V WS2811 pixel: one chip and three LEDs; cut only on the marks">
+<img src="../assets/img/en/pixel.svg" alt="A 12 V WS2811 pixel: one chip and three LEDs; cut only on the marks" width="640" height="360" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>On 12 V WS2811 you count pixels, not LEDs.</figcaption>
+</figure>
+<h3 id="alimentatore">12 V power supply</h3>
+<dl class="glossary"><dt>What it is</dt><dd>The device that turns mains electricity into 12 V DC.</dd><dt>What it does</dt><dd>It powers the strip and the controller.</dd><dt>Why you need it</dt><dd>The strip draws far more current than a USB port can give.</dd><dt>Specifications</dt><dd>12 V. Wattage = watts per meter × meters, plus about 20%. The project suggests about 100 W for a 55-inch TV. Slim models (about 1.8 cm) fit behind almost any TV.</dd><dt>How to recognize it</dt><dd>The label says “Output 12V” and the current in amps or the power in watts; 5.5 × 2.1 mm plug with positive center.</dd><dt>Buying mistakes</dt><dd>5 V or 24 V output; not enough wattage; 5.5 × 2.5 mm plug; negative center polarity. Choose a product with safety markings from a reliable seller.</dd></dl>
+<div class="note "><span class="note-title">Worked example</span><p>A 14.4 W/m strip (60 LEDs/m), 3.8 m long: 14.4 × 3.8 = 55 W; with 20% more, about 66 W at least. Always check the datasheet of <em>your</em> strip.</p></div>
+<h3 id="convertitore">12 V → 5 V DC-DC converter</h3>
+<dl class="glossary"><dt>What it is</dt><dd>A small module that steps the voltage down.</dd><dt>What it does</dt><dd>It gives the ESP32 the 5 V it needs.</dd><dt>Why you need it</dt><dd>Connecting 12 V to the ESP32 destroys it.</dd><dt>Specifications</dt><dd>12 V input, 5 V output, at least 1 A.</dd><dt>How to recognize it</dt><dd>Pads or terminals marked IN+, IN−, OUT+, OUT−.</dd><dt>Buying mistakes</dt><dd>An adjustable module left at the wrong voltage: <strong>always measure the output</strong> before connecting the board.</dd></dl>
+<h3 id="cap1000">1000 µF 16 V capacitor</h3>
+<dl class="glossary"><dt>What it is</dt><dd>A small cylinder that stores energy.</dd><dt>What it does</dt><dd>It smooths out swings on the 12 V line.</dd><dt>Why you need it</dt><dd>It protects the strip and electronics from spikes.</dd><dt>Specifications</dt><dd>1000 µF, at least 16 V. Electrolytic: <strong>it has a polarity</strong>.</dd><dt>How to recognize it</dt><dd>Values printed on the side; a light stripe marks the negative (−) leg.</dd><dt>Buying mistakes</dt><dd>Voltage rating too low (for example 10 V on a 12 V line); fitting it backwards.</dd></dl>
+<h3 id="cap100">100 µF 10 V capacitor</h3>
+<dl class="glossary"><dt>What it is</dt><dd>Like the previous one, smaller.</dd><dt>What it does</dt><dd>It steadies the 5 V coming out of the converter.</dd><dt>Why you need it</dt><dd>It helps the ESP32 not to restart on small voltage dips.</dd><dt>Specifications</dt><dd>100 µF, 10 V, polarized.</dd><dt>How to recognize it</dt><dd>Stripe on the side = negative leg.</dd><dt>Buying mistakes</dt><dd>Fitting it backwards, or mixing it up with the 1000 µF one.</dd></dl>
+<h3 id="resistenza">330 Ω resistor</h3>
+<dl class="glossary"><dt>What it is</dt><dd>A part that limits the flow of current.</dd><dt>What it does</dt><dd>It sits in series on the data wire.</dd><dt>Why you need it</dt><dd>It damps the noise (“ringing”, signal oscillation) that makes LEDs flicker.</dd><dt>Specifications</dt><dd>330 ohm, 1/4 W.</dd><dt>How to recognize it</dt><dd>4 bands: orange, orange, brown, gold. 5 bands: orange, orange, black, black, brown. A multimeter measures it directly.</dd><dt>Buying mistakes</dt><dd>Getting 330 kΩ instead of 330 Ω: the signal doesn't get through.</dd></dl>
+<h3 id="jack">5.5 × 2.1 mm DC jack</h3>
+<dl class="glossary"><dt>What it is</dt><dd>The socket the power supply's plug goes into.</dd><dt>What it does</dt><dd>It brings the 12 V into the enclosure.</dd><dt>Why you need it</dt><dd>You can unplug the power supply without desoldering.</dd><dt>Specifications</dt><dd>5.5 × 2.1 mm, center positive; the ones with screw terminals are handy.</dd><dt>How to recognize it</dt><dd>Terminals marked + and −.</dd><dt>Buying mistakes</dt><dd>The 5.5 × 2.5 mm size, which makes poor contact.</dd></dl>
+<h3 id="jst">3-pin JST-SM connector</h3>
+<dl class="glossary"><dt>What it is</dt><dd>A plug and socket with three wires.</dd><dt>What it does</dt><dd>It connects the strip to the controller.</dd><dt>Why you need it</dt><dd>You can remove the controller to work on it.</dd><dt>Specifications</dt><dd>3 pins: +12 V, data, GND.</dd><dt>How to recognize it</dt><dd>Male/female pair with a locking tab.</dd><dt>Buying mistakes</dt><dd>Trusting the wire colors: check which strip pad each wire goes to.</dd></dl>
+<h3 id="fusibile">In-line fuse <span class="muted">(optional)</span></h3>
+<dl class="glossary"><dt>What it is</dt><dd>A part that breaks the circuit if too much current flows.</dd><dt>What it does</dt><dd>It cuts the 12 V in case of a short circuit.</dd><dt>Why you need it</dt><dd>A short behind the TV can heat the wires. It is not required for things to work, but it is recommended.</dd><dt>Specifications</dt><dd>Slightly above the strip's maximum current (watts ÷ 12).</dd><dt>How to recognize it</dt><dd>A fuse holder with two wires, inserted on the +12 V.</dd><dt>Buying mistakes</dt><dd>A rating far higher than needed, which protects nothing.</dd></dl>
+<h3 id="level">3.3 → 5 V level shifter <span class="muted">(optional)</span></h3>
+<dl class="glossary"><dt>What it is</dt><dd>A chip that raises the voltage of the data signal.</dd><dt>What it does</dt><dd>The ESP32 “talks” at 3.3 V; the shifter takes the signal to 5 V.</dd><dt>Why you need it</dt><dd>Normally not needed with a short data wire. Add it only if the first LEDs flicker or show random colors.</dd><dt>Specifications</dt><dd>For example 74AHCT125.</dd><dt>How to recognize it</dt><dd>The part number is printed on the chip.</dd><dt>Buying mistakes</dt><dd>Converters meant for slow buses, unsuited to a fast data signal.</dd></dl>
+<h2>Power and long strips</h2>
+<p>If white looks weaker or yellowish at the far end of the strip, feed +12 V and GND to the other end too. In the web controller, on the <em>Picture</em> tab, in the <em>Power</em> card, you can set a limit: it is an estimate derived from the colors and does not replace a fuse and an adequate power supply.</p>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>Volt (V)</dt><dd>Voltage: the “push” of the current.</dd><dt>Ampere (A)</dt><dd>The amount of current.</dd><dt>Watt (W)</dt><dd>Power: volts × amps.</dd><dt>GND or ground</dt><dd>The negative pole, the reference shared by all parts.</dd><dt>Ohm (Ω)</dt><dd>The unit of resistance.</dd><dt>µF (microfarad)</dt><dd>The unit of capacitance of a capacitor.</dd><dt>DC-DC</dt><dd>From direct current to direct current at a different voltage.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="compatibility.html">← TV compatibility</a>
+<a class="btn primary next" href="assembly.html">Assembly →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

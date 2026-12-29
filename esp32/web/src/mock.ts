@@ -68,24 +68,24 @@ export function createMockClient(scenario: MockScenario): Esp32Client {
     getStatus: () => answer('/status', () => ({ ...status })),
     getConfig: () => answer('/config', () => ({ ...config })),
     getMetrics: () => answer('/metrics', metrics),
-    saveLeds: (b) => { Object.assign(config, b); configRev++; return ok('Modifica applicata.') },
+    saveLeds: (b) => { Object.assign(config, b); configRev++; return ok('Applied.') },
     saveCalibration: (b) => {
       Object.assign(config, { ...b, clockwise: b.clockwise === undefined ? config.clockwise : b.clockwise === 1 })
       config.num_leds = config.led_top + config.led_right + config.led_bottom + config.led_left
       configRev++
-      return ok('Disposizione salvata.')
+      return ok('Calibration saved.')
     },
-    previewCalibration: () => ok('Anteprima accesa sulla striscia.'),
-    saveMode: (b) => { config.led_mode = b.led_mode; configRev++; return ok('Modalità salvata.') },
+    previewCalibration: () => ok('Preview applied.'),
+    saveMode: (b) => { config.led_mode = b.led_mode; configRev++; return ok('Mode saved.') },
     saveNetwork: (b) => {
       if (b.wifi_ssid) config.wifi_ssid = b.wifi_ssid
       if (b.ota_host) config.ota_host = b.ota_host
       if (b.ip_octet !== undefined) config.ip_octet = b.ip_octet
       if (b.data_pin !== undefined) config.data_pin = b.data_pin
-      return ok('Impostazioni di rete salvate. Riavvio in corso…')
+      return ok('Network settings saved. Restarting in 1 s...')
     },
-    savePower: (b) => { config.power = b.power === 1; configRev++; return ok('Salvato.') },
-    identify: () => ok('La striscia sta lampeggiando.'),
-    restart: () => ok('Riavvio in corso…'),
+    savePower: (b) => { config.power = b.power === 1; configRev++; return ok(b.power === 1 ? 'Lighting on.' : 'Lighting off.') },
+    identify: () => ok('Blinking the strip.'),
+    restart: () => ok('Restarting...'),
   }
 }

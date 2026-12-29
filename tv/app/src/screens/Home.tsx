@@ -3,6 +3,7 @@
 // fix (if there is one) comes first. The live preview and the test pattern are on Diagnostics.
 
 import { useEffect, useState } from 'preact/hooks';
+import { t } from '@ambilight/ui/lang';
 import {
   Button, Card, CircleIcon, ColorSwatches, Kbd, KeyHint, Option, ProblemBanner, SWATCHES, ScreenIcon,
   SliderBar, StatusPill, Switch,
@@ -32,6 +33,14 @@ interface Props {
   bindKeys: (h: KeyHandler) => void;
   onControllers: () => void;
 }
+
+/** Name and description of the response presets, by id. */
+const STYLE_TEXT: Record<string, [string, string]> = {
+  movies: [t('Movies', 'Film'), t('Calm and slow', 'Calmo e lento')],
+  everyday: [t('Everyday', 'Quotidiano'), t('Balanced', 'Equilibrato')],
+  music: [t('Music', 'Musica'), t('Lively, more color', 'Vivace, più colore')],
+  games: [t('Games', 'Giochi'), t('Fast', 'Reattivo')],
+};
 
 const BRIGHTNESS_MAX = limits.brightness.max;
 const pctOf = (b: number) => Math.round((b * 100) / BRIGHTNESS_MAX);
@@ -114,11 +123,11 @@ export function Home(p: Props) {
   const runBanner = async () => {
     if (!problem?.action || busy) return;
     if (problem.action === 'start') {
-      setBusy('Avvio…');
+      setBusy(t('Starting…', 'Avvio…'));
       try { await p.backend.service.start(); } catch (e) { console.warn('Start failed', e); }
       setTimeout(() => setBusy(null), 3000);
     } else {
-      setBusy('Cerco…');
+      setBusy(t('Searching…', 'Cerco…'));
       const r = await p.backend.service.command('rediscover');
       if (!r.ok) console.warn('rediscover:', r.error);
       setTimeout(() => setBusy(null), 3000);
@@ -166,27 +175,27 @@ export function Home(p: Props) {
   const esp = status?.esp32;
   const listed = !esp?.enabled ? [] : controllers.filter((c) => c.present === esp.hosts.length > 0);
   listed.forEach((c, i) => rows.push(controllerRow(c, controllerTitle(i, listed.length), status, p.prev)));
-  if (!esp) rows.push({ title: 'Controller LED', detail: '—', value: '—', tone: 'off' });
-  else if (!esp.enabled) rows.push({ title: 'Controller LED', detail: 'Disattivati', value: 'Disattivati', tone: 'off' });
-  else if (!listed.length) rows.push({ title: 'Controller LED', detail: 'Ricerca in rete', value: 'Non trovato', tone: 'warn' });
+  if (!esp) rows.push({ title: t('LED controller', 'Controller LED'), detail: '—', value: '—', tone: 'off' });
+  else if (!esp.enabled) rows.push({ title: t('LED controllers', 'Controller LED'), detail: t('Turned off', 'Disattivati'), value: t('Off', 'Disattivati'), tone: 'off' });
+  else if (!listed.length) rows.push({ title: t('LED controller', 'Controller LED'), detail: t('Searching the network', 'Ricerca in rete'), value: t('Not found', 'Non trovato'), tone: 'warn' });
   rows.push(hyperHdrRow(link));
 
   const capture = status?.capture;
   const capturing = !!capture && live(capture);
   const pct = lead ? pctOf(lead.brightness) : null;
 
-  const lightingText = !cfgs.length ? 'Nessun controller trovato'
-    : !canControl ? 'In attesa della striscia'
-      : !on ? 'La striscia è spenta'
-        : lead.led_mode === LedMode.plain ? 'Mostra un colore fisso'
-          : capture && !capturing ? 'Nessuna immagine da seguire' : 'Segue l’immagine';
-  const modeText = !lead ? '—' : mixed((c) => c.led_mode) ? 'Diverse' : following ? 'Segui l’immagine' : 'Colore fisso';
+  const lightingText = !cfgs.length ? t('No controller found', 'Nessun controller trovato')
+    : !canControl ? t('Waiting for the strip', 'In attesa della striscia')
+      : !on ? t('The strip is dark', 'La striscia è spenta')
+        : lead.led_mode === LedMode.plain ? t('Showing a static color', 'Mostra un colore fisso')
+          : capture && !capturing ? t('No picture to follow', 'Nessuna immagine da seguire') : t('Following the picture', 'Segue l’immagine');
+  const modeText = !lead ? '—' : mixed((c) => c.led_mode) ? t('Mixed', 'Diverse') : following ? t('Follow the picture', 'Segui l’immagine') : t('Static color', 'Colore fisso');
   const styleNote = !cfgs.length ? '—'
-    : !stylesWork ? 'Per scegliere uno stile aggiorna il firmware del controller'
-      : style == null ? 'Controller diversi · OK li allinea'
-        : style === 'custom' ? 'Personalizzato: impostato in Immagine'
-          : !following ? 'Scegliendone uno passi a Segui l’immagine'
-            : 'Come la striscia segue l’immagine';
+    : !stylesWork ? t('Update the controller firmware to pick a style', 'Per scegliere uno stile aggiorna il firmware del controller')
+      : style == null ? t('Controllers differ · OK sets all', 'Controller diversi · OK li allinea')
+        : style === 'custom' ? t('Custom: set on Picture', 'Personalizzato: impostato in Immagine')
+          : !following ? t('Picking one switches to Follow the picture', 'Scegliendone uno passi a Segui l’immagine')
+            : t('How the strip follows the picture', 'Come la striscia segue l’immagine');
   const swatches = (
     <ColorSwatches selected={lead?.led_mode === LedMode.plain ? lead.color : null}
       focusedIndex={SWATCHES.findIndex((_, i) => f(`swatch-${i}`))} small={compact} />
@@ -197,9 +206,9 @@ export function Home(p: Props) {
       <header class="header">
         <div class="header-titles">
           <h1>Home</h1>
-          <p class="subtitle">{p.model ? `Samsung ${p.model}` : 'TV Samsung'}{capture?.hw ? ` · ${capture.hw.fullW}×${capture.hw.fullH}` : ''}</p>
+          <p class="subtitle">{p.model ? `Samsung ${p.model}` : t('Samsung TV', 'TV Samsung')}{capture?.hw ? ` · ${capture.hw.fullW}×${capture.hw.fullH}` : ''}</p>
         </div>
-        <div class="home-status" aria-label="Stato">
+        <div class="home-status" aria-label={t('Status', 'Stato')}>
           {rows.map((r) => <StatusPill key={r.title} tone={r.tone}>{r.title}<span class="home-status-value">{r.value}</span></StatusPill>)}
         </div>
       </header>
@@ -211,53 +220,53 @@ export function Home(p: Props) {
               {/* Real buttons, never focused natively: the focus manager drives `focused`. */}
               {problem.action && (
                 <Button variant="primary" tabIndex={-1} focused={f('banner-primary')}>
-                  {busy ?? (problem.action === 'start' ? 'Avvia' : 'Cerca ora')}
+                  {busy ?? (problem.action === 'start' ? t('Start', 'Avvia') : t('Search now', 'Cerca ora'))}
                 </Button>
               )}
-              {problem.controller && <Button tabIndex={-1} focused={f('banner-secondary')}>Dettagli controller</Button>}
+              {problem.controller && <Button tabIndex={-1} focused={f('banner-secondary')}>{t('Controller details', 'Dettagli controller')}</Button>}
             </>
           )} />
       )}
 
       {compact ? (
-        <section class="tiles tiles-compact" aria-label="Comandi principali">
+        <section class="tiles tiles-compact" aria-label={t('Main controls', 'Comandi principali')}>
           <Card class="tile-row" focused={f('lighting')}>
             <Switch on={on} />
-            <span class="stack"><span class="ui-value">{cfgs.length ? (on ? 'Accesa' : 'Spenta') : '—'}</span><span class="ui-muted">{lightingText}</span></span>
+            <span class="stack"><span class="ui-value">{cfgs.length ? (on ? t('On', 'Accesa') : t('Off', 'Spenta')) : '—'}</span><span class="ui-muted">{lightingText}</span></span>
           </Card>
           <Card class="tile-center" focused={f('brightness')} adjusting={adjusting}>
-            <div class="spread"><span class="ui-label">Luminosità</span><span class="ui-value ui-num">{pct == null ? '—' : `${pct}%`}</span></div>
+            <div class="spread"><span class="ui-label">{t('Brightness', 'Luminosità')}</span><span class="ui-value ui-num">{pct == null ? '—' : `${pct}%`}</span></div>
             <SliderBar value={(pct ?? 0) / 100} muted={!adjusting} />
           </Card>
           <Card class="tile-center" focused={f('mode')}>
-            <div class="spread"><span class="ui-label">Modalità</span><span class="ui-muted">OK cambia</span></div>
+            <div class="spread"><span class="ui-label">{t('Mode', 'Modalità')}</span><span class="ui-muted">{t('OK switches', 'OK cambia')}</span></div>
             <span class="ui-value-s">{modeText}</span>
             {swatches}
           </Card>
         </section>
       ) : (
-        <section class="tiles" aria-label="Comandi principali">
+        <section class="tiles" aria-label={t('Main controls', 'Comandi principali')}>
           <Card class="tile-big" focused={f('lighting')}>
-            <div class="spread"><span class="ui-label">Illuminazione</span><Switch on={on} accent /></div>
-            <span class="ui-value-xl">{cfgs.length ? (on ? 'Accesa' : 'Spenta') : '—'}</span>
+            <div class="spread"><span class="ui-label">{t('Lighting', 'Illuminazione')}</span><Switch on={on} accent /></div>
+            <span class="ui-value-xl">{cfgs.length ? (on ? t('On', 'Accesa') : t('Off', 'Spenta')) : '—'}</span>
             <span class="ui-desc">{lightingText}</span>
-            <span class="tile-hint"><Kbd>OK</Kbd>{on ? 'Spegni' : 'Accendi'}</span>
+            <span class="tile-hint"><Kbd>OK</Kbd>{on ? t('Turn off', 'Spegni') : t('Turn on', 'Accendi')}</span>
           </Card>
           <Card class="tile-big" focused={f('brightness')} adjusting={adjusting}>
-            <span class="ui-label">Luminosità</span>
+            <span class="ui-label">{t('Brightness', 'Luminosità')}</span>
             <span class="ui-value-xl ui-num">{pct == null ? '—' : pct}<span class="ui-unit">%</span></span>
             <SliderBar value={(pct ?? 0) / 100} knob />
-            {mixed((c) => c.brightness) && <span class="ui-muted">Controller diversi · ◀▶ li allinea</span>}
-            <span class="tile-hint">{adjusting ? <><Kbd>◀▶</Kbd>Passi del 5% · OK fine</> : <><Kbd>OK</Kbd>Regola a passi del 5%</>}</span>
+            {mixed((c) => c.brightness) && <span class="ui-muted">{t('Controllers differ · ◀▶ sets all', 'Controller diversi · ◀▶ li allinea')}</span>}
+            <span class="tile-hint">{adjusting ? <><Kbd>◀▶</Kbd>{t('5% steps · OK done', 'Passi del 5% · OK fine')}</> : <><Kbd>OK</Kbd>{t('Adjust in 5% steps', 'Regola a passi del 5%')}</>}</span>
           </Card>
           <Card class="tile-big tile-mode">
-            <span class="ui-label">Modalità</span>
-            <div class="modes" role="radiogroup" aria-label="Modalità di illuminazione">
+            <span class="ui-label">{t('Mode', 'Modalità')}</span>
+            <div class="modes" role="radiogroup" aria-label={t('Lighting mode', 'Modalità di illuminazione')}>
               <div role="radio" aria-checked={following}>
-                <Option checked={following} focused={f('mode-follow')} icon={<ScreenIcon size={26} />}>Segui l’immagine</Option>
+                <Option checked={following} focused={f('mode-follow')} icon={<ScreenIcon size={26} />}>{t('Follow the picture', 'Segui l’immagine')}</Option>
               </div>
               <div role="radio" aria-checked={lead?.led_mode === LedMode.plain}>
-                <Option checked={lead?.led_mode === LedMode.plain} focused={f('mode-static')} icon={<CircleIcon size={26} />}>Colore fisso</Option>
+                <Option checked={lead?.led_mode === LedMode.plain} focused={f('mode-static')} icon={<CircleIcon size={26} />}>{t('Static color', 'Colore fisso')}</Option>
               </div>
             </div>
             {swatches}
@@ -265,14 +274,14 @@ export function Home(p: Props) {
         </section>
       )}
 
-      <Card class={`style-card${compact ? ' compact' : ''}${following && stylesWork ? '' : ' idle'}`} label="Stile">
-        <div class="spread"><span class="ui-label">Stile</span><span class="ui-muted">{styleNote}</span></div>
-        <div class="styles" role="radiogroup" aria-label="Stile">
+      <Card class={`style-card${compact ? ' compact' : ''}${following && stylesWork ? '' : ' idle'}`} label={t('Style', 'Stile')}>
+        <div class="spread"><span class="ui-label">{t('Style', 'Stile')}</span><span class="ui-muted">{styleNote}</span></div>
+        <div class="styles" role="radiogroup" aria-label={t('Style', 'Stile')}>
           {responsePresets.map((s, i) => (
             <div key={s.id} role="radio" aria-checked={style === s.id}
               class={`ui-option style${style === s.id ? ' checked' : ''}${f(`style-${i}`) ? ' focused' : ''}`}>
-              <span class="style-name">{s.label}</span>
-              {!compact && <span class="style-desc">{s.description}</span>}
+              <span class="style-name">{STYLE_TEXT[s.id]?.[0] ?? s.label}</span>
+              {!compact && <span class="style-desc">{STYLE_TEXT[s.id]?.[1] ?? s.description}</span>}
             </div>
           ))}
         </div>
@@ -281,18 +290,18 @@ export function Home(p: Props) {
       <Footer>
         {problem?.action ? (
           <>
-            <KeyHint k="OK">{problem.action === 'start' ? 'Avvia il servizio' : 'Cerca ora'}</KeyHint>
-            <KeyHint k="▼">Comandi luci</KeyHint>
-            <KeyHint k="↩">Torna alla TV</KeyHint>
-            <span class="footer-note">L’avviso sparisce quando il problema è risolto</span>
+            <KeyHint k="OK">{problem.action === 'start' ? t('Start the service', 'Avvia il servizio') : t('Search now', 'Cerca ora')}</KeyHint>
+            <KeyHint k="▼">{t('Lighting controls', 'Comandi luci')}</KeyHint>
+            <KeyHint k="↩">{t('Back to TV', 'Torna alla TV')}</KeyHint>
+            <span class="footer-note">{t('The banner leaves by itself once the problem is gone', 'L’avviso sparisce quando il problema è risolto')}</span>
           </>
         ) : (
           <>
-            <KeyHint k="OK">Accendi / spegni le luci</KeyHint>
-            <KeyHint k="▶">Luminosità, modalità</KeyHint>
-            <KeyHint k="▼">Stile</KeyHint>
+            <KeyHint k="OK">{t('Lighting on / off', 'Accendi / spegni le luci')}</KeyHint>
+            <KeyHint k="▶">{t('Brightness, mode', 'Luminosità, modalità')}</KeyHint>
+            <KeyHint k="▼">{t('Style', 'Stile')}</KeyHint>
             <KeyHint k="◀">Menu</KeyHint>
-            <KeyHint k="↩">Torna alla TV</KeyHint>
+            <KeyHint k="↩">{t('Back to TV', 'Torna alla TV')}</KeyHint>
           </>
         )}
       </Footer>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV app · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Developer mode, certificate and installation.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/tv-app.html">
+<link rel="alternate" hreflang="it" href="../guida/app-tv.html">
+<link rel="alternate" hreflang="x-default" href="../guide/tv-app.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/tv-app.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/app-tv.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html" aria-current="page">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 8 of 10</p>
+<h1>TV app</h1>
+<p class="lead">Developer mode, certificate and installation.</p>
+
+<div class="note warn"><span class="note-title">Build from this repository</span><p>Reimagined has no published releases. The release files of the original project and the Apps2Samsung catalog install the <strong>original app</strong>, without Reimagined's changes. Build the app from this repository. If the original app (or one signed with a different certificate) is already on the TV, <strong>delete it first</strong>: they use the same package identifier.</p></div>
+<h2>What to install</h2>
+<ul>
+<li><a href="https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html">Tizen Studio</a> or Visual Studio Code with the Tizen extension, plus <em>TV Extensions</em> and <em>Samsung Certificate Extension</em>.</li>
+<li>Node.js (use version 24 for the TV interface).</li>
+<li>A Samsung account, for the certificate.</li>
+<li>The code of this repository. TV and computer on the same network.</li>
+</ul>
+<h2 id="developer">1. Developer mode</h2>
+<ol class="steps"><li>Find the computer's IP. On Windows: open Command Prompt, type <code>ipconfig</code> and read <em>IPv4 Address</em>.</li>
+<li>On the TV open <strong>Apps</strong> and type <kbd>12345</kbd> (recent models: Apps → App Settings → 12345).</li>
+<li>Turn <em>Developer mode</em> on and enter the computer's IP in <em>Host PC IP</em>.</li>
+<li>Restart completely: hold the power button for about 5 seconds, until the logo appears.</li>
+<li>The Apps panel now shows <em>DEVELOP MODE</em>.</li></ol>
+<h2 id="certificato">2. Connection and certificate</h2>
+<ol class="steps"><li>Connect the computer to the TV: <em>Device Manager</em> → <em>Remote Device Manager</em> → add the TV's IP (or <code>sdb connect &lt;tv-ip&gt;</code>).</li>
+<li>Open <em>Certificate Manager</em> → <strong>+</strong> → <strong>Samsung</strong> (not Tizen) → <em>TV</em>.</li>
+<li>Create a new author certificate and sign in with your Samsung account when asked.</li>
+<li>Create the distributor certificate with privilege level <strong>Public</strong>. With the TV connected, its DUID is added automatically (or read it with <code>sdb shell 0 getduid</code>).</li></ol>
+<div class="note "><span class="note-title">TVs without hardware capture</span><p>If Home warns that the TV doesn't allow screen capture (often 2020–2021 models), you need a distributor certificate with <strong>Partner</strong> level: recreate it and reinstall. Software capture is experimental and leaves menus, apps and protected video dark.</p></div>
+<h2 id="compilare">3. Build and install</h2>
+<ol class="steps"><li>Build the interface (repeat after every change):<pre tabindex="0"><code>cd tv/app
+npm ci
+npm run build</code></pre></li>
+<li>Open the <code>tv/</code> folder in VS Code with the Tizen extension and choose your Samsung certificate as the active signing profile.</li>
+<li>Build the <strong><code>tv/ui</code></strong> project (it produces one package with app and service) and run it on the connected TV.</li></ol>
+<div class="note bad"><span class="note-title">Don't install the interface alone</span><p>A package with the app only (for example made with <code>tizen build-web</code>) has the same identifier and replaces the complete one, <strong>deleting the service</strong> that captures the colors.</p></div>
+<h2 id="avvio">4. First start</h2>
+<ol class="steps"><li>Open <strong>Ambilight</strong> on the TV.</li>
+<li>The app opens in English. In the first step of the wizard the <strong>English / Italiano</strong> button changes the language; later it is the last entry of the left menu.</li>
+<li>At the question <strong>“What lights do you have?”</strong> choose <em>LED strip with an ESP32</em>, <em>HyperHDR server</em> or <em>Both</em>.</li>
+<li>If the banner appears, press <strong>Start</strong>. The service waits a moment, looks for controllers and starts sending colors.</li>
+<li>Check the status on <strong>Home</strong>. If the controller isn't found, press <strong>Search now</strong>.</li>
+<li>In <strong>Diagnostics</strong> open <strong>Test pattern</strong>: the ◀ ▶ arrows change the picture, OK or Back closes. The strip should follow.</li></ol>
+<p>From the next restarts the service starts by itself, about a minute after power-on. The app has the <em>Home</em>, <em>Picture</em>, <em>Strip layout</em>, <em>Outputs</em> and <em>Diagnostics</em> sections; on Home you also find the <em>Movies</em>, <em>Everyday</em>, <em>Music</em> and <em>Games</em> styles, which change how quickly the strip reacts.</p>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="../assets/screens/en/tv-home.png" aria-haspopup="dialog" aria-label="Enlarge: TV app, Home screen">
+<img src="../assets/screens/en/tv-home.png" alt="TV app, Home screen" width="1920" height="1080" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>TV app, Home screen.</figcaption>
+</figure>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="../assets/screens/en/tv-diagnostics.png" aria-haspopup="dialog" aria-label="Enlarge: TV app, Diagnostics screen">
+<img src="../assets/screens/en/tv-diagnostics.png" alt="TV app, Diagnostics screen" width="1920" height="1080" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>TV app, Diagnostics screen.</figcaption>
+</figure>
+<h2 id="apps2samsung">Alternative: Apps2Samsung (original app)</h2>
+<p>Without building you can install the <strong>original app</strong>: turn on developer mode with the IP of the computer or phone running <a href="https://github.com/Apps2Samsung/Apps2Samsung">Apps2Samsung</a>, pick the TV, search for <em>Tizen OS Ambilight</em> in the catalog and install. Apps2Samsung can also install a release <code>.wgt</code> file: the details (including the TV-Store method) are in <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/INSTALL.md">installation</a>.</p>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>Developer mode</dt><dd>A setting that allows apps from outside the store.</dd><dt>SDK / extension</dt><dd>Tools for making apps for a platform.</dd><dt>DUID</dt><dd>The unique code of your TV, written into the certificate.</dd><dt>.wgt</dt><dd>The package format of a Tizen app.</dd><dt>Service</dt><dd>A program that works in the background, without a window.</dd><dt>Public / Partner</dt><dd>Two permission levels of a Samsung certificate.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="calibration.html">← LEDs and calibration</a>
+<a class="btn primary next" href="hyperhdr.html">HyperHDR (optional) →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

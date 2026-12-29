@@ -88,6 +88,8 @@
 
 .setup-actions { display: flex; align-items: center; justify-content: space-between; gap: 32px; margin-top: 36px; }
 .setup-actions p { font-size: 20px; line-height: 1.5; color: var(--ui-muted); }
+.setup-buttons { display: flex; flex-shrink: 0; }
+.setup-lang { margin-right: 20px; }
 .setup-actions .ui-btn { flex-shrink: 0; height: 60px; min-height: 0; border-color: var(--ui-border); color: var(--ui-text-2); font-size: 21px; }
 
 .setup-error {

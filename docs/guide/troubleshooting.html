@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troubleshooting · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Symptoms, causes, diagnosis and fixes.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/troubleshooting.html">
+<link rel="alternate" hreflang="it" href="../guida/problemi.html">
+<link rel="alternate" hreflang="x-default" href="../guide/troubleshooting.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/troubleshooting.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/problemi.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html" aria-current="page">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 10 of 10</p>
+<h1>Troubleshooting</h1>
+<p class="lead">Symptoms, causes, diagnosis and fixes.</p>
+
+<p><label for="cerca">Search for a problem (for example: off, colors, certificate)</label></p>
+<input class="search" id="cerca" type="search" autocomplete="off">
+<p class="muted" id="esito" role="status"></p>
+<h2>Index</h2>
+<ul class="numbered"><li><a href="#esp32-non-parte">The ESP32 doesn't start</a></li><li><a href="#wifi">It can't connect to Wi-Fi</a></li><li><a href="#non-trovato">The controller can't be found on the network</a></li><li><a href="#ambilight-local"><code>ambilight.local</code> doesn't work</a></li><li><a href="#tv-non-trova">The TV doesn't find the ESP32</a></li><li><a href="#striscia-spenta">The strip stays off (or lights only partly)</a></li><li><a href="#colori">Colors are wrong</a></li><li><a href="#orientamento">The orientation is wrong</a></li><li><a href="#cattura">Screen capture doesn't work</a></li><li><a href="#servizio">The background service stops or doesn't start</a></li><li><a href="#app-non-parte">The TV app doesn't install or doesn't open</a></li><li><a href="#hyperhdr-errore">HyperHDR doesn't work</a></li><li><a href="#aggiornamento">The firmware update fails</a></li><li><a href="#web-non-disponibile">The web controller doesn't open</a></li><li><a href="#connessione">The connection drops</a></li></ul>
+<section class="issue" id="esp32-non-parte" style="padding:18px">
+<h2>The ESP32 doesn't start</h2>
+<h3>Symptoms</h3><p>No <code>ambilight-setup</code> network, no messages, page unreachable.</p>
+<h3>Likely cause</h3><p>No 5 V supply, firmware not uploaded or uploaded to the wrong address.</p>
+<h3>Diagnosis</h3><p>Measure 5 V between VIN/5V and GND. Connect over USB only (without the 12 V) and open <code>pio device monitor</code>: at every start <code>Starting Tizen OS Ambilight</code> must appear.</p>
+<h3>Fix</h3><p>Fix the converter connection; upload the firmware again.</p>
+<h3>Expected result</h3><p>The start message appears and, with no saved network, the <code>ambilight-setup</code> network.</p>
+<p class="muted">See: <a href="assembly.html#schema">Wiring diagram</a> · <a href="firmware.html">Firmware</a></p>
+</section>
+<section class="issue" id="wifi" style="padding:18px">
+<h2>It can't connect to Wi-Fi</h2>
+<h3>Symptoms</h3><p>After <em>Connect</em> the <code>ambilight-setup</code> network comes back within a minute.</p>
+<h3>Likely cause</h3><p>Wrong password, 5 GHz-only network, weak signal, device isolation.</p>
+<h3>Diagnosis</h3><p>Check that the router has a 2.4 GHz network; try with the controller near the router; read the serial monitor.</p>
+<h3>Fix</h3><p>Join <code>ambilight-setup</code> again and re-enter the details, respecting upper and lower case.</p>
+<h3>Expected result</h3><p>The <code>ambilight-setup</code> network disappears and the controller answers on the home network.</p>
+<p class="muted">See: <a href="wifi.html">Wi-Fi</a></p>
+</section>
+<section class="issue" id="non-trovato" style="padding:18px">
+<h2>The controller can't be found on the network</h2>
+<h3>Symptoms</h3><p>It connected, but you don't know at which address.</p>
+<h3>Likely cause</h3><p>The <code>.local</code> name is not resolved, or <code>.245</code> is unsuitable or used by another device.</p>
+<h3>Diagnosis</h3><p>Look at the router's device list or the serial monitor.</p>
+<h3>Fix</h3><p>Use the IP address you found; on <em>Device</em> change <em>Fixed address, last number</em> or enter 0.</p>
+<h3>Expected result</h3><p>The page always opens at the same address.</p>
+<p class="muted">See: <a href="wifi.html#indirizzo">Finding the controller</a></p>
+</section>
+<section class="issue" id="ambilight-local" style="padding:18px">
+<h2><code>ambilight.local</code> doesn't work</h2>
+<h3>Symptoms</h3><p>The browser says the site doesn't exist, but it opens with the IP.</p>
+<h3>Likely cause</h3><p>The device doesn't support <code>.local</code> name lookup (mDNS), the network blocks it, or the name was changed.</p>
+<h3>Diagnosis</h3><p>Open <code>http://&lt;ip&gt;/status</code>; if it answers, the problem is only the name.</p>
+<h3>Fix</h3><p>Use the IP address and bookmark it; check the name on <em>Device</em>.</p>
+<h3>Expected result</h3><p>The controller is reachable.</p>
+<p class="muted">See: <a href="wifi.html#indirizzo">Finding the controller</a></p>
+</section>
+<section class="issue" id="tv-non-trova" style="padding:18px">
+<h2>The TV doesn't find the ESP32</h2>
+<h3>Symptoms</h3><p>The TV app reports that no controller answers.</p>
+<h3>Likely cause</h3><p>TV and controller on different networks, guest network or client isolation, controller switched off, ESP32 output disabled.</p>
+<h3>Diagnosis</h3><p>From a phone on the same network as the TV, open the controller's page: in the <em>Status</em> card the <em>TV</em> row says <em>Detected</em> if the TV searched for it or sent it colors recently. On the TV check <em>Outputs</em>.</p>
+<h3>Fix</h3><p>Put both on the same network with broadcast messages allowed; enable the ESP32 output; press <em>Search now</em> on Home or <em>Search again</em> on Outputs.</p>
+<h3>Expected result</h3><p>The controller appears on <em>Outputs</em> and the strip follows the picture.</p>
+<p class="muted">See: <a href="tv-app.html">TV app</a> · <a href="wifi.html#indirizzo">Finding the controller</a></p>
+</section>
+<section class="issue" id="striscia-spenta" style="padding:18px">
+<h2>The strip stays off (or lights only partly)</h2>
+<h3>Symptoms</h3><p>No light, or only a section.</p>
+<h3>Likely cause</h3><p>Lighting off; <em>Follow the picture</em> mode with no colors from the TV; layout not saved (32 pixels by default); power, ground, strip direction or data pin.</p>
+<h3>Diagnosis</h3><p>On the <em>Home</em> tab look at the <em>Status</em> card (<em>Frames from the TV</em> row), then choose <em>Static color</em>. If it lights up, the wiring is fine: the problem is the TV or the network. If only the beginning lights up, check the pixels per side. If it stays dark, check 12 V, common GND, the DIN input and <em>Data pin</em>.</p>
+<h3>Fix</h3><p>Turn <em>Lighting</em> on; fix and save the layout; repair the wiring (GPIO 23 → 330 Ω → DIN).</p>
+<h3>Expected result</h3><p>The whole strip lights up with the static color.</p>
+<p class="muted">See: <a href="assembly.html#schema">Wiring diagram</a> · <a href="calibration.html">Calibration</a></p>
+</section>
+<section class="issue" id="colori" style="padding:18px">
+<h2>Colors are wrong</h2>
+<h3>Symptoms</h3><p>Red shows as green or blue; first LEDs random or flickering.</p>
+<h3>Likely cause</h3><p>Color order other than BRG (red swapped), or noise on the data line (flickering).</p>
+<h3>Diagnosis</h3><p>In <em>Static color</em>, with the custom color <code>#ff0000</code>, see what lights up.</p>
+<h3>Fix</h3><p>Change the order in the code and rebuild. For flickering: short data wire, 330 Ω resistor, common ground, a level shifter if needed.</p>
+<h3>Expected result</h3><p>Red, green and blue match.</p>
+<p class="muted">See: <a href="calibration.html#colori">Color order</a> · <a href="parts.html">Parts</a></p>
+</section>
+<section class="issue" id="orientamento" style="padding:18px">
+<h2>The orientation is wrong</h2>
+<h3>Symptoms</h3><p>Colors of the right side appear on the left, or everything is rotated.</p>
+<h3>Likely cause</h3><p>Wrong start corner or direction, often from thinking while looking at the back (as in the photo) instead of the front.</p>
+<h3>Diagnosis</h3><p>On the <em>Layout</em> tab press <em>Light up the strip</em> and compare, from the front: top red, right green, bottom yellow, left blue, first pixel white.</p>
+<h3>Fix</h3><p>Fix corner, direction and pixels per side, then <em>Save layout</em>.</p>
+<h3>Expected result</h3><p>Every side shows its own color.</p>
+<p class="muted">See: <a href="calibration.html">Calibration</a></p>
+</section>
+<section class="issue" id="cattura" style="padding:18px">
+<h2>Screen capture doesn't work</h2>
+<h3>Symptoms</h3><p>The app says this TV doesn't allow screen capture, or that capture doesn't work; strip dark in <em>Follow the picture</em>.</p>
+<h3>Likely cause</h3><p>The TV has no hardware capture; a Partner certificate is needed; or you are watching protected content or a menu with software capture.</p>
+<h3>Diagnosis</h3><p>Open <em>Diagnostics</em> and <em>Test pattern</em>; try different content. The log may show <code>CaptureError invalid HW condition</code>. Right after power-on the processor may not be ready: the service retries.</p>
+<h3>Fix</h3><p>Wait a minute and restart the TV; reinstall with a Partner certificate if the TV uses software capture. If the model has no capture at all, there is no fix.</p>
+<h3>Expected result</h3><p>The strip follows the test patterns.</p>
+<p class="muted">See: <a href="compatibility.html">Compatibility</a> · <a href="tv-app.html#certificato">Certificate</a></p>
+</section>
+<section class="issue" id="servizio" style="padding:18px">
+<h2>The background service stops or doesn't start</h2>
+<h3>Symptoms</h3><p>The strip follows only after opening the app, or never; the banner with <em>Start</em> appears.</p>
+<h3>Likely cause</h3><p>The service hasn't started yet (about a minute after power-on), it was removed by installing the interface alone, or the version is old (Tizen 5.5–7 needs at least 1.2.2).</p>
+<h3>Diagnosis</h3><p>Open Ambilight after a minute and look at the status.</p>
+<h3>Fix</h3><p>Press <em>Start</em>; reinstall the complete package by building <code>tv/ui</code>.</p>
+<h3>Expected result</h3><p>The service stays active even after restarting the TV.</p>
+<p class="muted">See: <a href="tv-app.html">TV app</a></p>
+</section>
+<section class="issue" id="app-non-parte" style="padding:18px">
+<h2>The TV app doesn't install or doesn't open</h2>
+<h3>Symptoms</h3><p>Installation error, blank or error screen.</p>
+<h3>Likely cause</h3><p>Certificate not valid for that TV, earlier app signed differently, interface not built before packaging, wrong developer mode or <em>Host PC IP</em>.</p>
+<h3>Diagnosis</h3><p>Check <em>DEVELOP MODE</em>, the IP, the DUID in the certificate and that <code>tv/ui/index.html</code> exists.</p>
+<h3>Fix</h3><p>Delete the existing app, run <code>npm run build</code> in <code>tv/app</code>, rebuild and reinstall.</p>
+<h3>Expected result</h3><p>The app opens on its first screen.</p>
+<p class="muted">See: <a href="tv-app.html">TV app</a> · <a href="tv-app.html#certificato">Certificate</a></p>
+</section>
+<section class="issue" id="hyperhdr-errore" style="padding:18px">
+<h2>HyperHDR doesn't work</h2>
+<h3>Symptoms</h3><p>Status not connected, or lights that don't change.</p>
+<h3>Likely cause</h3><p>Flatbuffers server off, wrong address or port, TV on another subnet, another source with a lower priority number, black borders enabled.</p>
+<h3>Diagnosis</h3><p>On <em>Outputs</em> read the message after <em>Turn on and test</em> (or <em>Apply and test</em>); in HyperHDR check the active source.</p>
+<h3>Fix</h3><p>Enable Flatbuffers on port 19400, fix the address, authorize the TV, lower the priority number, turn border detection off.</p>
+<h3>Expected result</h3><p><em>Tizen Ambilight</em> appears in HyperHDR and the lights follow.</p>
+<p class="muted">See: <a href="hyperhdr.html">HyperHDR</a></p>
+</section>
+<section class="issue" id="aggiornamento" style="padding:18px">
+<h2>The firmware update fails</h2>
+<h3>Symptoms</h3><p><code>Host ambilight.local Not Found</code>, <code>No response from the ESP</code>, <code>Authentication Failed</code>, or no USB port.</p>
+<h3>Likely cause</h3><p>Name not resolved, wrong address, different password, firewall, charge-only cable or missing driver.</p>
+<h3>Diagnosis</h3><p>Open <code>http://&lt;ip&gt;/status</code>. The remote log (port 2323) shows <code>[OTA] Error 2</code> if the firewall blocks, <code>[OTA] Error 1</code> if the firmware doesn't fit (boards programmed before version 1.0.0).</p>
+<h3>Fix</h3><p>Use the IP, the correct password, allow Python through the firewall, or upload over USB; for <em>Error 1</em> upload once over USB.</p>
+<h3>Expected result</h3><p>The controller restarts in 10–20 seconds with the new version and the settings kept.</p>
+<p class="muted">See: <a href="firmware.html">Firmware</a></p>
+</section>
+<section class="issue" id="web-non-disponibile" style="padding:18px">
+<h2>The web controller doesn't open</h2>
+<h3>Symptoms</h3><p>The browser doesn't load the page.</p>
+<h3>Likely cause</h3><p>Controller off or on another network, address changed, phone on mobile data, or controller back in <code>ambilight-setup</code>.</p>
+<h3>Diagnosis</h3><p>Look for the <code>ambilight-setup</code> network; check the phone is on the home Wi-Fi; look at the router.</p>
+<h3>Fix</h3><p>Reconnect the controller to the network or use the right IP; power it off and on.</p>
+<h3>Expected result</h3><p>The <em>Home</em> tab opens and shows the status.</p>
+<p class="muted">See: <a href="wifi.html">Wi-Fi</a></p>
+</section>
+<section class="issue" id="connessione" style="padding:18px">
+<h2>The connection drops</h2>
+<h3>Symptoms</h3><p>The strip goes off and on, or the controller disappears now and then.</p>
+<h3>Likely cause</h3><p>Weak Wi-Fi signal (the controller sits behind the screen), router restarted, unstable power.</p>
+<h3>Diagnosis</h3><p>In the <em>Status</em> card look at <em>Wi-Fi</em> (signal) and <em>Health</em> (reports restarts after a brownout or an error); check the log. If the network stays away for 90 seconds the board restarts by itself.</p>
+<h3>Fix</h3><p>Move the router or an access point closer, reposition the enclosure, check power supply, solder joints and capacitors.</p>
+<h3>Expected result</h3><p>The connection stays stable; after an interruption it comes back by itself.</p>
+<p class="muted">See: <a href="wifi.html">Wi-Fi</a> · <a href="assembly.html#schema">Wiring diagram</a></p>
+</section>
+<div class="note "><span class="note-title">Still stuck?</span><p>Note the TV model and the version (1.6.0) and photograph the <em>Diagnostics</em> screen. The TV service log can be read by running <code>tools/server.py</code> on a computer on the same network; the ESP32 log over USB or on port 2323. For problems related to the original project: <a href="https://github.com/exzos28/tizen-os-ambilight/issues/new/choose">open an issue</a>.</p></div>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>Log</dt><dd>The record of a program's messages, useful to understand what goes wrong.</dd><dt>Broadcast</dt><dd>A message sent to every device on the local network.</dd><dt>Firewall</dt><dd>The computer protection that blocks unauthorized connections.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="hyperhdr.html">← HyperHDR (optional)</a>
+<a class="btn primary next" href="index.html">Back to contents</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

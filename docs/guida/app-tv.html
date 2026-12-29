@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>App per la TV · Guida Ambilight</title>
+<title>App per la TV · Guida Tizen OS Ambilight Reimagined</title>
 <meta name="description" content="Modalità sviluppatore, certificato e installazione.">
 <meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/tv-app.html">
+<link rel="alternate" hreflang="it" href="../guida/app-tv.html">
+<link rel="alternate" hreflang="x-default" href="../guide/tv-app.html">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -15,17 +18,18 @@
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="nav">
 <nav class="nav-in" aria-label="Principale">
-<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<a class="brand" href="../it/index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
 <ul class="nav-links" id="menu">
-<li><a href="../index.html">Home</a></li>
-<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../it/index.html">Home</a></li>
+<li><a href="../it/index.html#funzionalita">Funzionalità</a></li>
 <li><a href="../guida/index.html" aria-current="page">Guida</a></li>
-<li><a href="../index.html#hardware">Hardware</a></li>
-<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../it/index.html#hardware">Hardware</a></li>
+<li><a href="../it/index.html#compatibilita">Compatibilità</a></li>
 <li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
-<li><a href="../index.html#faq">FAQ</a></li>
-<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+<li><a href="../it/index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
 </ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/tv-app.html" lang="en" hreflang="en">English</a><a href="../guida/app-tv.html" lang="it" hreflang="it" aria-current="true">Italiano</a></div>
 <a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
 <button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
 </nav>
@@ -50,13 +54,13 @@
 <h1>App per la TV</h1>
 <p class="lead">Modalità sviluppatore, certificato e installazione.</p>
 
-<div class="note warn"><span class="note-title">Per l'italiano si compila</span><p>Questa edizione italiana non ha release pubblicate. I file delle release del progetto originale e il catalogo di Apps2Samsung installano l'<strong>interfaccia originale in inglese</strong>. L'app italiana si ottiene compilandola dal codice di questa edizione. Se sulla TV c'è già l'app originale (o una firmata con un altro certificato), <strong>cancellala prima</strong>: usano lo stesso identificativo di pacchetto.</p></div>
+<div class="note warn"><span class="note-title">Si compila da questo repository</span><p>Reimagined non ha release pubblicate. I file delle release del progetto originale e il catalogo di Apps2Samsung installano l'<strong>app originale</strong>, senza le novità di Reimagined. Compila l'app da questo repository. Se sulla TV c'è già l'app originale (o una firmata con un altro certificato), <strong>cancellala prima</strong>: usano lo stesso identificativo di pacchetto.</p></div>
 <h2>Cosa installare</h2>
 <ul>
 <li><a href="https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html">Tizen Studio</a> oppure Visual Studio Code con l'estensione Tizen, più <em>TV Extensions</em> e <em>Samsung Certificate Extension</em>.</li>
 <li>Node.js (per l'interfaccia della TV usa la versione 24).</li>
 <li>Un account Samsung, per il certificato.</li>
-<li>Il codice di questa edizione. TV e computer sulla stessa rete.</li>
+<li>Il codice di questo repository. TV e computer sulla stessa rete.</li>
 </ul>
 <h2 id="developer">1. Modalità sviluppatore</h2>
 <ol class="steps"><li>Trova l'IP del computer. Su Windows: apri il Prompt dei comandi, scrivi <code>ipconfig</code> e leggi <em>Indirizzo IPv4</em>.</li>
@@ -79,6 +83,7 @@ npm run build</code></pre></li>
 <div class="note bad"><span class="note-title">Non installare la sola interfaccia</span><p>Un pacchetto con la sola app (per esempio creato con <code>tizen build-web</code>) ha lo stesso identificativo e sostituisce quello completo, <strong>cancellando il servizio</strong> che cattura i colori.</p></div>
 <h2 id="avvio">4. Primo avvio</h2>
 <ol class="steps"><li>Apri <strong>Ambilight</strong> sulla TV.</li>
+<li>L'app si apre in inglese. Nel primo passo della procedura guidata il pulsante <strong>English / Italiano</strong> cambia lingua; in seguito è l'ultima voce del menu a sinistra.</li>
 <li>Alla domanda <strong>«Che luci hai?»</strong> scegli <em>Striscia LED con ESP32</em>, <em>Server HyperHDR</em> o <em>Entrambi</em>.</li>
 <li>Se compare il banner, premi <strong>Avvia</strong>. Il servizio attende un attimo, cerca i controller e inizia a inviare i colori.</li>
 <li>In <strong>Home</strong> controlla lo stato. Se il controller non si trova, premi <strong>Cerca ora</strong>.</li>
@@ -86,16 +91,16 @@ npm run build</code></pre></li>
 <p>Dai riavvii successivi il servizio parte da solo, circa un minuto dopo l'accensione. L'app ha le sezioni <em>Home</em>, <em>Immagine</em>, <em>Disposizione</em>, <em>Uscite</em> e <em>Diagnostica</em>; in Home trovi anche gli stili <em>Film</em>, <em>Quotidiano</em>, <em>Musica</em> e <em>Giochi</em>, che cambiano la reattività.</p>
 <figure class="screenshot">
 <button type="button" class="zoom" data-full="../assets/screens/tv-home.png" aria-haspopup="dialog" aria-label="Ingrandisci: App per la TV, schermata Home">
-<img src="../assets/screens/tv-home.png" alt="App per la TV, schermata Home" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<img src="../assets/screens/tv-home.png" alt="App per la TV, schermata Home" width="1920" height="1080" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
 <figcaption>App per la TV, schermata Home.</figcaption>
 </figure>
 <figure class="screenshot">
 <button type="button" class="zoom" data-full="../assets/screens/tv-diagnostics.png" aria-haspopup="dialog" aria-label="Ingrandisci: App per la TV, schermata Diagnostica">
-<img src="../assets/screens/tv-diagnostics.png" alt="App per la TV, schermata Diagnostica" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<img src="../assets/screens/tv-diagnostics.png" alt="App per la TV, schermata Diagnostica" width="1920" height="1080" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
 <figcaption>App per la TV, schermata Diagnostica.</figcaption>
 </figure>
-<h2 id="apps2samsung">In alternativa: Apps2Samsung (in inglese)</h2>
-<p>Senza compilare si può installare l'app <strong>originale in inglese</strong>: attiva la modalità sviluppatore con l'IP del computer o telefono che esegue <a href="https://github.com/Apps2Samsung/Apps2Samsung">Apps2Samsung</a>, scegli la TV, cerca <em>Tizen OS Ambilight</em> nel catalogo e installa. Apps2Samsung sa installare anche un file <code>.wgt</code> delle release: i dettagli (compreso il metodo TV-Store) sono in <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/INSTALL.md">installazione</a> (in inglese).</p>
+<h2 id="apps2samsung">In alternativa: Apps2Samsung (app originale)</h2>
+<p>Senza compilare si può installare l'<strong>app originale</strong>, in inglese: attiva la modalità sviluppatore con l'IP del computer o telefono che esegue <a href="https://github.com/Apps2Samsung/Apps2Samsung">Apps2Samsung</a>, scegli la TV, cerca <em>Tizen OS Ambilight</em> nel catalogo e installa. Apps2Samsung sa installare anche un file <code>.wgt</code> delle release: i dettagli (compreso il metodo TV-Store) sono in <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/INSTALL.md">installazione</a> (in inglese).</p>
 <details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Developer mode</dt><dd>Modalità sviluppatore.</dd><dt>SDK / estensione</dt><dd>Strumenti per creare app per una piattaforma.</dd><dt>DUID</dt><dd>Il codice unico della tua TV, inserito nel certificato.</dd><dt>.wgt</dt><dd>Il formato del pacchetto di un'app Tizen.</dd><dt>Servizio</dt><dd>Un programma che lavora in sottofondo, senza finestra.</dd><dt>Public / Partner</dt><dd>Due livelli di permesso di un certificato Samsung.</dd></dl></div></details>
 <nav class="pager" aria-label="Capitoli">
 <a class="btn" href="calibrazione.html">← LED e calibrazione</a>
@@ -106,8 +111,8 @@ npm run build</code></pre></li>
 </main>
 <footer>
 <div class="wrap foot-grid">
-<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
-<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Versione 1.6.0. Un fork di <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../it/index.html#faq">Domande frequenti</a></li></ul></div>
 <div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
 <div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
 </div>

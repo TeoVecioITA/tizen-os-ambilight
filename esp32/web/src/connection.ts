@@ -1,8 +1,9 @@
-// Connection states and the notifications that come from them. Pure (type imports only), so
+// Connection states and the notifications that come from them. Pure (no DOM, no components), so
 // test/connection.test.ts runs it in Node. The controller has no push channel: its WebServer is
 // synchronous and shares the loop that drives the LEDs, so events are differences between polls.
 
 import type { Esp32Metrics, Esp32Status } from '@ambilight/protocol'
+import { t } from '../../../packages/ui/src/lang.ts'
 
 /** Failed polls in a row before the controller counts as not answering. */
 export const OFFLINE_AFTER = 2
@@ -45,9 +46,9 @@ export interface Notice {
 const CRASHES = ['panic', 'int_wdt', 'task_wdt', 'wdt']
 
 function restartText(m: Esp32Metrics): Notice {
-  if (m.reset_reason === 'brownout') return { tone: 'bad', text: 'Il controller si è riavviato per un calo di tensione: controlla l’alimentazione' }
-  if (m.reset_reason && CRASHES.includes(m.reset_reason)) return { tone: 'bad', text: 'Il controller si è riavviato dopo un errore interno' }
-  return { tone: 'ok', text: 'Il controller si è riavviato' }
+  if (m.reset_reason === 'brownout') return { tone: 'bad', text: t('The controller restarted after a brownout: check the power supply', 'Il controller si è riavviato per un calo di tensione: controlla l’alimentazione') }
+  if (m.reset_reason && CRASHES.includes(m.reset_reason)) return { tone: 'bad', text: t('The controller restarted after an internal error', 'Il controller si è riavviato dopo un errore interno') }
+  return { tone: 'ok', text: t('The controller restarted', 'Il controller si è riavviato') }
 }
 
 export const initialSnapshot: Snapshot = { link: 'connecting', metrics: null, status: null, streaming: false }
@@ -68,7 +69,7 @@ export function step(prev: Snapshot, link: Link, metrics: Esp32Metrics | null, s
 
   if (link === 'unreachable' && prev.link !== 'unreachable') {
     next.streaming = false
-    out.push({ tone: 'bad', text: 'Controller non raggiungibile' })
+    out.push({ tone: 'bad', text: t('The controller does not answer', 'Controller non raggiungibile') })
   }
   if (!fresh) return [next, out]
 
@@ -81,25 +82,25 @@ export function step(prev: Snapshot, link: Link, metrics: Esp32Metrics | null, s
   const restarted = metrics.uptime_s < prev.metrics.uptime_s
   const version = status?.version
   if (version && prev.status?.version && version !== prev.status.version) {
-    out.push({ tone: 'ok', text: `Firmware aggiornato alla versione ${version}` })
+    out.push({ tone: 'ok', text: t(`Firmware updated to version ${version}`, `Firmware aggiornato alla versione ${version}`) })
   } else if (restarted) {
     out.push(restartText(metrics))
   } else if (prev.link === 'unreachable') {
-    out.push({ tone: 'ok', text: 'Controller di nuovo raggiungibile' })
+    out.push({ tone: 'ok', text: t('The controller answers again', 'Controller di nuovo raggiungibile') })
   }
 
   if (arriving) {
-    if (!prev.streaming) out.push({ tone: 'ok', text: 'La TV sta inviando l’immagine' })
+    if (!prev.streaming) out.push({ tone: 'ok', text: t('The TV is sending the picture', 'La TV sta inviando l’immagine') })
     next.streaming = true
   } else if (prev.streaming && (metrics.last_frame_ms < 0 || metrics.last_frame_ms >= FRAMES_STOPPED_MS)) {
-    out.push({ tone: 'bad', text: 'La TV ha smesso di inviare l’immagine' })
+    out.push({ tone: 'bad', text: t('The TV stopped sending the picture', 'La TV ha smesso di inviare l’immagine') })
     next.streaming = false
   }
 
   if (!restarted) {
     const was = tvState(prev.metrics), is = tvState(metrics)
-    if (was === 'missing' && is === 'seen' && !arriving) out.push({ tone: 'ok', text: 'TV rilevata' })
-    if (was === 'seen' && is === 'missing') out.push({ tone: 'bad', text: 'La TV non si fa più sentire' })
+    if (was === 'missing' && is === 'seen' && !arriving) out.push({ tone: 'ok', text: t('TV detected', 'TV rilevata') })
+    if (was === 'seen' && is === 'missing') out.push({ tone: 'bad', text: t('The TV is no longer heard from', 'La TV non si fa più sentire') })
   }
   return [next, out]
 }

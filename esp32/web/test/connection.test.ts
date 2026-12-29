@@ -37,20 +37,20 @@ describe('step', () => {
   })
   it('says once that the controller is gone, then that it is back', () => {
     const gone = step(first, 'unreachable', null, null)
-    assert.deepEqual(texts(gone), ['Controller non raggiungibile'])
+    assert.deepEqual(texts(gone), ['The controller does not answer'])
     assert.deepEqual(texts(step(gone[0], 'unreachable', null, null)), [])
-    assert.ok(texts(step(gone[0], 'online', m({ uptime_s: 130 }), null)).includes('Controller di nuovo raggiungibile'))
+    assert.ok(texts(step(gone[0], 'online', m({ uptime_s: 130 }), null)).includes('The controller answers again'))
   })
   it('announces stopped frames once, after the firmware hold time', () => {
     const short = step(first, 'online', m({ last_frame_ms: 3000 }), null)
     assert.deepEqual(texts(short), [])
     const stopped = step(short[0], 'online', m({ last_frame_ms: 6000 }), null)
-    assert.deepEqual(texts(stopped), ['La TV ha smesso di inviare l’immagine'])
+    assert.deepEqual(texts(stopped), ['The TV stopped sending the picture'])
     assert.deepEqual(texts(step(stopped[0], 'online', m({ last_frame_ms: 8000 }), null)), [])
   })
   it('recognises an update and a brownout after an outage', () => {
     const gone = step(first, 'unreachable', null, null)[0]
-    assert.ok(texts(step(gone, 'online', m({ uptime_s: 5 }), s('1.7.0'))).includes('Firmware aggiornato alla versione 1.7.0'))
-    assert.match(texts(step(gone, 'online', m({ uptime_s: 5, reset_reason: 'brownout' }), s()))[0], /calo di tensione/)
+    assert.ok(texts(step(gone, 'online', m({ uptime_s: 5 }), s('1.7.0'))).includes('Firmware updated to version 1.7.0'))
+    assert.match(texts(step(gone, 'online', m({ uptime_s: 5, reset_reason: 'brownout' }), s()))[0], /brownout/)
   })
 })

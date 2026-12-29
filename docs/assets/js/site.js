@@ -4,6 +4,17 @@
   'use strict';
   const $ = (s, root = document) => root.querySelector(s);
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+  // Testi nella lingua della pagina (<html lang>): inglese di base, italiano dove lang="it".
+  const italian = document.documentElement.lang === 'it';
+  const L = (en, it) => (italian ? it : en);
+
+  /* ---------------------------------------------------------------- cambio lingua: tiene l'ancora */
+  $$('.lang-switch a').forEach((a) => {
+    const base = a.getAttribute('href');
+    const sync = () => { a.setAttribute('href', base + location.hash); };
+    sync();
+    window.addEventListener('hashchange', sync);
+  });
 
   /* ---------------------------------------------------------------- menu */
   const btn = $('.menu-btn');
@@ -37,7 +48,7 @@
       fig.classList.add('missing');
       const zoom = img.closest('.zoom');
       zoom.disabled = true;
-      zoom.setAttribute('aria-label', 'Schermata non ancora disponibile: ' + img.alt);
+      zoom.setAttribute('aria-label', L('Screenshot not available yet: ', 'Schermata non ancora disponibile: ') + img.alt);
     };
     if (img.complete && img.naturalWidth === 0) miss();
     else img.addEventListener('error', miss);
@@ -56,7 +67,8 @@
         it.hidden = !words.every((w) => text.includes(w));
         if (!it.hidden) n++;
       });
-      count.textContent = words.length ? (n === 1 ? '1 problema trovato' : n + ' problemi trovati') : '';
+      const found = n === 1 ? L('1 problem found', '1 problema trovato') : n + L(' problems found', ' problemi trovati');
+      count.textContent = words.length ? found : '';
     });
   }
 
@@ -66,17 +78,17 @@
 
   const box = document.createElement('dialog');
   box.className = 'lightbox';
-  box.setAttribute('aria-label', 'Immagine ingrandita');
+  box.setAttribute('aria-label', L('Enlarged image', 'Immagine ingrandita'));
   box.innerHTML =
     '<div class="lb-bar">' +
     '<p class="lb-title"></p>' +
-    '<button type="button" class="btn" data-act="out" aria-label="Riduci">−</button>' +
+    '<button type="button" class="btn" data-act="out" aria-label="' + L('Zoom out', 'Riduci') + '">−</button>' +
     '<span class="lb-scale" aria-live="polite">100%</span>' +
-    '<button type="button" class="btn" data-act="in" aria-label="Ingrandisci">+</button>' +
-    '<button type="button" class="btn" data-act="fit">Adatta</button>' +
-    '<button type="button" class="btn primary" data-act="close">Chiudi</button>' +
+    '<button type="button" class="btn" data-act="in" aria-label="' + L('Zoom in', 'Ingrandisci') + '">+</button>' +
+    '<button type="button" class="btn" data-act="fit">' + L('Fit', 'Adatta') + '</button>' +
+    '<button type="button" class="btn primary" data-act="close">' + L('Close', 'Chiudi') + '</button>' +
     '</div>' +
-    '<div class="lb-view" tabindex="0" aria-label="Immagine. Frecce per spostarti, più e meno per lo zoom, zero per adattare, Esc per chiudere."><div class="lb-stage"></div></div>';
+    '<div class="lb-view" tabindex="0" aria-label="' + L('Image. Arrows to move, plus and minus to zoom, zero to fit, Esc to close.', 'Immagine. Frecce per spostarti, più e meno per lo zoom, zero per adattare, Esc per chiudere.') + '"><div class="lb-stage"></div></div>';
   document.body.append(box);
 
   const view = $('.lb-view', box);

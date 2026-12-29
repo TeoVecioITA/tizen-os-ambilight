@@ -1,6 +1,7 @@
 // Phone controls built on the kit's visuals: a native input does the work (touch, keyboard,
 // screen readers), the kit draws it.
 
+import { t } from '@ambilight/ui/lang'
 import type { ComponentChildren } from 'preact'
 import { SliderBar } from '@ambilight/ui'
 
@@ -82,9 +83,9 @@ export function Stepper({ label, value, min, max, onChange, disabled }: StepperP
   const clamp = (v: number) => Math.max(min, Math.min(max, Math.round(v)))
   return (
     <span class="stepper">
-      <button type="button" class="step-btn" aria-label={`Meno LED: ${label}`} disabled={disabled || value <= min} onClick={() => onChange(clamp(value - 1))}>−</button>
+      <button type="button" class="step-btn" aria-label={t(`Fewer ${label} LEDs`, `Meno LED: ${label}`)} disabled={disabled || value <= min} onClick={() => onChange(clamp(value - 1))}>−</button>
       <input class="step-input ui-num" type="number" inputMode="numeric" min={min} max={max} value={value} disabled={disabled}
-        aria-label={`LED: ${label}`}
+        aria-label={t(`${label} LEDs`, `LED: ${label}`)}
         onChange={(e) => {
           // Committed (blur / Enter): clamp, show the clamped number even if the state is unchanged.
           const el = e.currentTarget
@@ -93,7 +94,7 @@ export function Stepper({ label, value, min, max, onChange, disabled }: StepperP
           el.value = String(c)
           if (c !== value) onChange(c)
         }} />
-      <button type="button" class="step-btn" aria-label={`Più LED: ${label}`} disabled={disabled || value >= max} onClick={() => onChange(clamp(value + 1))}>+</button>
+      <button type="button" class="step-btn" aria-label={t(`More ${label} LEDs`, `Più LED: ${label}`)} disabled={disabled || value >= max} onClick={() => onChange(clamp(value + 1))}>+</button>
     </span>
   )
 }

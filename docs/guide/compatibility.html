@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV compatibility · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Check your television before buying anything.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/compatibility.html">
+<link rel="alternate" hreflang="it" href="../guida/compatibilita.html">
+<link rel="alternate" hreflang="x-default" href="../guide/compatibility.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/compatibility.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/compatibilita.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html" aria-current="page">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 2 of 10</p>
+<h1>TV compatibility</h1>
+<p class="lead">Check your television before buying anything.</p>
+
+<h2>Two conditions</h2>
+<ol>
+<li><strong>The app installs</strong> on Tizen 5.5 and later (TVs from 2020).</li>
+<li><strong>Color capture</strong> needs a part of the video processor that Samsung opened for Hue Sync: not every model has it.</li>
+</ol>
+<p>On TVs without hardware capture (often 2020–2021 models) there is an <strong>experimental software capture</strong>. It needs a Samsung certificate with <em>Partner</em> level; with it, menus, the Ambilight app and protected video (Netflix, HDMI with HDCP) stay dark.</p>
+<h2>Reported models</h2>
+<div class="table wide" tabindex="0" role="region" aria-label="Table: Model, Year, Tizen, Status, Reports"><table><thead><tr><th scope="col">Model</th><th scope="col">Year</th><th scope="col">Tizen</th><th scope="col">Status</th><th scope="col">Reports</th></tr></thead><tbody><tr><th scope="row">S95H · S90H · S85H</th><td>2026</td><td>9.0 – 10.0</td><td><span class="status-ok">✅ Confirmed</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/36">#36</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/35">#35</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/56">#56</a></td></tr><tr><th scope="row">QN90D · QN92D · Q70D · Q60D · S85D</th><td>2024</td><td>8.0 – 9.0</td><td><span class="status-ok">✅ Confirmed</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/46">#46</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/78">#78</a></td></tr><tr><th scope="row">S90C</th><td>2023</td><td>7.0</td><td><span class="status-ok">✅ Confirmed</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/15">#15</a></td></tr><tr><th scope="row">S95B</th><td>2022</td><td>6.5</td><td><span class="status-ok">✅ Confirmed</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/14">#14</a></td></tr><tr><th scope="row">Q8FA</th><td>—</td><td>—</td><td><span class="status-ok">✅ Confirmed</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/63">#63</a></td></tr><tr><th scope="row">BU8000</th><td>2022</td><td>6.5</td><td><span class="status-wait">⏳ Waiting for verification</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/16">#16</a></td></tr><tr><th scope="row">AU7002 · Q60A</th><td>2021</td><td>6.0</td><td><span class="status-ok">✅ Confirmed</span>¹</td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/61">#61</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/57">#57</a></td></tr><tr><th scope="row">AU9000 · AU7600</th><td>2021</td><td>6.0</td><td><span class="status-wait">⏳ Waiting for verification</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/54">#54</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/45">#45</a></td></tr><tr><th scope="row">Q90T · Q80T · TU8079</th><td>2020</td><td>5.5</td><td><span class="status-wait">⏳ Waiting for verification</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/38">#38</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/62">#62</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/37">#37</a></td></tr><tr><th scope="row">Q6F</th><td>—</td><td>—</td><td><span class="status-wait">⏳ Waiting for verification</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/2">#2</a></td></tr></tbody></table></div><p class="muted">¹ Since <a href="https://github.com/exzos28/tizen-os-ambilight/releases/tag/v1.5.0">v1.5.0</a>, installed with a Partner certificate. On these TVs the app reads the video itself, so menus, the app itself and protected video (Netflix, HDMI with HDCP) stay dark. Compatibility data comes from reports to the original project.</p>
+<h2>Try before you buy</h2>
+<div class="note warn"><span class="note-title">This test installs the original app</span><p>Reimagined has no published releases. The release files of the original project and the Apps2Samsung catalog install the <strong>original app</strong>, without Reimagined's changes. It is fine for the test alone. When you later install the Reimagined app, <strong>delete this one from the TV first</strong>: they share the same identifier, and a package signed with a different certificate can't be installed over it.</p></div>
+<ol class="steps"><li>On the TV open <strong>Apps</strong> and type <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> <kbd>5</kbd> on the remote (on recent models: Apps → App Settings → 12345). Turn <em>Developer mode</em> on and enter in <em>Host PC IP</em> the address of the computer or phone you will use.</li>
+<li>Restart the TV by holding the power button for about 5 seconds.</li>
+<li>In <a href="https://github.com/Apps2Samsung/Apps2Samsung">Apps2Samsung</a> pick the TV, then <strong>Tizen OS Ambilight</strong> → <em>Install</em>. The first time it asks you to sign in to a Samsung account to create the certificate.</li>
+<li>Open <strong>Ambilight</strong> on the TV and start the service (<em>Start</em>).</li>
+<li>The Home screen says whether capture works (<em>Screen capture · Working</em>). If instead a warning says capture is not available, it can't be done on that TV with that certificate.</li></ol>
+<p>Alternatively, install the Reimagined app you built yourself straight away (<a href="tv-app.html">chapter 8</a>): the <em>Home</em> and <em>Diagnostics</em> screens give the same information.</p>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="../assets/screens/en/tv-diagnostics.png" aria-haspopup="dialog" aria-label="Enlarge: TV app, Diagnostics screen">
+<img src="../assets/screens/en/tv-diagnostics.png" alt="TV app, Diagnostics screen" width="1920" height="1080" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>TV app, Diagnostics screen.</figcaption>
+</figure>
+<h2>Where do I find the model?</h2>
+<p>On the TV: Settings → Support → About This TV. The code looks like <code>QE65QN90DAU</code>. If you want to report your result to the original project, use the <a href="https://github.com/exzos28/tizen-os-ambilight/issues/new?template=tv-compatibility.yml">compatibility form</a>.</p>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>Tizen</dt><dd>The operating system of Samsung TVs.</dd><dt>Developer mode</dt><dd>A setting that lets you install apps that don't come from the store.</dd><dt>IP</dt><dd>The “phone number” of a device on the home network, for example 192.168.1.20.</dd><dt>Certificate</dt><dd>A digital signature the TV checks before installing an app.</dd><dt>DRM</dt><dd>Content protection used by streaming services.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="introduction.html">← Introduction</a>
+<a class="btn primary next" href="parts.html">Parts →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

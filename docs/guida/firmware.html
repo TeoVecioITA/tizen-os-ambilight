@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Firmware ESP32 · Guida Ambilight</title>
+<title>Firmware ESP32 · Guida Tizen OS Ambilight Reimagined</title>
 <meta name="description" content="Compilare e caricare il programma sulla scheda.">
 <meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/firmware.html">
+<link rel="alternate" hreflang="it" href="../guida/firmware.html">
+<link rel="alternate" hreflang="x-default" href="../guide/firmware.html">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -15,17 +18,18 @@
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="nav">
 <nav class="nav-in" aria-label="Principale">
-<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<a class="brand" href="../it/index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
 <ul class="nav-links" id="menu">
-<li><a href="../index.html">Home</a></li>
-<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../it/index.html">Home</a></li>
+<li><a href="../it/index.html#funzionalita">Funzionalità</a></li>
 <li><a href="../guida/index.html" aria-current="page">Guida</a></li>
-<li><a href="../index.html#hardware">Hardware</a></li>
-<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../it/index.html#hardware">Hardware</a></li>
+<li><a href="../it/index.html#compatibilita">Compatibilità</a></li>
 <li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
-<li><a href="../index.html#faq">FAQ</a></li>
-<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+<li><a href="../it/index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
 </ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/firmware.html" lang="en" hreflang="en">English</a><a href="../guida/firmware.html" lang="it" hreflang="it" aria-current="true">Italiano</a></div>
 <a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
 <button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
 </nav>
@@ -50,16 +54,16 @@
 <h1>Firmware ESP32</h1>
 <p class="lead">Compilare e caricare il programma sulla scheda.</p>
 
-<div class="note warn"><span class="note-title">Per l'italiano si compila</span><p>Questa edizione italiana non ha release pubblicate. I file delle release del progetto originale e il catalogo di Apps2Samsung installano l'<strong>interfaccia originale in inglese</strong>. Il firmware italiano si ottiene compilando il codice di questa edizione. Caricare in seguito un file <code>app.bin</code> originale riporta il web controller in inglese.</p></div>
+<div class="note warn"><span class="note-title">Si compila da questo repository</span><p>Reimagined non ha release pubblicate. I file delle release del progetto originale e il catalogo di Apps2Samsung installano il <strong>software originale</strong>, senza le novità di Reimagined (italiano, stato della connessione, intro di apertura). Compila il firmware da questo repository. Caricare in seguito un file <code>app.bin</code> originale toglie quelle novità dal web controller.</p></div>
 <h2>Cosa installare sul computer</h2>
 <ul>
 <li><a href="https://code.visualstudio.com/">Visual Studio Code</a> con l'estensione <a href="https://platformio.org/install">PlatformIO</a> (oppure PlatformIO da riga di comando).</li>
 <li><a href="https://nodejs.org/">Node.js</a> 18 o successivo, con npm: la compilazione costruisce anche il web controller.</li>
-<li>Il codice di <strong>questa edizione italiana</strong> (la cartella del repository da cui proviene questo sito), salvata sul computer.</li>
+<li>Il codice di <strong>questo repository</strong> (la cartella da cui proviene questo sito), salvata sul computer.</li>
 </ul>
 <h2>Compilare e caricare via USB</h2>
 <ol class="steps"><li>Collega l'ESP32 al computer con un cavo USB che trasporti <strong>dati</strong> (alcuni cavi servono solo a ricaricare).</li>
-<li>Apri un terminale (in VS Code: il terminale di PlatformIO) nella cartella dell'edizione italiana (su Windows tienila in un percorso breve, per esempio <code>C:\ambilight</code>: con percorsi lunghi la compilazione fallisce con un fuorviante «No such file or directory») e installa le parti del web controller, una volta sola:<pre tabindex="0"><code>cd esp32/web
+<li>Apri un terminale (in VS Code: il terminale di PlatformIO) nella cartella del repository (su Windows tienila in un percorso breve, per esempio <code>C:\ambilight</code>: con percorsi lunghi la compilazione fallisce con un fuorviante «No such file or directory») e installa le parti del web controller, una volta sola:<pre tabindex="0"><code>cd esp32/web
 npm install</code></pre></li>
 <li>Compila e carica:<pre tabindex="0"><code>cd ..
 pio run -t upload</code></pre></li>
@@ -95,8 +99,8 @@ pio run -t upload</code></pre></li>
 </main>
 <footer>
 <div class="wrap foot-grid">
-<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
-<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Versione 1.6.0. Un fork di <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../it/index.html#faq">Domande frequenti</a></li></ul></div>
 <div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
 <div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
 </div>

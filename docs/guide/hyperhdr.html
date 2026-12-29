@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyperHDR (optional) · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Use lights you already have.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/hyperhdr.html">
+<link rel="alternate" hreflang="it" href="../guida/hyperhdr.html">
+<link rel="alternate" hreflang="x-default" href="../guide/hyperhdr.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/hyperhdr.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/hyperhdr.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html" aria-current="page">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 9 of 10</p>
+<h1>HyperHDR (optional)</h1>
+<p class="lead">Use lights you already have.</p>
+
+<div class="note ok"><span class="note-title">This chapter is optional</span><p>You only need it if you already use, or want to use, a <a href="https://github.com/awawa-dev/HyperHDR">HyperHDR</a> server with its own lights (WLED, Philips Hue, Adalight…). You can use it instead of this project's ESP32 or together with it.</p></div>
+<h2>How it works</h2>
+<p>The service on the TV turns the 14 samples into a small picture (64 × 36) and sends it to HyperHDR (TCP, port 19400). HyperHDR treats it like any other video source.</p>
+<h2>1. In HyperHDR (version 20 or later)</h2>
+<ul>
+<li><em>Network services</em> → <em>Flatbuffers server</em>: enabled, port <code>19400</code>.</li>
+<li>Set up the LED layout as for any source.</li>
+<li><em>Black border detection</em>: <strong>off</strong>.</li>
+<li><em>HDR tone mapping</em> for Flatbuffers: off.</li>
+<li><em>Smoothing</em>: about 250 ms.</li>
+<li>If the TV is on another subnet, authorize its address in HyperHDR's network settings.</li>
+</ul>
+<h2>2. On the TV</h2>
+<ol class="steps"><li>Open Ambilight → <strong>Outputs</strong> (on first start: <em>HyperHDR server</em> or <em>Both</em>).</li>
+<li>In the HyperHDR section enter the server's address, port <code>19400</code> and, if you like, the priority (150 by default; the lower number wins).</li>
+<li>Press <strong>Turn on and test</strong> (if HyperHDR is already on, the button is called <strong>Apply and test</strong>). The app shows <em>Connected</em> when HyperHDR answers, and the <em>Tizen Ambilight</em> source appears in HyperHDR.</li></ol>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="../assets/screens/en/tv-outputs.png" aria-haspopup="dialog" aria-label="Enlarge: TV app, Outputs screen">
+<img src="../assets/screens/en/tv-outputs.png" alt="TV app, Outputs screen" width="1920" height="1080" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>TV app, Outputs screen.</figcaption>
+</figure>
+<h2>Full picture (experimental)</h2>
+<p>In <em>Outputs</em>, the experimental <strong>Full picture</strong> option sends HyperHDR the whole video scaled down to 160 × 90 when software capture has a picture (usually with a Partner certificate). With menus and protected video it falls back to the edges. It uses more of the TV's processor.</p>
+<h2>Values in the package</h2>
+<p>The initial values are in <code>tv/service/res/ambilight.json</code>; changing them there means rebuilding. The ones set on the TV take precedence.</p>
+<p>Details: <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/HYPERHDR.md">HyperHDR output</a>. Compatibility was tested by the original project on an S95B.</p>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>Server</dt><dd>A program or computer that stays on and receives requests from others.</dd><dt>TCP / UDP</dt><dd>Two ways of sending data over a network: the first confirms delivery, the second doesn't.</dd><dt>FlatBuffers</dt><dd>The format the TV uses to pack pictures for HyperHDR.</dd><dt>HDR</dt><dd>Pictures with a wider range of brightness.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="tv-app.html">← TV app</a>
+<a class="btn primary next" href="troubleshooting.html">Troubleshooting →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

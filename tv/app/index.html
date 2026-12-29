@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="it" data-density="tv">
+<html lang="en" data-density="tv">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=1920, initial-scale=1.0">
@@ -19,9 +19,14 @@
         }
         // The bundle's syntax baseline (build.target chrome69, ES2018): an engine without it fails
         // on the first line, and a file:// error may come as a bare "Script error.".
+        // Same choice as @ambilight/ui/lang, read here because the bundle may not load at all.
+        function t(en, it) {
+            try { return localStorage.getItem('ambilight-lang') === 'it' ? it : en; } catch (e) { return en; }
+        }
         function engine() {
             try { new Function('var a = {}; return { ...a };'); return ''; } catch (e) {
-                return 'Il motore web di questa TV è troppo vecchio per l’app: non sa leggere ES2018 (serve Chromium 69+).\n';
+                return t('This web engine is too old for the app: it cannot parse ES2018 (Chromium 69+).\n',
+                    'Il motore web di questa TV è troppo vecchio per l’app: non sa leggere ES2018 (serve Chromium 69+).\n');
             }
         }
         function check() {
@@ -31,9 +36,10 @@
             box.setAttribute('data-testid', 'crash-screen');
             box.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483647;margin:0;padding:48px;' +
                 'overflow:hidden;white-space:pre-wrap;word-wrap:break-word;background:#000;color:#fff;font:24px/1.4 monospace';
-            box.textContent = 'Ambilight non si è avviata. Invia una foto di questa schermata con una segnalazione sulla tua TV.\n' +
+            box.textContent = t('Ambilight did not start. Please send a photo of this screen in a TV report.\n',
+                    'Ambilight non si è avviata. Invia una foto di questa schermata con una segnalazione sulla tua TV.\n') +
                 'App ' + version() + '\n' + navigator.userAgent + '\n' + engine() + '\n' +
-                (errors.length ? errors.slice(0, 5).join('\n\n') : 'La pagina è rimasta vuota, senza errori segnalati.');
+                (errors.length ? errors.slice(0, 5).join('\n\n') : t('The page stayed empty, no error was reported.', 'La pagina è rimasta vuota, senza errori segnalati.'));
             document.body.appendChild(box);
         }
         function add(text) {
@@ -42,12 +48,12 @@
         }
         window.addEventListener('error', function (e) {
             var err = e.error;
-            add('Errore: ' + e.message + '\n' + (e.filename || '') + ':' + e.lineno + ':' + e.colno +
+            add(t('Error: ', 'Errore: ') + e.message + '\n' + (e.filename || '') + ':' + e.lineno + ':' + e.colno +
                 (err && err.stack ? '\n' + err.stack : ''));
         });
         window.addEventListener('unhandledrejection', function (e) {
             var r = e.reason;
-            add('Promise non gestita: ' + (r && r.message ? r.message : String(r)) + (r && r.stack ? '\n' + r.stack : ''));
+            add(t('Unhandled rejection: ', 'Promise non gestita: ') + (r && r.message ? r.message : String(r)) + (r && r.stack ? '\n' + r.stack : ''));
         });
         window.addEventListener('load', function () { setTimeout(check, 5000); });
         document.addEventListener('keydown', function (e) {

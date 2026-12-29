@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Connect the controller to your home network.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/wifi.html">
+<link rel="alternate" hreflang="it" href="../guida/wifi.html">
+<link rel="alternate" hreflang="x-default" href="../guide/wifi.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/wifi.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/wifi.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html" aria-current="page">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 6 of 10</p>
+<h1>Wi-Fi</h1>
+<p class="lead">Connect the controller to your home network.</p>
+
+<h2>Before you start</h2>
+<ul><li>The ESP32 only uses <strong>2.4 GHz</strong> Wi-Fi.</li><li>Choose the same network as the TV, not a “guest” network and without device isolation.</li><li>Have the password at hand.</li></ul>
+<h2>1. Join the controller's network</h2>
+<p>The network is called <code>ambilight-setup</code> and is <strong>open</strong> (no password). It appears when the controller has no saved network or can't reach it within 12 seconds.</p>
+<h3 id="windows">Windows</h3>
+<p>Click the network icon at the bottom right, choose <code>ambilight-setup</code> and <em>Connect</em>. If the page doesn't open by itself, go to <code>http://192.168.4.1</code> in the browser.</p>
+<h3 id="android">Android</h3>
+<p>Settings → Wi-Fi → <code>ambilight-setup</code>. If the phone warns that the network has no Internet, stay connected. If the page doesn't open, go to <code>http://192.168.4.1</code>; turning mobile data off for a moment may help.</p>
+<h3 id="iphone">iPhone and iPad</h3>
+<p>Settings → Wi-Fi → <code>ambilight-setup</code>. Usually a window opens by itself; otherwise open Safari on <code>http://192.168.4.1</code>.</p>
+<h2>2. Connect the controller to the home network</h2>
+<p>The page is titled <strong>“Connect the controller to your Wi-Fi”</strong>. It opens in English; the <strong>English / Italiano</strong> buttons at the top change the language. Enter the network name and password, then press <strong>Connect</strong>. The board restarts.</p>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/en/web-setup.png" aria-haspopup="dialog" aria-label="Enlarge: Web controller, first setup page">
+<img src="../assets/screens/en/web-setup.png" alt="Web controller, first setup page" width="780" height="1688" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>Web controller, first setup page.</figcaption>
+</figure>
+<h2 id="indirizzo">3. Find the controller again</h2>
+<p>Put the phone back on your home Wi-Fi and open one of these addresses:</p>
+<ul>
+<li><code>http://ambilight.local</code></li>
+<li>the address ending in <code>.245</code>, for example <code>http://192.168.1.245</code> (the first three parts are your router's).</li>
+</ul>
+<p>The TV finds the controller by itself: you don't type any address on the TV.</p>
+<div class="note "><span class="note-title">The language is remembered per address</span><p>A choice made at <code>192.168.4.1</code> does not carry over to <code>ambilight.local</code> or to the new IP address: pick it again there. While still on the hotspot, if you chose <em>Skip, open the settings</em> and then change language, the page reloads on the first setup page.</p></div>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/en/web-home.png" aria-haspopup="dialog" aria-label="Enlarge: Web controller, Home tab">
+<img src="../assets/screens/en/web-home.png" alt="Web controller, Home tab" width="780" height="2390" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>Web controller, Home tab.</figcaption>
+</figure>
+<h3 id="alternative">If it doesn't open</h3>
+<ul>
+<li>Some devices don't resolve <code>.local</code> names: use the IP address.</li>
+<li>Look for the list of connected devices in your router's page.</li>
+<li>With the USB cable, <code>pio device monitor</code> shows the address.</li>
+<li>If <code>.245</code> doesn't suit your network (for example it is the router itself), the board keeps the address the router gave it and writes it to the log.</li>
+</ul>
+<h2>Fixed address and several controllers</h2>
+<p>On the <em>Device</em> tab the <strong>Fixed address, last number</strong> field is <code>245</code>. Change it (1–254) if that number is already taken, or enter <code>0</code> to let the router decide. The board doesn't check whether another device already uses the address. With several controllers, give each a different number; <em>Blink to identify</em> tells you which is which. Then <em>Save and restart</em>; if you changed the network or the data pin, confirm with <em>Confirm: save and restart</em>.</p>
+<p>The same tab has a <strong>Language</strong> card to switch the web controller between English and Italiano.</p>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/en/web-device.png" aria-haspopup="dialog" aria-label="Enlarge: Web controller, Device tab">
+<img src="../assets/screens/en/web-device.png" alt="Web controller, Device tab" width="780" height="3464" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>Web controller, Device tab.</figcaption>
+</figure>
+<h2>After a power cut</h2>
+<p>If the ESP32 starts before the router, it opens <code>ambilight-setup</code> again and, while nobody is connected to it, retries the saved network every minute. When the router is back, it restarts and reconnects.</p>
+<div class="note warn"><span class="note-title">Local network without a password</span><p>The control page needs no login: anyone on your network can change the settings. Change the default update password (<code>123456</code>) and don't open router ports towards the controller.</p></div>
+<p>To change network later use the <em>Device</em> tab. To reset everything: hold <strong>BOOT</strong> for 3 seconds while the firmware is running.</p>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>2.4 GHz</dt><dd>One of the Wi-Fi bands. Many routers also broadcast on 5 GHz, which the ESP32 can't receive.</dd><dt>Captive portal</dt><dd>The page that opens by itself when you join a network.</dd><dt>Access point</dt><dd>A Wi-Fi network created by the device itself.</dd><dt>mDNS / .local</dt><dd>A way to find a device by name instead of number.</dd><dt>DHCP</dt><dd>The router function that hands out addresses.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="firmware.html">← ESP32 firmware</a>
+<a class="btn primary next" href="calibration.html">LEDs and calibration →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

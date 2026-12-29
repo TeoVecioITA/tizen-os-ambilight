@@ -1,12 +1,15 @@
-// Italian display formatting, and Italian text for the English messages of the TV service and of
-// the controller client. Display only: the values sent, stored or put in the compatibility report
+// Display formatting for the chosen language, and Italian text for the English messages of the TV
+// service and of the controller client (in English they are shown as they come). Display only: the values sent, stored or put in the compatibility report
 // keep their original form. A message that isn't recognized is shown as it came (technical detail:
 // .NET exceptions, dlopen errors, firmware replies).
 
 import { Esp32Error } from '@ambilight/protocol';
+import { getLang, t } from '@ambilight/ui/lang';
 
-/** A number with `decimals` decimals and the Italian decimal comma (no ICU needed on the TV). */
-export const num = (v: number, decimals: number) => v.toFixed(decimals).replace('.', ',');
+const italian = getLang() === 'it';
+
+/** A number with `decimals` decimals, with a decimal comma in Italian (no ICU needed on the TV). */
+export const num = (v: number, decimals: number) => v.toFixed(decimals).replace('.', t('.', ','));
 
 type Rule = [RegExp, (...m: string[]) => string];
 
@@ -68,7 +71,7 @@ const WARNING_RULES: Rule[] = [
   [/^hyperhdr must be an object — using the default HyperHDR image size$/, () => '“hyperhdr” deve essere un oggetto: uso la dimensione d’immagine predefinita per HyperHDR'],
   [/^(.*) — using the default$/, (e) => `${setting(e)}: uso il valore predefinito`],
 ];
-export const warningText = (w: string) => first(WARNING_RULES, w) ?? setting(w);
+export const warningText = (w: string) => (italian ? first(WARNING_RULES, w) ?? setting(w) : w);
 
 // The "error" of a command reply (tv/service/ServiceCommands.cs).
 const COMMAND_RULES: Rule[] = [
@@ -77,7 +80,7 @@ const COMMAND_RULES: Rule[] = [
   [/^unknown command "(.+)" \(expected .*\)$/, (c) => `Il servizio è più vecchio dell’app e non conosce il comando “${c}”. Riavvia la TV per aggiornarlo.`],
   [/^(\S+) failed: (.*)$/, (c, m) => `Il comando “${c}” non è riuscito: ${m}`],
 ];
-export const commandError = (error: string) => first(COMMAND_RULES, error) ?? settings(error);
+export const commandError = (error: string) => (italian ? first(COMMAND_RULES, error) ?? settings(error) : error);
 
 // HyperHDR's lastError (tv/service/HyperHdrOutput.cs).
 const HYPERHDR_RULES: Rule[] = [
@@ -90,14 +93,20 @@ const HYPERHDR_RULES: Rule[] = [
   [/^bad reply length (.+)$/, (n) => `risposta non valida (lunghezza ${n})`],
   [/^Connection refused \((.+)\)$/, (e) => `connessione rifiutata (${e})`],
 ];
-export const hyperHdrError = (error: string) => first(HYPERHDR_RULES, error) ?? error;
+export const hyperHdrError = (error: string) => (italian ? first(HYPERHDR_RULES, error) ?? error : error);
 
-/** A failed request to a controller, by the client's reason; the firmware's own message as sent. */
+// The firmware's refusals (esp32/src/WebPortal.cpp) of the requests this app sends.
+const FIRMWARE_RULES: Rule[] = [
+  [/^(led_mode|power) must be 0 or 1$/, (n) => `${n} deve essere 0 o 1`],
+];
+
+/** A failed request to a controller, by the client's reason; other firmware messages as sent. */
 export function errText(e: unknown): string {
-  if (e instanceof Esp32Error) {
+  if (italian && e instanceof Esp32Error) {
     if (e.reason === 'timeout') return 'Il controller non ha risposto in tempo';
     if (e.reason === 'network') return 'Impossibile raggiungere il controller';
     if (e.reason === 'invalid-response') return 'Il controller ha dato una risposta non valida';
   }
-  return e instanceof Error ? e.message : String(e);
+  const message = e instanceof Error ? e.message : String(e);
+  return italian ? first(FIRMWARE_RULES, message) ?? message : message;
 }

@@ -85,3 +85,7 @@ Le interfacce sono state provate nel browser con dati simulati.
 ## 12. Git
 
 Commit locali sul branch `feat/edizione-italiana`; il remoto originale è rinominato `upstream`; nessun push. Autore dei commit: segnaposto `Edizione italiana <noreply@example.invalid>` (configurazione solo locale).
+
+## Aggiornamento: Tizen OS Ambilight Reimagined
+
+Dopo questo report il progetto ha preso il nome **Tizen OS Ambilight Reimagined**: inglese predefinito e italiano selezionabile in web controller, app TV, sito e guida; introduzione animata nel web controller; `README.md` (inglese) e `README.it.md`; pubblicato sul fork `TeoVecioITA/tizen-os-ambilight`. Dove il testo sopra dice che l'interfaccia è solo in italiano o che il fork non ha un indirizzo, è superato. Restano validi i limiti: nessuna prova su hardware reale, pacchetto TV (`.wgt`) e servizio .NET non compilati. Misure attuali: pagina web 94,4 kB (30,3 compressi), flash firmware 938 489 byte.

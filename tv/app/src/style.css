@@ -41,6 +41,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .rail-item.current { background: var(--ui-accent-soft); color: var(--ui-accent); font-weight: 600; }
 .rail-item.focused { outline: 4px solid var(--ui-accent); outline-offset: -4px; color: var(--ui-text); }
 .rail-item.current.focused { color: var(--ui-accent); }
+.rail-lang { margin-top: 16px; }
 
 .badge {
   margin-left: auto;
@@ -140,3 +141,7 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
 .main > .placeholder { margin-top: 36px; padding: 48px 56px; gap: 14px; border-radius: 22px; }
 .placeholder h2 { font-size: 34px; font-weight: 700; }
 .placeholder .ui-muted { font-size: 21px; }
+
+/* The language switch (rail and setup wizard): the language in use stands out. */
+.lang-names { color: var(--ui-muted); white-space: nowrap; }
+.lang-names .on { color: var(--ui-text); font-weight: 700; }

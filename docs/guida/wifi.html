@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wi-Fi · Guida Ambilight</title>
+<title>Wi-Fi · Guida Tizen OS Ambilight Reimagined</title>
 <meta name="description" content="Collegare il controller alla rete di casa.">
 <meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/wifi.html">
+<link rel="alternate" hreflang="it" href="../guida/wifi.html">
+<link rel="alternate" hreflang="x-default" href="../guide/wifi.html">
 <link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/site.css">
 <script>document.documentElement.classList.add('js')</script>
@@ -15,17 +18,18 @@
 <a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="nav">
 <nav class="nav-in" aria-label="Principale">
-<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<a class="brand" href="../it/index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
 <ul class="nav-links" id="menu">
-<li><a href="../index.html">Home</a></li>
-<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../it/index.html">Home</a></li>
+<li><a href="../it/index.html#funzionalita">Funzionalità</a></li>
 <li><a href="../guida/index.html" aria-current="page">Guida</a></li>
-<li><a href="../index.html#hardware">Hardware</a></li>
-<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../it/index.html#hardware">Hardware</a></li>
+<li><a href="../it/index.html#compatibilita">Compatibilità</a></li>
 <li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
-<li><a href="../index.html#faq">FAQ</a></li>
-<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+<li><a href="../it/index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
 </ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/wifi.html" lang="en" hreflang="en">English</a><a href="../guida/wifi.html" lang="it" hreflang="it" aria-current="true">Italiano</a></div>
 <a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
 <button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
 </nav>
@@ -61,10 +65,10 @@
 <h3 id="iphone">iPhone e iPad</h3>
 <p>Impostazioni → Wi-Fi → <code>ambilight-setup</code>. Di solito si apre una finestra da sola; altrimenti apri Safari su <code>http://192.168.4.1</code>.</p>
 <h2>2. Collega il controller alla rete di casa</h2>
-<p>La pagina si intitola <strong>«Collega il controller al tuo Wi-Fi»</strong>. Scrivi nome della rete e password, poi premi <strong>Collega</strong>. La scheda si riavvia.</p>
+<p>La pagina si apre in inglese: con i pulsanti <strong>English / Italiano</strong> in alto scegli la lingua. Si intitola quindi <strong>«Collega il controller al tuo Wi-Fi»</strong>. Scrivi nome della rete e password, poi premi <strong>Collega</strong>. La scheda si riavvia.</p>
 <figure class="screenshot phone">
 <button type="button" class="zoom" data-full="../assets/screens/web-setup.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, pagina di prima configurazione">
-<img src="../assets/screens/web-setup.png" alt="Web controller, pagina di prima configurazione" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<img src="../assets/screens/web-setup.png" alt="Web controller, pagina di prima configurazione" width="780" height="1688" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
 <figcaption>Web controller, pagina di prima configurazione.</figcaption>
 </figure>
 <h2 id="indirizzo">3. Ritrova il controller</h2>
@@ -74,9 +78,10 @@
 <li>l'indirizzo che finisce in <code>.245</code>, per esempio <code>http://192.168.1.245</code> (le prime tre parti sono quelle del tuo router).</li>
 </ul>
 <p>La TV trova il controller da sola: sulla TV non devi scrivere indirizzi.</p>
+<div class="note "><span class="note-title">La lingua è ricordata per indirizzo</span><p>La scelta fatta su <code>192.168.4.1</code> non passa a <code>ambilight.local</code> né al nuovo indirizzo IP: scegli di nuovo lì. Finché sei ancora sull'hotspot, se hai premuto <em>Salta, apri le impostazioni</em> e poi cambi lingua, la pagina si ricarica sulla prima configurazione.</p></div>
 <figure class="screenshot phone">
 <button type="button" class="zoom" data-full="../assets/screens/web-home.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, scheda Home">
-<img src="../assets/screens/web-home.png" alt="Web controller, scheda Home" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<img src="../assets/screens/web-home.png" alt="Web controller, scheda Home" width="780" height="2390" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
 <figcaption>Web controller, scheda Home.</figcaption>
 </figure>
 <h3 id="alternative">Se non si apre</h3>
@@ -87,10 +92,11 @@
 <li>Se <code>.245</code> non è adatto alla tua rete (per esempio è il router stesso), la scheda tiene l'indirizzo assegnato dal router e lo scrive nel registro.</li>
 </ul>
 <h2>Indirizzo fisso e più controller</h2>
-<p>Nella scheda <em>Dispositivo</em> il campo <strong>Indirizzo fisso, ultimo numero</strong> vale <code>245</code>. Cambialo (1–254) se quel numero è già usato, o metti <code>0</code> per lasciare decidere al router. La scheda non controlla se un altro apparecchio usa già l'indirizzo. Con più controller, dai a ciascuno un numero diverso; <em>Fai lampeggiare</em> ti fa capire quale è quale. Poi <em>Salva e riavvia</em>.</p>
+<p>Nella scheda <em>Dispositivo</em> il campo <strong>Indirizzo fisso, ultimo numero</strong> vale <code>245</code>. Cambialo (1–254) se quel numero è già usato, o metti <code>0</code> per lasciare decidere al router. La scheda non controlla se un altro apparecchio usa già l'indirizzo. Con più controller, dai a ciascuno un numero diverso; <em>Fai lampeggiare</em> ti fa capire quale è quale. Poi <em>Salva e riavvia</em>; se hai cambiato rete o pin dati, conferma con <em>Conferma: salva e riavvia</em>.</p>
+<p>Nella stessa scheda il riquadro <strong>Lingua</strong> passa il web controller tra English e Italiano.</p>
 <figure class="screenshot phone">
 <button type="button" class="zoom" data-full="../assets/screens/web-device.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, scheda Dispositivo">
-<img src="../assets/screens/web-device.png" alt="Web controller, scheda Dispositivo" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<img src="../assets/screens/web-device.png" alt="Web controller, scheda Dispositivo" width="780" height="3502" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
 <figcaption>Web controller, scheda Dispositivo.</figcaption>
 </figure>
 <h2>Dopo un blackout</h2>
@@ -107,8 +113,8 @@
 </main>
 <footer>
 <div class="wrap foot-grid">
-<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
-<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Versione 1.6.0. Un fork di <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../it/index.html#faq">Domande frequenti</a></li></ul></div>
 <div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
 <div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
 </div>

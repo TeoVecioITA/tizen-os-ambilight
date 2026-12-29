@@ -9,6 +9,7 @@ import {
   type MessagePortDataItem, type ServiceCommandResult, type ServiceReply,
   buildCommandRequest, buildSetCaptureRequest, buildSetOutputsRequest, buildStatusRequest, constants, parseServiceReply,
 } from '@ambilight/protocol';
+import { t } from '@ambilight/ui/lang';
 import type { ServiceApi, ServiceLink } from './api';
 
 const { serviceAppId } = constants.tvApp;
@@ -72,12 +73,12 @@ export function createServiceClient(tz: TizenApi.Tizen): ServiceApi {
   // One command request with a fresh id; resolves with the reply that carries that id.
   const send = (build: (id: string) => MessagePortDataItem[]) =>
     new Promise<ServiceCommandResult>((resolve) => {
-      if (!localPort) return resolve({ ok: false, error: 'Le porte di messaggi non sono disponibili' });
+      if (!localPort) return resolve({ ok: false, error: t('Message ports are unavailable', 'Le porte di messaggi non sono disponibili') });
       let port: TizenApi.RemoteMessagePort;
       try {
         port = remote();
       } catch {
-        return resolve({ ok: false, error: 'Il servizio non è in esecuzione' });
+        return resolve({ ok: false, error: t('The service is not running', 'Il servizio non è in esecuzione') });
       }
       const entry: PendingCommand = {
         id: String(nextId++),
@@ -85,7 +86,7 @@ export function createServiceClient(tz: TizenApi.Tizen): ServiceApi {
         timer: window.setTimeout(() => {
           const i = pending.indexOf(entry);
           if (i >= 0) pending.splice(i, 1);
-          resolve({ ok: false, error: 'Il servizio non ha risposto' });
+          resolve({ ok: false, error: t('The service did not answer', 'Il servizio non ha risposto') });
         }, COMMAND_TIMEOUT_MS),
       };
       pending.push(entry);

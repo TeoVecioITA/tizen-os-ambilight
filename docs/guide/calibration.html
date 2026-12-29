@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LEDs and calibration · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Number of pixels, first pixel, direction and colors.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/calibration.html">
+<link rel="alternate" hreflang="it" href="../guida/calibrazione.html">
+<link rel="alternate" hreflang="x-default" href="../guide/calibration.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/calibration.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/calibrazione.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html" aria-current="page">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 7 of 10</p>
+<h1>LEDs and calibration</h1>
+<p class="lead">Number of pixels, first pixel, direction and colors.</p>
+
+<h2>The idea</h2>
+<p>The controller needs to know how many pixels are on each side, where the first one is and which way the strip continues. Think in terms of <strong>looking at the screen from the front</strong>.</p>
+<figure class="mid">
+<button type="button" class="zoom" data-full="../assets/img/en/numerazione-led.svg" data-w="800" data-h="580" aria-haspopup="dialog" aria-label="Enlarge: Pixel numbering clockwise from the top left: top red 1–10, right green 11–16, bottom yellow 17–26, left blue 27–32">
+<img src="../assets/img/en/numerazione-led.svg" alt="Pixel numbering clockwise from the top left: top red 1–10, right green 11–16, bottom yellow 17–26, left blue 27–32" width="800" height="580" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>Example with the default values.</figcaption>
+</figure>
+<div class="note warn"><span class="note-title">The default values are not yours</span><p>Out of the box the layout is <strong>10 top, 6 right, 10 bottom, 6 left = 32 pixels</strong>. The initial total used by <em>Static color</em> is 300 instead: so before calibration a static color may light the whole strip while <em>Follow the picture</em> uses only 32. Saving the layout aligns the two numbers.</p></div>
+<h2 id="disposizione">Set the layout</h2>
+<ol class="steps"><li>Open <code>http://ambilight.local</code> and go to the <strong>Layout</strong> tab. The <em>Seen from the front</em> drawing represents the screen.</li>
+<li>Under <strong>LEDs per side</strong> enter the <em>pixels</em> of <strong>Top</strong>, <strong>Right</strong>, <strong>Bottom</strong> and <strong>Left</strong> (with − / + or by typing the number). Each side can have 0 to 255.</li>
+<li>In the drawing tap the corner where the strip comes in: that is pixel 1.</li>
+<li>Tap a side to switch between clockwise and counter-clockwise.</li>
+<li>At every change the strip shows a preview for 10 seconds: <strong>top red, right green, bottom yellow, left blue</strong> and the first pixel <strong>white</strong>. In the <em>Check on the strip</em> card, <em>Light up the strip</em> repeats it.</li>
+<li>When all four sides are right, press <strong>Save layout</strong>. Until you do, nothing is stored.</li></ol>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/en/web-layout.png" aria-haspopup="dialog" aria-label="Enlarge: Web controller, Layout tab">
+<img src="../assets/screens/en/web-layout.png" alt="Web controller, Layout tab" width="780" height="2424" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>Web controller, Layout tab.</figcaption>
+</figure>
+<div class="table" tabindex="0" role="region" aria-label="Table: What you see, What to fix"><table><thead><tr><th scope="col">What you see</th><th scope="col">What to fix</th></tr></thead><tbody><tr><th scope="row">White is not at the start of the strip</th><td>Start corner</td></tr><tr><th scope="row">Sides are swapped or mirrored</th><td>Direction (clockwise/counter-clockwise) or corner; remember: from the front</td></tr><tr><th scope="row">A color “spills” onto the next side</th><td>Number of pixels on those sides</td></tr><tr><th scope="row">Red shows as green or blue</th><td>Color order (below)</td></tr></tbody></table></div>
+<h2 id="colori">Color order</h2>
+<p>WS2811 strips from different brands wire red, green and blue in different orders. The firmware assumes <strong>BRG</strong>, chosen <strong>at build time</strong>: it is not a setting in the interface.</p>
+<ol class="steps"><li><em>Home</em> tab, <strong>Static color</strong> mode: tap the last circle (<em>Custom color</em>) and set pure red <code>#ff0000</code>. The ready-made red circle is softer and not suited to the test.</li>
+<li>If the strip shows another color, open <code>esp32/src/LEDController.cpp</code> and, on the <code>addLeds&lt;WS2811, …, BRG&gt;</code> line, replace <code>BRG</code> with <code>RGB</code>, <code>GRB</code> etc.</li>
+<li>Rebuild and upload (<a href="firmware.html">chapter 5</a>), then try again until red is red, and also check green (<code>#00ff00</code>) and blue (<code>#0000ff</code>).</li></ol>
+<p>From a computer you can run the same test with the project's tool:</p>
+<pre tabindex="0"><code>python3 tools/led_tester.py --host 192.168.1.245 --mode solid --color 255 0 0
+python3 tools/led_tester.py --host 192.168.1.245 --mode sides</code></pre>
+<p>On Windows the command may be called <code>python</code>. <code>--mode sides</code> uses the preview colors, without the white first pixel.</p>
+<h2 id="regolazioni">Adjustments</h2>
+<ul>
+<li><strong>Home:</strong> <em>Lighting</em> (off keeps the strip dark), <em>Brightness</em>, <em>Mode</em>: <em>Follow the picture</em> (dark until the TV sends colors; fades out 5 s after the last one) or <em>Static color</em>.</li>
+<li><strong>Picture:</strong> the <em>Color</em> card holds <em>Gamma</em> (starts at 2.2), <em>Saturation</em> and <em>White balance</em> (<em>Red</em>, <em>Green</em>, <em>Blue</em>), which apply to the TV's colors. The limit is in the <em>Power</em> card.</li>
+<li>In <em>Limit, W</em> enter the watts your power supply can give (0 = no limit); in <em>One LED, W</em> the watts per pixel: watts per meter ÷ pixels per meter (14.4 ÷ 20 = 0.72 W for a 12 V strip with 60 LEDs/m). It is an estimate.</li>
+</ul>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>Clockwise / counter-clockwise</dt><dd>The way clock hands turn, seen from the front, or the opposite.</dd><dt>Gamma</dt><dd>How shades are distributed between dark and light.</dd><dt>Saturation</dt><dd>How vivid colors are.</dd><dt>White balance</dt><dd>The correction that makes white neutral.</dd><dt>RGB, BRG</dt><dd>The order in which the strip expects red (R), green (G) and blue (B).</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="wifi.html">← Wi-Fi</a>
+<a class="btn primary next" href="tv-app.html">TV app →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

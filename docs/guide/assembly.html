@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly · Tizen OS Ambilight Reimagined guide</title>
+<meta name="description" content="Wiring diagram, safety and fitting the strip.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="alternate" hreflang="en" href="../guide/assembly.html">
+<link rel="alternate" hreflang="it" href="../guida/montaggio.html">
+<link rel="alternate" hreflang="x-default" href="../guide/assembly.html">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Skip to content</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Main">
+<a class="brand" href="../index.html" title="Tizen OS Ambilight Reimagined"><img src="../assets/img/logo.svg" alt="" width="34" height="34"><span>Ambilight <small>Reimagined</small></span></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Features</a></li>
+<li><a href="../guide/index.html" aria-current="page">Guide</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibility</a></li>
+<li><a href="../guide/troubleshooting.html">Troubleshooting</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/TeoVecioITA/tizen-os-ambilight">GitHub</a></li>
+</ul>
+<div class="lang-switch" role="group" aria-label="Language / Lingua"><a href="../guide/assembly.html" lang="en" hreflang="en" aria-current="true">English</a><a href="../guida/montaggio.html" lang="it" hreflang="it">Italiano</a></div>
+<a class="btn primary nav-cta" href="../guide/index.html">Get started</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Guide chapters"><details open><summary>Guide chapters</summary><ol>
+<li><a href="index.html">Contents</a></li>
+<li><a href="introduction.html">1. Introduction</a></li>
+<li><a href="compatibility.html">2. TV compatibility</a></li>
+<li><a href="parts.html">3. Parts</a></li>
+<li><a href="assembly.html" aria-current="page">4. Assembly</a></li>
+<li><a href="firmware.html">5. ESP32 firmware</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibration.html">7. LEDs and calibration</a></li>
+<li><a href="tv-app.html">8. TV app</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (optional)</a></li>
+<li><a href="troubleshooting.html">10. Troubleshooting</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Chapter 4 of 10</p>
+<h1>Assembly</h1>
+<p class="lead">Wiring diagram, safety and fitting the strip.</p>
+
+<div class="note bad"><span class="note-title">Safety: read before soldering</span><ul><li>Mains electricity stays <strong>inside the power supply only</strong>: never open or modify it.</li><li>Unplug before soldering or moving a wire.</li><li>Check polarity (+ and −) before powering up.</li><li>Measure 5.0 V at the converter output <strong>before</strong> connecting the ESP32.</li><li>Insulate every joint: a bare wire touching metal can cause a short.</li><li>The soldering iron burns; work in a ventilated place.</li><li>To be safe, don't connect the USB cable and the 12 V power at the same time.</li></ul></div>
+<h2 id="schema">Wiring diagram</h2>
+<figure class="narrow">
+<button type="button" class="zoom" data-full="../assets/img/en/cablaggio.svg" data-w="680" data-h="1010" aria-haspopup="dialog" aria-label="Enlarge: Wiring diagram: 12 V power supply, 1000 µF capacitor, 5 V converter to VIN and GND of the ESP32, GPIO 23 through a 330 ohm resistor to the strip's data input, common ground">
+<img src="../assets/img/en/cablaggio.svg" alt="Wiring diagram: 12 V power supply, 1000 µF capacitor, 5 V converter to VIN and GND of the ESP32, GPIO 23 through a 330 ohm resistor to the strip's data input, common ground" width="680" height="1010" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>This fork's wiring diagram. Follow this, not the photo.</figcaption>
+</figure>
+<p>The four key points:</p>
+<ul>
+<li>The 12 V goes to the strip and to the converter input.</li>
+<li>The ESP32 gets <strong>5 V</strong> on the <code>VIN</code> pin (or <code>5V</code>, depending on the board) and GND.</li>
+<li>Data comes out of <strong>GPIO 23</strong> (often printed <code>D23</code> on the board), goes through the 330 Ω resistor and into the strip's <code>DIN</code> input.</li>
+<li><strong>Common ground:</strong> the GND of power supply, converter, ESP32 and strip must all be connected together.</li>
+</ul>
+<h2>Step by step</h2>
+<ol class="steps"><li><strong>Measure the TV.</strong> Decide which corner the strip starts from (where the controller's wire will arrive) and which way it will run.</li>
+<li><strong>Cut the strip only on the marks.</strong> Follow the arrow: data enters at the <code>DIN</code> end and continues in the direction of the arrow. Clean the back of the TV before sticking. At the corners bend gently, or cut and rejoin the three wires.</li>
+<li><strong>Solder the 1000 µF capacitor</strong> across the jack, light stripe on −. It goes as close as possible to the strip's power input.</li>
+<li><strong>Connect the jack</strong> to the strip connector (+12 V and GND) and to the converter input (IN+ and IN−). If you use the fuse, put it right after the jack's +, before the wire splits, so it protects everything downstream.</li>
+<li><strong>Power up and measure.</strong> Without the ESP32 connected, apply power and measure with the multimeter (DC voltage) between OUT+ and OUT−: you should read about 5.0 V. Then unplug.</li>
+<li><strong>Connect the converter to the ESP32:</strong> OUT+ → <code>VIN/5V</code>, OUT− → <code>GND</code>, with the 100 µF capacitor between them (light stripe on −).</li>
+<li><strong>Connect the data:</strong> <code>GPIO 23</code> → 330 Ω → strip data wire. The resistor goes near the ESP32. Keep the data wire short.</li>
+<li><strong>Check with the power unplugged.</strong> With the multimeter in continuity mode, +12 V and GND must not be shorted (the capacitors may make it beep for an instant), and all GNDs must be connected.</li></ol>
+<div class="note "><span class="note-title">The data pin can be changed</span><p>If you use a ready-made board (for example a WLED controller), go to the web controller, <em>Device</em> tab, <em>Data pin</em> field, then <em>Save and restart</em>.</p></div>
+<h2>The reference controller up close</h2>
+<div class="note warn"><span class="note-title">The photo is not a diagram</span><p>In the photo the red wire <strong>does not go to the <code>VIN</code> pin</strong> (bottom left, left free). It is soldered at the bottom right next to GND, a position that on boards of this kind is usually <code>3V3</code>; the output voltage of that converter is unknown. <strong>Do not copy that connection</strong>: connect the measured 5 V to <code>VIN/5V</code> as in the diagram.</p><p>The colors don't follow conventions either: in the photo the white wire goes to the “−” terminal and the blue one to “+”. Don't use them as a reference.</p></div>
+<div class="gallery">
+<figure class="photo">
+<button type="button" class="zoom" data-full="../assets/hardware/esp32-controller-enclosure.webp" data-w="1500" data-h="2000" aria-haspopup="dialog" aria-label="Enlarge: Photo of the inside of the ESP32 controller in its enclosure">
+<img src="../assets/hardware/esp32-controller-enclosure.webp" alt="Photo of the inside of the ESP32 controller in its enclosure" width="1500" height="2000" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>The ESP32 controller inside its enclosure: close view of the board, the electrical connections and the parts used. <span class="credit">Photo: exzos28, original project tizen-os-ambilight (MIT license)</span></figcaption>
+</figure>
+<figure class="">
+<button type="button" class="zoom" data-full="../assets/img/en/controller-annotato.svg" data-w="1500" data-h="2780" data-kind="object" aria-haspopup="dialog" aria-label="Enlarge: Photo of the controller with numbered labels">
+<object type="image/svg+xml" data="../assets/img/en/controller-annotato.svg" aria-label="Photo of the controller with numbered labels" tabindex="-1" style="aspect-ratio:1500/2780;height:auto"></object><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>The same photo with labels on the visible parts. <span class="credit">Photo: exzos28, original project tizen-os-ambilight (MIT license)</span></figcaption>
+</figure>
+</div>
+<figure class="narrow">
+<button type="button" class="zoom" data-full="../assets/img/en/controller-disegno.svg" data-w="1180" data-h="2560" aria-haspopup="dialog" aria-label="Enlarge: Numbered illustration of the inside of the controller">
+<img src="../assets/img/en/controller-disegno.svg" alt="Numbered illustration of the inside of the controller" width="1180" height="2560" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>Illustrated view of the controller, with the parts numbered. <strong>A drawing made from the photo, not an electrical diagram.</strong> <span class="credit">Photo: exzos28, original project tizen-os-ambilight (MIT license)</span></figcaption>
+</figure>
+<h2>The strip on the television</h2>
+<p>Note: the photo is taken <strong>from behind</strong>. In <a href="calibration.html">calibration</a>, however, you think in terms of looking at the screen <strong>from the front</strong>: right and left swap.</p>
+<div class="gallery">
+<figure class="photo">
+<button type="button" class="zoom" data-full="../assets/hardware/tv-led-strip-installation.webp" data-w="1500" data-h="2000" aria-haspopup="dialog" aria-label="Enlarge: Photo of the back of a television with the LED strip around the edge">
+<img src="../assets/hardware/tv-led-strip-installation.webp" alt="Photo of the back of a television with the LED strip around the edge" width="1500" height="2000" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>A real installation of the LED strip on the back of the television, around the screen. <span class="credit">Photo: exzos28, original project tizen-os-ambilight (MIT license)</span></figcaption>
+</figure>
+<figure class="">
+<button type="button" class="zoom" data-full="../assets/img/en/tv-disegno.svg" data-w="1500" data-h="1360" aria-haspopup="dialog" aria-label="Enlarge: Numbered illustration of the back of the television with the strip">
+<img src="../assets/img/en/tv-disegno.svg" alt="Numbered illustration of the back of the television with the strip" width="1500" height="1360" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Enlarge</span></button>
+<figcaption>Illustrated view of the back of the TV, with the parts numbered. <strong>A drawing made from the photo, not an electrical diagram.</strong> <span class="credit">Photo: exzos28, original project tizen-os-ambilight (MIT license)</span></figcaption>
+</figure>
+</div>
+<h2>First power-on</h2>
+<p>With freshly flashed firmware the strip may stay <strong>off</strong>: that is normal, in <em>Follow the picture</em> mode it waits for colors from the TV. Continue with the <a href="firmware.html">firmware</a>.</p>
+<details><summary>New words in this chapter</summary><div><dl class="glossary"><dt>GPIO</dt><dd>A pin of the board that the program can control. The number (23) says which one.</dd><dt>VIN</dt><dd>The board's power input pin (5 V here).</dd><dt>3V3</dt><dd>The 3.3 V pin: it is not an input for 5 V.</dd><dt>DIN / DO</dt><dd>Data input and output of the strip.</dd><dt>Soldering</dt><dd>Joining two metals with melted solder.</dd><dt>Continuity</dt><dd>A multimeter test: it beeps if two points are connected.</dd></dl></div></details>
+<nav class="pager" aria-label="Chapters">
+<a class="btn" href="parts.html">← Parts</a>
+<a class="btn primary next" href="firmware.html">ESP32 firmware →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Tizen OS Ambilight Reimagined</h2><p>Version 1.6.0. A fork of <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> by <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Site</h2><ul><li><a href="../guide/index.html">Illustrated guide</a></li><li><a href="../guide/troubleshooting.html">Troubleshooting</a></li><li><a href="../index.html#faq">Frequently asked questions</a></li></ul></div>
+<div><h2>Original project</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Technical documentation</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">MIT license</a></li></ul></div>
+<div><h2>Disclaimer</h2><p>Made for educational purposes through reverse engineering, with no warranty. Use at your own risk. Not affiliated with Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

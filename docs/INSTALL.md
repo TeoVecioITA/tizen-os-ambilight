@@ -1,4 +1,4 @@
-> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+> **Tizen OS Ambilight Reimagined:** the up-to-date illustrated guide is in [`docs/guide/`](guide/index.html) ([italiano](guida/index.html)). This document comes from the original project: interface labels it quotes may differ, and the original release files it mentions do not contain Reimagined’s changes.
 
 # Installation
 

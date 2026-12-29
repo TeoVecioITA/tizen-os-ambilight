@@ -1,6 +1,7 @@
 import type { Tone } from '@ambilight/ui'
+import { t } from '@ambilight/ui/lang'
 
-/** 3 g 4 h · 2 h 5 min · 4 min · 12 s */
+/** 3 d 4 h · 2 h 5 min · 4 min · 12 s */
 export function duration(seconds: number): string {
   const s = Math.max(0, Math.round(seconds))
   if (s < 60) return `${s} s`
@@ -8,14 +9,14 @@ export function duration(seconds: number): string {
   if (m < 60) return `${m} min`
   const h = Math.floor(m / 60)
   if (h < 24) return `${h} h ${m % 60} min`
-  return `${Math.floor(h / 24)} g ${h % 24} h`
+  return `${Math.floor(h / 24)} ${t('d', 'g')} ${h % 24} h`
 }
 
-export const ago = (ms: number) => (ms < 1000 ? 'adesso' : `${duration(ms / 1000)} fa`)
+export const ago = (ms: number) => (ms < 1000 ? t('just now', 'adesso') : t(`${duration(ms / 1000)} ago`, `${duration(ms / 1000)} fa`))
 
 export const kb = (bytes: number) => `${Math.round(bytes / 1024)} KB`
 
-export const decimal = (n: number, digits: number) => n.toFixed(digits).replace('.', ',')
+export const decimal = (n: number, digits: number) => n.toFixed(digits).replace('.', t('.', ','))
 
 export const watts = (w: number) => `${w < 10 ? decimal(w, 1) : Math.round(w)} W`
 
@@ -25,9 +26,9 @@ export const byteOf = (pct: number) => Math.round((pct * 255) / 100)
 /** Wi-Fi signal in words. 0 dBm = not connected (setup hotspot). */
 export function signal(rssi: number): { text: string; tone: Tone } {
   if (!rssi) return { text: '—', tone: 'off' }
-  if (rssi >= -67) return { text: `${rssi} dBm · buono`, tone: 'ok' }
-  if (rssi >= -78) return { text: `${rssi} dBm · discreto`, tone: 'ok' }
-  return { text: `${rssi} dBm · debole`, tone: 'warn' }
+  if (rssi >= -67) return { text: `${rssi} dBm · ${t('good', 'buono')}`, tone: 'ok' }
+  if (rssi >= -78) return { text: `${rssi} dBm · ${t('fair', 'discreto')}`, tone: 'ok' }
+  return { text: `${rssi} dBm · ${t('weak', 'debole')}`, tone: 'warn' }
 }
 
 /** float32 noise from the device (0.7200000286 → 0.72) without rounding real digits away. */

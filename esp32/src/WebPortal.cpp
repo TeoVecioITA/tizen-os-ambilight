@@ -268,13 +268,13 @@ void WebPortal::handleSaveNetwork() {
     long octet = cfg.preferredLastOctet;
     if (_server.hasArg("ip_octet") &&
         (!parseLongArg(_server, "ip_octet", octet) || octet < IP_OCTET_MIN || octet > IP_OCTET_MAX)) {
-        sendMessage(_server, 400, String("L'ultimo numero dell'indirizzo deve essere ") + IP_OCTET_MIN + " (automatico) o 1-" +
-                                  IP_OCTET_MAX + ". Non è stato salvato nulla.");
+        sendMessage(_server, 400, String("ip_octet must be ") + IP_OCTET_MIN + " (DHCP) or 1-" +
+                                  IP_OCTET_MAX + ". Nothing was saved.");
         return;
     }
     long pin = cfg.dataPin;
     if (_server.hasArg("data_pin") && (!parseLongArg(_server, "data_pin", pin) || !DataPin::isValid(pin))) {
-        sendMessage(_server, 400, "Il pin dati deve essere un GPIO di uscita dell'ESP32 (per esempio 16 o 23). Non è stato salvato nulla.");
+        sendMessage(_server, 400, "data_pin must be one of the ESP32 output GPIOs (e.g. 16 or 23). Nothing was saved.");
         return;
     }
     cfg.preferredLastOctet = static_cast<uint8_t>(octet);
@@ -296,7 +296,7 @@ void WebPortal::handleSaveNetwork() {
     Log.println("[Web] Network config saved — restarting.");
 
     _server.send(200, "application/json",
-                 "{\"message\":\"Impostazioni di rete salvate. Riavvio tra 1 secondo...\"}");
+                 "{\"message\":\"Network settings saved. Restarting in 1 s...\"}");
     delay(1000);
     ESP.restart();
 }
@@ -361,7 +361,7 @@ void WebPortal::handleSaveLeds() {
 
     Log.println("[Web] LED config applied.");
 
-    _server.send(200, "application/json", "{\"message\":\"Modifica applicata.\"}");
+    _server.send(200, "application/json", "{\"message\":\"Applied.\"}");
 }
 
 void WebPortal::handleSaveCalibration() {
@@ -394,7 +394,7 @@ void WebPortal::handleSaveCalibration() {
                                 cfg.ledTop, cfg.ledRight,
                                 cfg.ledBottom, cfg.ledLeft);
 
-    _server.send(200, "application/json", "{\"message\":\"Disposizione salvata.\"}");
+    _server.send(200, "application/json", "{\"message\":\"Calibration saved.\"}");
 }
 
 void WebPortal::handlePreviewCalibration() {
@@ -414,7 +414,7 @@ void WebPortal::handlePreviewCalibration() {
         cw = (_server.arg("clockwise") != "0");
 
     LEDController::instance().showCalibrationPreview(corner, cw, top, right, bottom, left);
-    _server.send(200, "application/json", "{\"message\":\"Anteprima accesa sulla striscia.\"}");
+    _server.send(200, "application/json", "{\"message\":\"Preview applied.\"}");
 }
 
 void WebPortal::handleSaveMode() {
@@ -425,7 +425,7 @@ void WebPortal::handleSaveMode() {
     static_assert(LED_MODE_PLAIN == 0 && LED_MODE_DYNAMIC == 1, "led_mode is parsed as a 0/1 flag");
     bool dynamic;
     if (!flagArg(_server, "led_mode", dynamic)) {
-        sendMessage(_server, 400, "led_mode deve essere 0 o 1");
+        sendMessage(_server, 400, "led_mode must be 0 or 1");
         return;
     }
     cfg.ledMode = dynamic ? LED_MODE_DYNAMIC : LED_MODE_PLAIN;
@@ -437,7 +437,7 @@ void WebPortal::handleSaveMode() {
     if (!dynamic) leds.setNumLeds(cfg.numLeds);
     leds.repaint();
 
-    _server.send(200, "application/json", "{\"message\":\"Modalità salvata.\"}");
+    _server.send(200, "application/json", "{\"message\":\"Mode saved.\"}");
 }
 
 void WebPortal::handleSavePower() {
@@ -446,7 +446,7 @@ void WebPortal::handleSavePower() {
     // Required, exactly "0" or "1"; anything else is rejected unsaved.
     bool on;
     if (!flagArg(_server, "power", on)) {
-        sendMessage(_server, 400, "power deve essere 0 o 1");
+        sendMessage(_server, 400, "power must be 0 or 1");
         return;
     }
     cfg.power = on;
@@ -456,17 +456,17 @@ void WebPortal::handleSavePower() {
     LEDController::instance().repaint();
 
     _server.send(200, "application/json",
-                 cfg.power ? "{\"message\":\"Illuminazione accesa.\"}" : "{\"message\":\"Illuminazione spenta.\"}");
+                 cfg.power ? "{\"message\":\"Lighting on.\"}" : "{\"message\":\"Lighting off.\"}");
 }
 
 void WebPortal::handleIdentify() {
     LEDController::instance().startIdentify();
-    _server.send(200, "application/json", "{\"message\":\"La striscia sta lampeggiando.\"}");
+    _server.send(200, "application/json", "{\"message\":\"Blinking the strip.\"}");
 }
 
 void WebPortal::handleRestart() {
     Log.println("[Web] Restart requested.");
-    _server.send(200, "application/json", "{\"message\":\"Riavvio in corso...\"}");
+    _server.send(200, "application/json", "{\"message\":\"Restarting...\"}");
     _restartRequestedMs = millis();
     _restartPending     = true;
 }

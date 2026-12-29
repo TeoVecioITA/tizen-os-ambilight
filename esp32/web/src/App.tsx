@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { configChanged, type Esp32Config, type Esp32Metrics, type Esp32Status, LedMode, type SaveLedsRequest } from '@ambilight/protocol'
 import { Logo } from '@ambilight/ui'
+import { t } from '@ambilight/ui/lang'
 import { errorText, esp } from './api'
 import { Header, TABS, TabBar, type TabId } from './components/chrome'
 import { OFFLINE_AFTER, type Snapshot, initialSnapshot, linkState, step } from './connection'
@@ -23,9 +24,9 @@ const STATUS_EVERY = 5
 
 const SUBTITLE: Record<TabId, string> = {
   home: '',
-  picture: 'Colore e potenza',
-  layout: 'Dove si trovano i LED',
-  device: 'Rete e aggiornamenti',
+  picture: t('Color and power', 'Colore e potenza'),
+  layout: t('Where the LEDs are', 'Dove si trovano i LED'),
+  device: t('Network and updates', 'Rete e aggiornamenti'),
 }
 
 const tabFromHash = (): TabId => TABS.find((t) => `#${t.id}` === location.hash)?.id ?? 'home'
@@ -141,7 +142,7 @@ export function App() {
     esp.getConfig().then(setCfg, () => undefined)
   }
   const failed = (e: unknown) => {
-    notify(`Non salvato: ${errorText(e)}`, 'bad')
+    notify(`${t('Not saved', 'Non salvato')}: ${errorText(e)}`, 'bad')
     reload()
   }
   const patch = (p: Partial<Esp32Config>) => {
@@ -187,7 +188,8 @@ export function App() {
     return (
       <main class="splash" aria-busy="true">
         <Logo size={64} />
-        <p class="ui-desc">Connessione al controller in corso…</p>
+        <p class="brand">Tizen OS Ambilight Reimagined</p>
+        <p class="ui-desc">{t('Connecting to the controller…', 'Connessione al controller in corso…')}</p>
       </main>
     )
   }
@@ -197,12 +199,12 @@ export function App() {
   const pill = summary(cfg, metrics, problems, offline)
   const title = tab === 'home' ? 'Ambilight' : TABS.find((t) => t.id === tab)!.label
   const sub = tab === 'home'
-    ? [status?.mode === 'AP' ? 'Hotspot di configurazione' : status?.ip, status?.version ? `v${status.version}` : ''].filter(Boolean).join(' · ')
+    ? [status?.mode === 'AP' ? t('Setup hotspot', 'Hotspot di configurazione') : status?.ip, status?.version ? `v${status.version}` : ''].filter(Boolean).join(' · ')
     : SUBTITLE[tab]
 
   return (
     <div class="shell">
-      <Header title={title} subtitle={sub} pill={pill} />
+      <Header title={title} tag={tab === 'home' ? 'Reimagined' : undefined} subtitle={sub} pill={pill} />
       <main class="screen">
         {tab === 'home' && <Home ctl={ctl} />}
         {tab === 'picture' && <Picture ctl={ctl} />}

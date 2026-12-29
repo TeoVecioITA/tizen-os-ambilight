@@ -2,14 +2,16 @@
 // The strip alone is sent at once (set-outputs); HyperHDR asks for the server's address first
 // (step 2), connects and shows whether it answers. Shown once: when the outputs were never
 // set (status.outputs.source "package") and the wizard was not finished or skipped on this TV.
-// Outputs opens it again ("Ripeti configurazione"), over its own screen (`inline`).
+// Outputs opens it again ("Run setup again"), over its own screen (`inline`).
 
 import '@ambilight/ui/tokens.css';
+import { t } from '@ambilight/ui/lang';
 import type { ComponentChildren } from 'preact';
 import { useState } from 'preact/hooks';
 import { Button, KeyHint, Logo, StatusDot } from '@ambilight/ui';
 import type { ServiceStatus } from '@ambilight/protocol';
 import { Footer } from '../components/Footer';
+import { LanguageNames, languageAction, switchLanguage } from '../components/Language';
 import { EDGE_LEFT, type FocusGrid, step } from '../focus';
 import { commandError } from '../i18n';
 import {
@@ -46,6 +48,19 @@ export function shouldShowSetup(status: ServiceStatus | null): boolean {
 type Choice = 'esp' | 'hyperhdr' | 'both';
 const CHOICES: Choice[] = ['esp', 'hyperhdr', 'both'];
 
+// Switching language reloads the page: what was chosen and typed crosses it in sessionStorage.
+const STASH_KEY = 'ambilight.setupDraft';
+
+function takeStash(): { choice: Choice; draft: HyperHdrDraft | null } | null {
+  try {
+    const s = sessionStorage.getItem(STASH_KEY);
+    sessionStorage.removeItem(STASH_KEY);
+    return s ? JSON.parse(s) : null;
+  } catch {
+    return null;
+  }
+}
+
 export interface SetupProps extends ScreenProps {
   /** Finished or skipped (the outputs are set, or left as they are). */
   onClose: () => void;
@@ -58,10 +73,12 @@ export function Setup(p: SetupProps) {
   const outputs = link.kind === 'up' ? link.status.outputs : null;
 
   const [stepNo, setStepNo] = useState<1 | 2>(1);
+  // Only the first-run wizard: the one over Outputs has no language button to come back to.
+  const [stash] = useState(() => (p.inline ? null : takeStash()));
   const [choice, setChoice] = useState<Choice>(() =>
-    outputs?.hyperhdr.enabled ? (outputs.esp32.enabled ? 'both' : 'hyperhdr') : 'esp');
-  const [focus, setFocus] = useState<string>(`opt-${choice}`);
-  const [draft, setDraft] = useState<HyperHdrDraft | null>(null);
+    stash?.choice ?? (outputs?.hyperhdr.enabled ? (outputs.esp32.enabled ? 'both' : 'hyperhdr') : 'esp'));
+  const [focus, setFocus] = useState<string>(stash ? 'lang' : `opt-${choice}`);
+  const [draft, setDraft] = useState<HyperHdrDraft | null>(stash?.draft ?? null);
   const [editing, setEditing] = useState<{ id: FieldId; before: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +96,7 @@ export function Setup(p: SetupProps) {
 
   const send = async (enableEsp: boolean, enableHdr: boolean) => {
     if (!outputs || busy) {
-      if (!outputs) setError('Il servizio Ambilight non è in esecuzione: per ora non si può impostare nulla.');
+      if (!outputs) setError(t('The Ambilight service is not running, so nothing can be set yet.', 'Il servizio Ambilight non è in esecuzione: per ora non si può impostare nulla.'));
       return false;
     }
     const s = settingsOf(shown, enableHdr);
@@ -92,7 +109,7 @@ export function Setup(p: SetupProps) {
       hyperhdr: enableHdr ? s : { ...outputs.hyperhdr, enabled: false },
     }));
     setBusy(false);
-    if (!r.ok) setError(r.error ? commandError(r.error) : 'Il servizio non ha accettato le impostazioni');
+    if (!r.ok) setError(r.error ? commandError(r.error) : t('The service did not take the settings', 'Il servizio non ha accettato le impostazioni'));
     return r.ok;
   };
 
@@ -100,7 +117,11 @@ export function Setup(p: SetupProps) {
   const grid: FocusGrid = stepNo === 1
     ? [
       CHOICES.map((c, i) => ({ id: `opt-${c}`, col: i, nav: { down: 'skip' } })),
-      [{ id: 'skip', col: 2, nav: { up: `opt-${choice}` } }],
+      // No language button over Outputs (the rail there has one).
+      [
+        ...(p.inline ? [] : [{ id: 'lang', col: 1, nav: { up: `opt-${choice}` } }]),
+        { id: 'skip', col: 2, nav: { up: `opt-${choice}` } },
+      ],
     ]
     : [
       [{ id: 'f-host', col: 0 }],
@@ -138,6 +159,11 @@ export function Setup(p: SetupProps) {
         setFocus(shown.host ? 'connect' : 'f-host');
       }
     } else if (id === 'skip') finish();
+    else if (id === 'lang') {
+      if (busy) return;
+      try { sessionStorage.setItem(STASH_KEY, JSON.stringify({ choice, draft })); } catch { /* the typed address is lost */ }
+      switchLanguage();
+    }
     else if (id === 'f-host' || id === 'f-port') {
       const field = id.slice(2) as FieldId;
       if (!draft) setDraft(shown);
@@ -182,76 +208,83 @@ export function Setup(p: SetupProps) {
             {p.backend.platform.appVersion() && <span class="setup-brand-version ui-num">v{p.backend.platform.appVersion()}</span>}
           </span>
         </div>
-        <ol class="setup-steps" aria-label="Passaggi della configurazione">
-          <li class={stepNo === 1 ? 'current' : ''} aria-current={stepNo === 1 ? 'step' : undefined}><span class="ui-num">1</span>Le tue luci</li>
-          <li class={stepNo === 2 ? 'current' : ''} aria-current={stepNo === 2 ? 'step' : undefined}><span class="ui-num">2</span>Collega e verifica</li>
+        <ol class="setup-steps" aria-label={t('Setup steps', 'Passaggi della configurazione')}>
+          <li class={stepNo === 1 ? 'current' : ''} aria-current={stepNo === 1 ? 'step' : undefined}><span class="ui-num">1</span>{t('Your lights', 'Le tue luci')}</li>
+          <li class={stepNo === 2 ? 'current' : ''} aria-current={stepNo === 2 ? 'step' : undefined}><span class="ui-num">2</span>{t('Connect and check', 'Collega e verifica')}</li>
         </ol>
       </header>
 
       {stepNo === 1 ? (
         <section class="setup-body">
           <div class="setup-titles">
-            <h1>Configura Ambilight</h1>
-            <div class="setup-step-title"><span class="ui-num">Passo 1 di 2</span><h2>Che luci hai?</h2></div>
-            <p>La TV invia loro i colori dei bordi dell’immagine. Puoi cambiare scelta più tardi in Uscite.</p>
+            <h1>{t('Set up Ambilight', 'Configura Ambilight')}</h1>
+            <div class="setup-step-title"><span class="ui-num">{t('Step 1 of 2', 'Passo 1 di 2')}</span><h2>{t('What lights do you have?', 'Che luci hai?')}</h2></div>
+            <p>{t('The TV sends the colors from the edges of the picture to them. You can change this later in Outputs.', 'La TV invia loro i colori dei bordi dell’immagine. Puoi cambiare scelta più tardi in Uscite.')}</p>
           </div>
 
-          <div class="setup-options" role="radiogroup" aria-label="Le tue luci">
-            <OptionCard checked={choice === 'esp'} focused={f('opt-esp')} badge="Consigliata"
-              art={<StripArt />} title="Striscia LED con ESP32"
-              text="Una striscia WS2811 dietro la TV. Il controller viene trovato da solo."
+          <div class="setup-options" role="radiogroup" aria-label={t('Your lights', 'Le tue luci')}>
+            <OptionCard checked={choice === 'esp'} focused={f('opt-esp')} badge={t('Recommended', 'Consigliata')}
+              art={<StripArt />} title={t('LED strip with an ESP32', 'Striscia LED con ESP32')}
+              text={t('A WS2811 strip behind the TV. The controller is found automatically.', 'Una striscia WS2811 dietro la TV. Il controller viene trovato da solo.')}
               foot={found
-                ? <span class="setup-found"><StatusDot tone="ok" />Controller in rete: {found}</span>
-                : <span class="setup-foot">Ricerca in rete…</span>} />
+                ? <span class="setup-found"><StatusDot tone="ok" />{t(`${found} found on this network`, `Controller in rete: ${found}`)}</span>
+                : <span class="setup-foot">{t('Searching the network…', 'Ricerca in rete…')}</span>} />
             <OptionCard checked={choice === 'hyperhdr'} focused={f('opt-hyperhdr')}
-              art={<ServerArt />} title="Server HyperHDR"
-              text="WLED, Philips Hue e altre luci, tramite il tuo HyperHDR."
-              foot={<span class="setup-foot">Inserisci il suo indirizzo · porta 19400</span>} />
+              art={<ServerArt />} title={t('HyperHDR server', 'Server HyperHDR')}
+              text={t('WLED, Philips Hue and other lights, through your HyperHDR.', 'WLED, Philips Hue e altre luci, tramite il tuo HyperHDR.')}
+              foot={<span class="setup-foot">{t('You type its address · port 19400', 'Inserisci il suo indirizzo · porta 19400')}</span>} />
             <OptionCard checked={choice === 'both'} focused={f('opt-both')}
-              art={<BothArt />} title="Entrambi"
-              text="La striscia LED dietro la TV e le luci HyperHDR, insieme."
-              foot={<span class="setup-foot">Poi ognuno ha il suo interruttore</span>} />
+              art={<BothArt />} title={t('Both', 'Entrambi')}
+              text={t('The strip behind the TV and the HyperHDR lights, at the same time.', 'La striscia LED dietro la TV e le luci HyperHDR, insieme.')}
+              foot={<span class="setup-foot">{t('Each one has its own switch later', 'Poi ognuno ha il suo interruttore')}</span>} />
           </div>
 
           {error && <p class="setup-error" role="alert">{error}</p>}
           <div class="setup-actions">
-            <p>{busy ? 'Salvataggio…' : 'Hai dubbi? Scegli la striscia: la TV sta già cercando i controller e non salva nulla finché non confermi.'}</p>
-            <Button focused={f('skip')} tabIndex={-1}>Salta per ora</Button>
+            <p>{busy ? t('Saving…', 'Salvataggio…') : t('Not sure? Pick the strip: the TV is already looking for controllers, and nothing is sent until you finish.', 'Hai dubbi? Scegli la striscia: la TV sta già cercando i controller e non salva nulla finché non confermi.')}</p>
+            <div class="setup-buttons">
+              {!p.inline && (
+                <span class="setup-lang" aria-label={languageAction}>
+                  <Button focused={f('lang')} tabIndex={-1}><LanguageNames /></Button>
+                </span>
+              )}
+              <Button focused={f('skip')} tabIndex={-1}>{t('Skip for now', 'Salta per ora')}</Button>
+            </div>
           </div>
         </section>
       ) : (
         <section class="setup-body">
           <div class="setup-titles">
-            <h1>Configura Ambilight</h1>
-            <div class="setup-step-title"><span class="ui-num">Passo 2 di 2</span><h2>Dov’è il tuo HyperHDR?</h2></div>
+            <h1>{t('Set up Ambilight', 'Configura Ambilight')}</h1>
+            <div class="setup-step-title"><span class="ui-num">{t('Step 2 of 2', 'Passo 2 di 2')}</span><h2>{t('Where is your HyperHDR?', 'Dov’è il tuo HyperHDR?')}</h2></div>
             <p>
-              Indica l’indirizzo del computer su cui gira HyperHDR e la porta del suo server Flatbuffers.
-              {choice === 'both' ? ' La striscia LED continua a funzionare insieme.' : ''}
+              {t('The address of the computer HyperHDR runs on, and the port of its Flatbuffers server.', 'Indica l’indirizzo del computer su cui gira HyperHDR e la porta del suo server Flatbuffers.')}
+              {choice === 'both' ? t(' The strip keeps working next to it.', ' La striscia LED continua a funzionare insieme.') : ''}
             </p>
           </div>
 
           <div class="setup-form">
-            <Field id="f-host" label="Indirizzo" hint="IP o nome del server, es. 192.168.1.20"
+            <Field id="f-host" label={t('Host', 'Indirizzo')} hint={t('IP or name of the server, e.g. 192.168.1.20', 'IP o nome del server, es. 192.168.1.20')}
               value={shown.host} focused={f('f-host')} editing={editing?.id === 'host'}
               onInput={(v) => setDraft({ ...shown, host: v })} onEnd={endEdit} />
-            <Field id="f-port" label="Porta" hint="Server Flatbuffers · di solito 19400" numeric
+            <Field id="f-port" label={t('Port', 'Porta')} hint={t('Flatbuffers server · default 19400', 'Server Flatbuffers · di solito 19400')} numeric
               value={shown.port} focused={f('f-port')} editing={editing?.id === 'port'}
               onInput={(v) => setDraft({ ...shown, port: v })} onEnd={endEdit} />
 
             <div class="out-conn" role="status">
               <StatusDot tone={applied ? conn.tone : 'off'} />
               <span class="out-conn-text">
-                <span class={`out-conn-title tone-${applied ? conn.tone : 'off'}`}>{applied ? conn.title : 'Non ancora connesso'}</span>
-                <span class="out-card-sub">{applied ? conn.detail : 'Con Connetti la TV invia l’indirizzo al servizio e controlla che HyperHDR risponda.'}</span>
+                <span class={`out-conn-title tone-${applied ? conn.tone : 'off'}`}>{applied ? conn.title : t('Not connected yet', 'Non ancora connesso')}</span>
+                <span class="out-card-sub">{applied ? conn.detail : t('Connect sends the address to the TV service and checks that HyperHDR answers.', 'Con Connetti la TV invia l’indirizzo al servizio e controlla che HyperHDR risponda.')}</span>
               </span>
             </div>
             {error && <p class="setup-error" role="alert">{error}</p>}
 
             <div class="setup-form-actions">
               <Button variant="primary" focused={f('connect')} tabIndex={-1}>
-                {busy ? 'Connessione…' : applied && !error ? 'Fine' : 'Connetti'}
+                {busy ? t('Connecting…', 'Connessione…') : applied && !error ? t('Done', 'Fine') : t('Connect', 'Connetti')}
               </Button>
-              <Button focused={f('back')} tabIndex={-1}>Indietro</Button>
+              <Button focused={f('back')} tabIndex={-1}>{t('Back', 'Indietro')}</Button>
             </div>
           </div>
         </section>
@@ -260,24 +293,24 @@ export function Setup(p: SetupProps) {
       <Footer>
         {editing ? (
           <>
-            <KeyHint k="OK">Fine</KeyHint>
-            <KeyHint k="↩">Annulla</KeyHint>
+            <KeyHint k="OK">{t('Done', 'Fine')}</KeyHint>
+            <KeyHint k="↩">{t('Cancel', 'Annulla')}</KeyHint>
           </>
         ) : stepNo === 1 ? (
           <>
-            <KeyHint k="◀▶">Scegli</KeyHint>
-            <KeyHint k="OK">Continua</KeyHint>
-            <KeyHint k="▼">Salta per ora</KeyHint>
-            <KeyHint k="↩">{p.inline ? 'Torna a Uscite' : 'Torna alla TV'}</KeyHint>
+            <KeyHint k="◀▶">{t('Choose', 'Scegli')}</KeyHint>
+            <KeyHint k="OK">{current === 'lang' ? languageAction : t('Continue', 'Continua')}</KeyHint>
+            <KeyHint k="▼">{t('Skip for now', 'Salta per ora')}</KeyHint>
+            <KeyHint k="↩">{p.inline ? t('Back to Outputs', 'Torna a Uscite') : t('Back to TV', 'Torna alla TV')}</KeyHint>
           </>
         ) : (
           <>
-            <KeyHint k="OK">{current.startsWith('f-') ? 'Modifica' : 'Seleziona'}</KeyHint>
-            <KeyHint k="▲▼">Spostati</KeyHint>
-            <KeyHint k="↩">Le tue luci</KeyHint>
+            <KeyHint k="OK">{current.startsWith('f-') ? t('Edit', 'Modifica') : t('Select', 'Seleziona')}</KeyHint>
+            <KeyHint k="▲▼">{t('Move', 'Spostati')}</KeyHint>
+            <KeyHint k="↩">{t('Your lights', 'Le tue luci')}</KeyHint>
           </>
         )}
-        <span class="footer-note">Compare una volta sola · la ritrovi in Uscite</span>
+        <span class="footer-note">{t('Shown once · run it again from Outputs', 'Compare una volta sola · la ritrovi in Uscite')}</span>
       </Footer>
     </div>
   );

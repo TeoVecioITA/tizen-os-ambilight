@@ -4,6 +4,7 @@
 
 import type { ComponentChildren } from 'preact'
 import './color-swatches.css'
+import { t } from './lang.ts'
 
 export interface Swatch {
   name: string
@@ -13,12 +14,12 @@ export interface Swatch {
 
 /** The six colors the TV and the phone offer. */
 export const SWATCHES: readonly Swatch[] = [
-  { name: 'Bianco caldo', color: '#ffd9a8' },
-  { name: 'Bianco freddo', color: '#eaf2ff' },
-  { name: 'Ambra', color: '#f2a13b' },
-  { name: 'Rosso', color: '#e5484d' },
-  { name: 'Blu', color: '#3e7fd9' },
-  { name: 'Viola', color: '#8e6ad8' },
+  { name: t('Warm white', 'Bianco caldo'), color: '#ffd9a8' },
+  { name: t('Cool white', 'Bianco freddo'), color: '#eaf2ff' },
+  { name: t('Amber', 'Ambra'), color: '#f2a13b' },
+  { name: t('Red', 'Rosso'), color: '#e5484d' },
+  { name: t('Blue', 'Blu'), color: '#3e7fd9' },
+  { name: t('Purple', 'Viola'), color: '#8e6ad8' },
 ]
 
 export interface ColorSwatchesProps {
@@ -33,7 +34,7 @@ export interface ColorSwatchesProps {
   children?: ComponentChildren
 }
 
-export function ColorSwatches({ selected, swatches = SWATCHES, focusedIndex, onSelect, small, disabled, label = 'Colori fissi', children }: ColorSwatchesProps) {
+export function ColorSwatches({ selected, swatches = SWATCHES, focusedIndex, onSelect, small, disabled, label = t('Static colors', 'Colori fissi'), children }: ColorSwatchesProps) {
   const sel = selected?.toLowerCase()
   return (
     <div class={`ui-swatches${small ? ' small' : ''}`} role="group" aria-label={label}>

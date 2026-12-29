@@ -1,5 +1,7 @@
 // Pure helpers behind LivePreview and StripLayoutDiagram (no DOM, tested with node --test).
 
+import { t } from './lang.ts'
+
 export type Rgb = [number, number, number]
 
 export const SIDES = ['top', 'right', 'bottom', 'left'] as const
@@ -8,7 +10,10 @@ export type Side = (typeof SIDES)[number]
 /** Corner index as the controller numbers them (start_corner): 0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left. */
 export type Corner = 0 | 1 | 2 | 3
 
-export const CORNER_NAMES = ['in alto a sinistra', 'in alto a destra', 'in basso a destra', 'in basso a sinistra'] as const
+export const CORNER_NAMES = [
+  t('top-left', 'in alto a sinistra'), t('top-right', 'in alto a destra'),
+  t('bottom-right', 'in basso a destra'), t('bottom-left', 'in basso a sinistra'),
+] as const
 
 /**
  * The edge samples of a frame: `rgb` is hex without separators, 6 characters per sample, in

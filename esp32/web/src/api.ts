@@ -1,4 +1,6 @@
 import { type Esp32Client, Esp32Error, createEsp32Client } from '@ambilight/protocol'
+import { t } from '@ambilight/ui/lang'
+import { firmwareText } from './messages'
 import { createMockClient, mockScenario } from './mock'
 
 // The web app is served by the controller itself, so the API is on the page's own origin.
@@ -16,9 +18,10 @@ export const esp: Esp32Client = scenario ? createMockClient(scenario) : createEs
 /** What to tell the user. 'http' replies carry the firmware's own message. */
 export function errorText(e: unknown): string {
   if (e instanceof Esp32Error) {
-    if (e.reason === 'timeout') return 'il controller non ha risposto in tempo'
-    if (e.reason === 'network') return 'impossibile raggiungere il controller: controlla il Wi-Fi del telefono'
-    if (e.reason === 'invalid-response') return 'risposta inattesa: forse il firmware va aggiornato'
+    if (e.reason === 'http') return firmwareText(e.message)
+    if (e.reason === 'timeout') return t(e.message, 'il controller non ha risposto in tempo')
+    if (e.reason === 'network') return t(e.message, 'impossibile raggiungere il controller: controlla il Wi-Fi del telefono')
+    return t(e.message, 'risposta inattesa: forse il firmware va aggiornato')
   }
   return e instanceof Error ? e.message : String(e)
 }

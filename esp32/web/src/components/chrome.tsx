@@ -2,22 +2,24 @@
 
 import type { ComponentChildren } from 'preact'
 import { ChipIcon, HomeIcon, LayoutIcon, Logo, PictureIcon, StatusPill, type Tone } from '@ambilight/ui'
+import { t } from '@ambilight/ui/lang'
 
 export type TabId = 'home' | 'picture' | 'layout' | 'device'
 
 export const TABS: { id: TabId; label: string; icon: () => ComponentChildren }[] = [
   { id: 'home', label: 'Home', icon: () => <HomeIcon /> },
-  { id: 'picture', label: 'Immagine', icon: () => <PictureIcon /> },
-  { id: 'layout', label: 'Disposizione', icon: () => <LayoutIcon /> },
-  { id: 'device', label: 'Dispositivo', icon: () => <ChipIcon /> },
+  { id: 'picture', label: t('Picture', 'Immagine'), icon: () => <PictureIcon /> },
+  { id: 'layout', label: t('Layout', 'Disposizione'), icon: () => <LayoutIcon /> },
+  { id: 'device', label: t('Device', 'Dispositivo'), icon: () => <ChipIcon /> },
 ]
 
-export function Header({ title, subtitle, pill }: { title: string; subtitle?: string; pill?: { tone: Tone; text: string } }) {
+export function Header({ title, tag, subtitle, pill }: { title: string; tag?: string; subtitle?: string; pill?: { tone: Tone; text: string } }) {
   return (
     <header class="top">
       <Logo size={36} />
       <div class="top-titles">
         <h1>{title}</h1>
+        {tag && <p class="top-tag">{tag}</p>}
         {subtitle && <p class="ui-muted top-sub">{subtitle}</p>}
       </div>
       {pill && <StatusPill tone={pill.tone}>{pill.text}</StatusPill>}
@@ -27,12 +29,12 @@ export function Header({ title, subtitle, pill }: { title: string; subtitle?: st
 
 export function TabBar({ current, problems, onChange }: { current: TabId; problems: number; onChange: (t: TabId) => void }) {
   return (
-    <nav class="tabbar" aria-label="Sezioni">
-      {TABS.map((t) => (
-        <a key={t.id} href={`#${t.id}`} class={`tab${t.id === current ? ' current' : ''}`} aria-current={t.id === current ? 'page' : undefined}
-          onClick={(e) => { e.preventDefault(); onChange(t.id) }}>
-          <span class="tab-icon">{t.icon()}{t.id === 'home' && problems > 0 && <span class="badge" aria-label={`${problems} avvisi`}>{problems}</span>}</span>
-          {t.label}
+    <nav class="tabbar" aria-label={t('Sections', 'Sezioni')}>
+      {TABS.map((tab) => (
+        <a key={tab.id} href={`#${tab.id}`} class={`tab${tab.id === current ? ' current' : ''}`} aria-current={tab.id === current ? 'page' : undefined}
+          onClick={(e) => { e.preventDefault(); onChange(tab.id) }}>
+          <span class="tab-icon">{tab.icon()}{tab.id === 'home' && problems > 0 && <span class="badge" aria-label={t(`${problems} problems`, `${problems} avvisi`)}>{problems}</span>}</span>
+          {tab.label}
         </a>
       ))}
     </nav>
