@@ -1,3 +1,5 @@
+> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+
 # Contributing
 
 Thanks for helping out! The most valuable contribution right now is **testing on more TV models** — whether capture works depends on the TV's processor, and we only know about the models listed in the README.

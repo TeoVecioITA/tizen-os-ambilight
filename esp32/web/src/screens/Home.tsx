@@ -138,7 +138,7 @@ function PowerLine({ ctl }: { ctl: Ctl }) {
   return (
     <div class="power-line">
       {/* The strip gives no feedback: this is what the controller sends to it. */}
-      <StatusLine tone={!cfg.power ? 'off' : m.power_limited ? 'warn' : 'ok'} title="Uscita LED (stimata)"
+      <StatusLine tone={!cfg.power || m.power_w <= 0 ? 'off' : m.power_limited ? 'warn' : 'ok'} title="Uscita LED (stimata)"
         detail={limit ? `Potenza calcolata · limite ${limit} W${m.power_limited ? ', luminosità ridotta' : ''}` : 'Potenza calcolata · nessun limite'}
         value={watts(m.power_w)} />
       {limit > 0 && <SliderBar value={m.power_w / limit} color={m.power_limited ? 'var(--ui-warn)' : 'var(--ui-ok)'} />}

@@ -1,3 +1,5 @@
+> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+
 # Build your own Ambilight
 
 ![Two ways: A, build the kit with an ESP32 and a strip; B, use HyperHDR with lights you already have](media/building/paths.svg)

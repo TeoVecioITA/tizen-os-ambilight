@@ -1,3 +1,5 @@
+> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+
 # Hardware Schematic (ESP32 + 12V WS2811 LED Strip)
 
 ## Wiring diagram
@@ -44,7 +46,7 @@ flowchart TB
 | Input capacitor | 1000 µF / 16V | On 12V rail, close to LED strip input |
 | DC-DC converter | 12V → 5V | Powers ESP32 |
 | Output capacitor | 100 µF / 10V | After DC-DC, before ESP32 |
-| Microcontroller | ESP32 (any variant) | GPIO 23 → DATA |
+| Microcontroller | Classic ESP32 (ESP32-WROOM-32) | GPIO 23 → DATA |
 | Series resistor | 330 Ω / 1/4W | Between ESP32 and DATA line — prevents ringing |
 | Connector | JST-SM 3-pin | +12V / GND / DATA to LED strip |
 | LED strip | 12V WS2811 | Adhered to the back of the TV |

@@ -96,7 +96,7 @@
 <h3>Sintomi</h3><p>L'app sulla TV segnala che nessun controller risponde.</p>
 <h3>Causa probabile</h3><p>TV e controller su reti diverse, rete ospiti o isolamento dei client, controller spento, uscita ESP32 disattivata.</p>
 <h3>Diagnosi</h3><p>Dal telefono, sulla stessa rete della TV, apri la pagina del controller: nel riquadro <em>Stato</em> la riga <em>TV</em> dice <em>Rilevata</em> se la TV lo ha cercato o gli ha inviato colori di recente. Sulla TV controlla <em>Uscite</em>.</p>
-<h3>Soluzione</h3><p>Metti entrambi sulla stessa rete con i messaggi broadcast consentiti; attiva l'uscita ESP32; premi <em>Cerca ora</em>.</p>
+<h3>Soluzione</h3><p>Metti entrambi sulla stessa rete con i messaggi broadcast consentiti; attiva l'uscita ESP32; premi <em>Cerca ora</em> nella Home oppure <em>Cerca ancora</em> in Uscite.</p>
 <h3>Risultato atteso</h3><p>Il controller compare in <em>Uscite</em> e la striscia segue l'immagine.</p>
 <p class="muted">Vedi: <a href="app-tv.html">App per la TV</a> · <a href="wifi.html#indirizzo">Trovare il controller</a></p>
 </section>
@@ -158,7 +158,7 @@
 <h2>HyperHDR non funziona</h2>
 <h3>Sintomi</h3><p>Stato non connesso, o luci che non cambiano.</p>
 <h3>Causa probabile</h3><p>Server Flatbuffers spento, indirizzo o porta errati, TV in un'altra sottorete, priorità di un'altra sorgente più bassa, bande nere attive.</p>
-<h3>Diagnosi</h3><p>In <em>Uscite</em> leggi il messaggio dopo <em>Applica e prova</em>; in HyperHDR controlla la sorgente attiva.</p>
+<h3>Diagnosi</h3><p>In <em>Uscite</em> leggi il messaggio dopo <em>Attiva e prova</em> (o <em>Applica e prova</em>); in HyperHDR controlla la sorgente attiva.</p>
 <h3>Soluzione</h3><p>Attiva Flatbuffers sulla porta 19400, correggi l'indirizzo, autorizza la TV, abbassa il numero di priorità, spegni il rilevamento delle bande.</p>
 <h3>Risultato atteso</h3><p>In HyperHDR compare <em>Tizen Ambilight</em> e le luci seguono.</p>
 <p class="muted">Vedi: <a href="hyperhdr.html">HyperHDR</a></p>

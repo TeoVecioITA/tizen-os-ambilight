@@ -1,3 +1,5 @@
+> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+
 # Networking
 
 Single reference for every port, packet format and endpoint used by the project.

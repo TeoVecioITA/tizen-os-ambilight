@@ -44,8 +44,8 @@ Nuovo campo facoltativo `last_discovery_ms` in `GET /metrics` (compatibile con c
 |---|---|
 | Test protocollo / kit UI / stati di connessione | 70/70, 9/9, 6/6 |
 | Test firmware su PC (con `zig c++`, non con `pio test`) | 70/70, rieseguiti dopo le modifiche |
-| Build firmware | riuscita: flash 932 041 → 934 185 byte, RAM invariata |
-| Web controller | build e tipi ok; 23,86 → 25,61 kB compressi |
+| Build firmware | riuscita: flash 932 041 → 934 201 byte, RAM invariata |
+| Web controller | build e tipi ok; 23,86 → 25,62 kB compressi |
 | App TV | build ok; JS 136,67 → 143,66 kB |
 | Sito | 461 riferimenti locali senza errori; provato a 390 e 1440 px |
 | Script Python | compilano |
@@ -58,8 +58,14 @@ Le interfacce sono state provate nel browser con dati simulati.
 - Servizio TV (.NET) non compilato (manca l'SDK) e non modificato: alcuni suoi errori restano in inglese.
 - Pacchetto `.wgt` non creato. Apps2Samsung e le release originali installano l'interfaccia in inglese.
 - Chromium 69, Safari, Firefox e telefoni veri non provati. CI mai eseguita.
-- Documentazione tecnica (`ARCHITECTURE`, `RESEARCH`, `protocol/`) rimasta in inglese.
+- Restano in inglese `INSTALL`, `BUILDING`, `HARDWARE`, `HYPERHDR`, `UPDATING`, `NETWORKING`, `CONTRIBUTING`, `ARCHITECTURE`, `RESEARCH` e `protocol/`; alcuni citano etichette non più uguali. I primi sette rimandano in testa alla guida italiana.
+- Notifiche non realizzate: Wi-Fi collegato/scollegato (perdendo il Wi-Fi anche la pagina resta scollegata: viene mostrato "non raggiungibile") e aggiornamento avviato/fallito (non esiste un canale dal controller alla pagina). Si riconosce solo il cambio di versione a fine aggiornamento.
+- I link del README a `docs/guida/*.html` su github.com mostrano il sorgente finché non si attiva GitHub Pages.
 - I link "GitHub" puntano al progetto originale: il fork non ha ancora un indirizzo.
+
+## File del firmware italiano
+
+`ambilight-esp32-factory.bin` (indirizzo `0x0`, **cancella le impostazioni salvate**), `ambilight-esp32-app.bin` (aggiornamento, le conserva) e `SHA256SUMS.txt` sono nella cartella `deliverables/`, accanto al repository. Non sono stati provati su hardware.
 
 ## 11. Miglioramenti futuri
 

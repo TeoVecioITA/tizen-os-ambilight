@@ -59,7 +59,7 @@
 </ul>
 <h2>Compilare e caricare via USB</h2>
 <ol class="steps"><li>Collega l'ESP32 al computer con un cavo USB che trasporti <strong>dati</strong> (alcuni cavi servono solo a ricaricare).</li>
-<li>Apri un terminale (in VS Code: il terminale di PlatformIO) nella cartella dell'edizione italiana e installa le parti del web controller, una volta sola:<pre tabindex="0"><code>cd esp32/web
+<li>Apri un terminale (in VS Code: il terminale di PlatformIO) nella cartella dell'edizione italiana (su Windows tienila in un percorso breve, per esempio <code>C:\ambilight</code>: con percorsi lunghi la compilazione fallisce con un fuorviante «No such file or directory») e installa le parti del web controller, una volta sola:<pre tabindex="0"><code>cd esp32/web
 npm install</code></pre></li>
 <li>Compila e carica:<pre tabindex="0"><code>cd ..
 pio run -t upload</code></pre></li>

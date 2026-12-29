@@ -1,3 +1,5 @@
+> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+
 # HyperHDR output
 
 The TV service can stream to a [HyperHDR](https://github.com/awawa-dev/HyperHDR) server instead of — or in addition to — this project's ESP32 firmware. HyperHDR then drives whatever LEDs it is set up for (WLED, Hyperk, Adalight, Philips Hue…), with its own smoothing and color calibration.

@@ -216,7 +216,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
     const hosts = !controllerPresent() ? [] : state === 'two' ? [HOST, HOST_2] : [HOST];
     if (hosts.length && captureRuns() && outputs.esp32.enabled) framesSent += 7;
     return {
-      version: '1.2.0',
+      version: '1.6.0',
       capture: capture(now),
       ...(oldService ? {} : { captureSettings: captureSettings() }),
       esp32: outputs.esp32.enabled ? { enabled: true, hosts, framesSent, sendErrors: 0, lastError: null } : { enabled: false },
@@ -228,7 +228,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
 
   const esp = <T>(make: () => T): Promise<T> => (controllerPresent() ? delay(make()) : fail());
   const espStatus = (): Esp32Status => ({
-    version: '1.2.0', ip: HOST, mode: 'STA', ssid: 'Casa', rssi: -58, connected: true, gateway: '192.168.50.1',
+    version: '1.6.0', ip: HOST, mode: 'STA', ssid: 'Casa', rssi: -58, connected: true, gateway: '192.168.50.1',
   });
   const metrics = (): Esp32Metrics => {
     const streaming = config.power && config.led_mode === LedMode.dynamic && captureRuns();
@@ -298,7 +298,7 @@ export function createMock(state: MockState, preset: MockOutputs = readMockOutpu
       previewCalibration: () => esp(() => ({ message: 'preview' })),
     }),
     platform: {
-      appVersion: () => '1.2.0',
+      appVersion: () => '1.6.0',
       modelName: () => model,
       exit: () => console.info('[mock] exit()'),
     },

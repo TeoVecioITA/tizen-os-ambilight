@@ -1,3 +1,5 @@
+> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+
 # Installation
 
 End-to-end setup: flash the ESP32, connect it to Wi-Fi, calibrate the strip, install the TV apps.

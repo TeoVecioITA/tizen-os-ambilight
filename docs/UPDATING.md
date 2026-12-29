@@ -1,3 +1,5 @@
+> **Italiano:** la guida aggiornata di questa edizione è in [`docs/guida/`](guida/index.html). Questo documento è quello originale in inglese: le etichette dell’interfaccia che cita possono differire.
+
 # Updating the ESP32 firmware
 
 How to put a new firmware on a controller that already works. Your settings (Wi-Fi, strip layout, colors) stay unless you pick a clean install. The first install is in [Installation § ESP32 firmware](INSTALL.md#1-esp32-firmware).
