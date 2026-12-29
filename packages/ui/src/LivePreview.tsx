@@ -37,7 +37,7 @@ export interface LivePreviewProps {
   emptyText?: string
 }
 
-export function LivePreview({ rgb, h = 0, v = 0, live, config, width, emptyText = 'No picture yet' }: LivePreviewProps) {
+export function LivePreview({ rgb, h = 0, v = 0, live, config, width, emptyText = 'Ancora nessuna immagine' }: LivePreviewProps) {
   const samples = parseEdgeColors(rgb, h, v)
 
   const bands: { x: number; y: number; w: number; h: number; c: string }[] = []
@@ -70,7 +70,7 @@ export function LivePreview({ rgb, h = 0, v = 0, live, config, width, emptyText 
   return (
     <svg class={`ui-preview${live ? '' : ' stale'}`} viewBox={`0 0 ${BOX_W} ${BOX_H}`}
       width={width} height={width ? (width * BOX_H) / BOX_W : undefined} role="img"
-      aria-label={samples ? 'Colors at the edges of the picture and on the LEDs' : emptyText}>
+      aria-label={samples ? 'Colori ai bordi dell’immagine e sui LED' : emptyText}>
       {/* Same id in every instance on purpose: the definitions are identical. */}
       <clipPath id="ui-preview-clip"><rect width={W - 2 * BW} height={H - 2 * BW} rx={RX - BW} /></clipPath>
       <g transform={`translate(${OX} ${OY})`}>

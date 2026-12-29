@@ -36,8 +36,8 @@ export function createMockClient(scenario: MockScenario): Esp32Client {
     data_pin: limits.data_pin.default,
   }
   const status: Esp32Status = ap
-    ? { version: '1.2.0', ip: '192.168.4.1', mode: 'AP', ssid: 'ambilight-setup', rssi: 0, connected: false, gateway: '0.0.0.0' }
-    : { version: '1.2.0', ip: '192.168.50.245', mode: 'STA', ssid: 'HomeNet', rssi: -58, connected: true, gateway: '192.168.50.1' }
+    ? { version: '1.6.0', ip: '192.168.4.1', mode: 'AP', ssid: 'ambilight-setup', rssi: 0, connected: false, gateway: '0.0.0.0' }
+    : { version: '1.6.0', ip: '192.168.50.245', mode: 'STA', ssid: 'HomeNet', rssi: -58, connected: true, gateway: '192.168.50.1' }
 
   const metrics = (): Esp32Metrics => {
     const s = (Date.now() - t0) / 1000
@@ -54,6 +54,7 @@ export function createMockClient(scenario: MockScenario): Esp32Client {
       power_limited: limited,
       frames_rx: ap ? 0 : streaming ? Math.round(1_928_400 + s * 7) : 1_928_400,
       last_frame_ms: ap ? -1 : streaming ? 40 + Math.round(Math.random() * 100) : Math.round(372_000 + s * 1000),
+      last_discovery_ms: ap ? -1 : streaming ? 4200 : 400_000,
       config_rev: configRev,
     }
   }
@@ -67,24 +68,24 @@ export function createMockClient(scenario: MockScenario): Esp32Client {
     getStatus: () => answer('/status', () => ({ ...status })),
     getConfig: () => answer('/config', () => ({ ...config })),
     getMetrics: () => answer('/metrics', metrics),
-    saveLeds: (b) => { Object.assign(config, b); configRev++; return ok('LED settings saved.') },
+    saveLeds: (b) => { Object.assign(config, b); configRev++; return ok('Modifica applicata.') },
     saveCalibration: (b) => {
       Object.assign(config, { ...b, clockwise: b.clockwise === undefined ? config.clockwise : b.clockwise === 1 })
       config.num_leds = config.led_top + config.led_right + config.led_bottom + config.led_left
       configRev++
-      return ok('Calibration saved.')
+      return ok('Disposizione salvata.')
     },
-    previewCalibration: () => ok('Preview shown for 10 s.'),
-    saveMode: (b) => { config.led_mode = b.led_mode; configRev++; return ok('Mode saved.') },
+    previewCalibration: () => ok('Anteprima accesa sulla striscia.'),
+    saveMode: (b) => { config.led_mode = b.led_mode; configRev++; return ok('Modalità salvata.') },
     saveNetwork: (b) => {
       if (b.wifi_ssid) config.wifi_ssid = b.wifi_ssid
       if (b.ota_host) config.ota_host = b.ota_host
       if (b.ip_octet !== undefined) config.ip_octet = b.ip_octet
       if (b.data_pin !== undefined) config.data_pin = b.data_pin
-      return ok('Network settings saved. Restarting…')
+      return ok('Impostazioni di rete salvate. Riavvio in corso…')
     },
-    savePower: (b) => { config.power = b.power === 1; configRev++; return ok('Power saved.') },
-    identify: () => ok('Blinking.'),
-    restart: () => ok('Restarting…'),
+    savePower: (b) => { config.power = b.power === 1; configRev++; return ok('Salvato.') },
+    identify: () => ok('La striscia sta lampeggiando.'),
+    restart: () => ok('Riavvio in corso…'),
   }
 }

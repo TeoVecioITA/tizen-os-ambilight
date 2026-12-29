@@ -24,8 +24,9 @@ export function findProblems(cfg: Esp32Config | null, m: Esp32Metrics | null, of
   if (offline) {
     return [{
       tone: 'bad', action: 'retry',
-      title: 'The controller does not answer',
-      text: 'It may be restarting, switched off, or on another network than this phone.',
+      title: 'Controller non raggiungibile',
+      text: 'Potrebbe essere in riavvio, spento, oppure su una rete diversa da quella di questo dispositivo.',
+      hints: ['Controlla che l’alimentatore sia collegato', 'Il telefono è sullo stesso Wi-Fi del controller?', 'La pagina riprova da sola ogni pochi secondi'],
     }]
   }
   if (!cfg || !m) return []
@@ -35,28 +36,28 @@ export function findProblems(cfg: Esp32Config | null, m: Esp32Metrics | null, of
   if (following && (never ? m.uptime_s * 1000 > NO_FRAMES_MS : m.last_frame_ms > NO_FRAMES_MS)) {
     out.push({
       tone: 'warn', action: 'static',
-      title: 'No picture from the TV',
+      title: 'Nessun fotogramma dalla TV',
       text: never
-        ? `Nothing has arrived since the controller started ${duration(m.uptime_s)} ago, so the strip stays dark.`
-        : `The last frame came ${ago(m.last_frame_ms)}. The strip goes dark 5 s after the picture stops.`,
-      hints: ['Is the TV on, with the Ambilight app installed?', 'Is the TV on the same Wi-Fi?', 'A static color works without the TV'],
+        ? `Non è arrivato nulla da quando il controller è acceso (${duration(m.uptime_s)}), quindi la striscia resta spenta.`
+        : `L’ultimo fotogramma è arrivato ${ago(m.last_frame_ms)}. La striscia si spegne 5 secondi dopo che l’immagine si ferma.`,
+      hints: ['La TV è accesa e ha l’app Ambilight installata?', 'La TV è sulla stessa rete Wi-Fi?', 'Il colore fisso funziona anche senza TV'],
     })
   }
   if (cfg.power && m.power_limited) {
     out.push({
       tone: 'warn', action: 'power',
-      title: 'The power limit dims the strip',
-      text: `The strip would draw more than ${cfg.power_limit_w} W, so the controller lowers the brightness. Raise the limit if your power supply allows it.`,
+      title: 'Il limite di potenza riduce la luminosità',
+      text: `La striscia consumerebbe più di ${cfg.power_limit_w} W, quindi il controller abbassa la luminosità. Alza il limite solo se l’alimentatore lo permette.`,
     })
   }
   return out
 }
 
 export function summary(cfg: Esp32Config | null, m: Esp32Metrics | null, list: Problem[], offline: boolean): { tone: Tone; text: string } {
-  if (offline) return { tone: 'bad', text: 'Not answering' }
-  if (!cfg) return { tone: 'off', text: 'Connecting…' }
-  if (list.length) return { tone: 'warn', text: 'Needs attention' }
-  if (!cfg.power) return { tone: 'off', text: 'Lighting off' }
-  if (cfg.led_mode === LedMode.dynamic && !receiving(m)) return { tone: 'off', text: 'Waiting for the TV' }
-  return { tone: 'ok', text: 'Everything works' }
+  if (offline) return { tone: 'bad', text: 'Offline' }
+  if (!cfg) return { tone: 'off', text: 'Connessione…' }
+  if (list.length) return { tone: 'warn', text: 'Da controllare' }
+  if (!cfg.power) return { tone: 'off', text: 'Luci spente' }
+  if (cfg.led_mode === LedMode.dynamic && !receiving(m)) return { tone: 'off', text: 'In attesa della TV' }
+  return { tone: 'ok', text: 'Tutto funziona' }
 }

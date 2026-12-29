@@ -13,12 +13,12 @@ export interface Swatch {
 
 /** The six colors the TV and the phone offer. */
 export const SWATCHES: readonly Swatch[] = [
-  { name: 'Warm white', color: '#ffd9a8' },
-  { name: 'Cool white', color: '#eaf2ff' },
-  { name: 'Amber', color: '#f2a13b' },
-  { name: 'Red', color: '#e5484d' },
-  { name: 'Blue', color: '#3e7fd9' },
-  { name: 'Purple', color: '#8e6ad8' },
+  { name: 'Bianco caldo', color: '#ffd9a8' },
+  { name: 'Bianco freddo', color: '#eaf2ff' },
+  { name: 'Ambra', color: '#f2a13b' },
+  { name: 'Rosso', color: '#e5484d' },
+  { name: 'Blu', color: '#3e7fd9' },
+  { name: 'Viola', color: '#8e6ad8' },
 ]
 
 export interface ColorSwatchesProps {
@@ -33,7 +33,7 @@ export interface ColorSwatchesProps {
   children?: ComponentChildren
 }
 
-export function ColorSwatches({ selected, swatches = SWATCHES, focusedIndex, onSelect, small, disabled, label = 'Static colors', children }: ColorSwatchesProps) {
+export function ColorSwatches({ selected, swatches = SWATCHES, focusedIndex, onSelect, small, disabled, label = 'Colori fissi', children }: ColorSwatchesProps) {
   const sel = selected?.toLowerCase()
   return (
     <div class={`ui-swatches${small ? ' small' : ''}`} role="group" aria-label={label}>

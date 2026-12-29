@@ -6,6 +6,7 @@ import { configChanged, type Esp32Config, type Esp32Metrics, type Esp32Status, L
 import { Logo } from '@ambilight/ui'
 import { errorText, esp } from './api'
 import { Header, TABS, TabBar, type TabId } from './components/chrome'
+import { OFFLINE_AFTER, type Snapshot, initialSnapshot, linkState, step } from './connection'
 import type { Ctl } from './ctl'
 import { findProblems, summary } from './problems'
 import { Device } from './screens/Device'
@@ -15,16 +16,16 @@ import { Picture } from './screens/Picture'
 import { Setup } from './screens/Setup'
 
 const POLL_MS = 2000
+/** Slower while the controller does not answer: it is restarting or gone. */
+const OFFLINE_POLL_MS = 5000
 /** Status (Wi-Fi signal) every this many polls. */
 const STATUS_EVERY = 5
-/** Failed polls in a row before the controller counts as not answering. */
-const OFFLINE_AFTER = 2
 
 const SUBTITLE: Record<TabId, string> = {
   home: '',
-  picture: 'Color and power',
-  layout: 'Where the LEDs are',
-  device: 'Network and updates',
+  picture: 'Colore e potenza',
+  layout: 'Dove si trovano i LED',
+  device: 'Rete e aggiornamenti',
 }
 
 const tabFromHash = (): TabId => TABS.find((t) => `#${t.id}` === location.hash)?.id ?? 'home'
@@ -50,6 +51,7 @@ export function App() {
   const revRef = useRef<number | null>(null)
 
   // ---------------------------------------------------------------- poll
+  const snapshot = useRef<Snapshot>(initialSnapshot)
   useEffect(() => {
     const onVis = () => setVisible(!document.hidden)
     const onHash = () => setTab(tabFromHash())
@@ -70,8 +72,11 @@ export function App() {
     const tick = async () => {
       const i = n++
       const wasOffline = failuresRef.current >= OFFLINE_AFTER
+      let fresh: Esp32Status | null = null
+      let answered: Esp32Metrics | null = null
       try {
         const m = await esp.getMetrics()
+        answered = m
         if (!alive) return
         setMetrics(m)
         // Re-read the settings when the revision changed (another client — or our own save,
@@ -89,19 +94,28 @@ export function App() {
             if (alive && writes.current.seq === seq) { setCfg(c); revRef.current = rev }
           }))
         }
-        if (!statusRef.current || wasOffline || i % STATUS_EVERY === 0) jobs.push(esp.getStatus().then((s) => alive && setStatus(s)))
+        if (!statusRef.current || wasOffline || i % STATUS_EVERY === 0) jobs.push(esp.getStatus().then((s) => { fresh = s; if (alive) setStatus(s) }))
         await Promise.all(jobs)
-        if (alive) setFailures(0)
+        failuresRef.current = 0
       } catch {
-        if (alive) setFailures((f) => f + 1)
+        answered = null
+        failuresRef.current += 1
       }
-      if (alive) timer = window.setTimeout(tick, POLL_MS)
+      if (!alive) return
+      setFailures(failuresRef.current)
+      // Notifications: what changed since the previous round.
+      const link = linkState(failuresRef.current, !!snapshot.current.metrics || !!answered)
+      const [next, notices] = step(snapshot.current, link, answered, fresh)
+      snapshot.current = next
+      if (notices.length) notify(notices.map((n) => n.text).join('. '), notices.some((n) => n.tone === 'bad') ? 'bad' : 'ok')
+      timer = window.setTimeout(tick, failuresRef.current >= OFFLINE_AFTER ? OFFLINE_POLL_MS : POLL_MS)
     }
     tick()
     return () => { alive = false; clearTimeout(timer) }
   }, [visible])
 
   const offline = failures >= OFFLINE_AFTER
+  const link = linkState(failures, !!metrics)
   const problems = useMemo(() => findProblems(cfg, metrics, offline), [cfg, metrics, offline])
 
   // ---------------------------------------------------------------- writes
@@ -127,7 +141,7 @@ export function App() {
     esp.getConfig().then(setCfg, () => undefined)
   }
   const failed = (e: unknown) => {
-    notify(`Not saved: ${errorText(e)}`, 'bad')
+    notify(`Non salvato: ${errorText(e)}`, 'bad')
     reload()
   }
   const patch = (p: Partial<Esp32Config>) => {
@@ -142,7 +156,7 @@ export function App() {
   }
 
   const ctl: Ctl = {
-    status, cfg, metrics, offline, problems, patch, reload, notify,
+    status, cfg, metrics, offline, link, problems, patch, reload, notify,
     saveLeds(body, delayMs = 300) {
       patch(body)
       Object.assign(pending.current, body)
@@ -173,7 +187,7 @@ export function App() {
     return (
       <main class="splash" aria-busy="true">
         <Logo size={64} />
-        <p class="ui-desc">Connecting to the controller…</p>
+        <p class="ui-desc">Connessione al controller in corso…</p>
       </main>
     )
   }
@@ -183,7 +197,7 @@ export function App() {
   const pill = summary(cfg, metrics, problems, offline)
   const title = tab === 'home' ? 'Ambilight' : TABS.find((t) => t.id === tab)!.label
   const sub = tab === 'home'
-    ? [status?.mode === 'AP' ? 'Setup hotspot' : status?.ip, status?.version ? `v${status.version}` : ''].filter(Boolean).join(' · ')
+    ? [status?.mode === 'AP' ? 'Hotspot di configurazione' : status?.ip, status?.version ? `v${status.version}` : ''].filter(Boolean).join(' · ')
     : SUBTITLE[tab]
 
   return (

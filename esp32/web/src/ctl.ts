@@ -1,4 +1,5 @@
 import type { Esp32Config, Esp32Metrics, Esp32Status, LedMode, SaveLedsRequest } from '@ambilight/protocol'
+import type { Link } from './connection'
 import type { TabId } from './components/chrome'
 import type { Problem } from './problems'
 
@@ -9,6 +10,8 @@ export interface Ctl {
   cfg: Esp32Config | null
   metrics: Esp32Metrics | null
   offline: boolean
+  /** Connection to the controller's web server, from the last polls. */
+  link: Link
   problems: Problem[]
   /** Applies at once on screen, sent `delayMs` after the last change (fields merged). */
   saveLeds(body: SaveLedsRequest, delayMs?: number): void

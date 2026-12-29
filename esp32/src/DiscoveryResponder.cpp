@@ -31,6 +31,9 @@ void DiscoveryResponder::handle() {
 
     if (strncmp(buf, DISCOVERY_MAGIC, strlen(DISCOVERY_MAGIC)) != 0) return;
 
+    _anyProbe    = true;
+    _lastProbeMs = millis();
+
     // Reply: "AMBILIGHT_DISCOVER:<our_ip>"
     String reply = String(DISCOVERY_MAGIC) + DISCOVERY_REPLY_SEPARATOR + WiFi.localIP().toString();
     _udp.beginPacket(_udp.remoteIP(), _udp.remotePort());

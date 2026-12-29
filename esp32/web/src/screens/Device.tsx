@@ -1,4 +1,4 @@
-// Device: the controller itself (firmware, uptime, memory, Wi-Fi signal), Blink to identify,
+// Device: the controller itself (firmware, uptime, memory, Wi-Fi signal), Fai lampeggiare,
 // Restart, and the network / OTA settings and the strip's data pin (saving them restarts the
 // controller).
 
@@ -34,21 +34,21 @@ export function Device({ ctl }: { ctl: Ctl }) {
     <>
       <Card title="Controller" aside={<span class="ui-muted">ESP32</span>}>
         <StatusList>
-          <StatusLine tone="off" title="Firmware" detail="Updates come with each release" value={status?.version ? `v${status.version}` : '—'} />
-          <StatusLine tone="off" title="Running for" detail="Since the last start" value={m ? duration(m.uptime_s) : '—'} />
-          <StatusLine tone="off" title="Free memory" detail={m ? `Lowest ${kb(m.heap_min)} of ${kb(m.heap_total)}` : '—'} value={m ? kb(m.heap_free) : '—'} />
+          <StatusLine tone="off" title="Firmware" detail="Si aggiorna via Wi-Fi o USB (vedi guida)" value={status?.version ? `v${status.version}` : '—'} />
+          <StatusLine tone="off" title="Acceso da" detail="Dall’ultimo avvio" value={m ? duration(m.uptime_s) : '—'} />
+          <StatusLine tone="off" title="Memoria libera" detail={m ? `Minimo ${kb(m.heap_min)} su ${kb(m.heap_total)}` : '—'} value={m ? kb(m.heap_free) : '—'} />
           <StatusLine tone={status?.mode === 'AP' ? 'warn' : wifi?.tone ?? 'off'} title="Wi-Fi"
-            detail={!status ? '—' : status.mode === 'AP' ? 'Setup hotspot · 192.168.4.1' : `${status.ssid} · ${status.ip}`}
-            value={status?.mode === 'AP' ? 'Not set up' : wifi?.text ?? '—'} />
+            detail={!status ? '—' : status.mode === 'AP' ? 'Hotspot di configurazione · 192.168.4.1' : `${status.ssid} · ${status.ip}`}
+            value={status?.mode === 'AP' ? 'Da configurare' : wifi?.text ?? '—'} />
         </StatusList>
-        <Button block icon={<BlinkIcon />} disabled={busy || ctl.offline} onClick={() => run(esp.identify)}>Blink to identify</Button>
-        <Button block icon={<RefreshIcon />} disabled={busy || ctl.offline} aria-expanded={confirm} onClick={() => setConfirm(true)}>Restart…</Button>
+        <Button block icon={<BlinkIcon />} disabled={busy || ctl.offline} onClick={() => run(esp.identify)}>Fai lampeggiare</Button>
+        <Button block icon={<RefreshIcon />} disabled={busy || ctl.offline} aria-expanded={confirm} onClick={() => setConfirm(true)}>Riavvia…</Button>
         {confirm && (
-          <div class="confirm" role="group" aria-label="Restart the controller?">
-            <p class="ui-desc">Restart the controller? The strip goes dark for a few seconds and this page reconnects.</p>
+          <div class="confirm" role="group" aria-label="Riavviare il controller?">
+            <p class="ui-desc">Riavviare il controller? La striscia si spegne per qualche secondo e la pagina si ricollega.</p>
             <div class="grid2">
-              <Button onClick={() => setConfirm(false)}>Cancel</Button>
-              <Button variant="danger" disabled={busy} onClick={() => run(esp.restart)}>Restart now</Button>
+              <Button onClick={() => setConfirm(false)}>Annulla</Button>
+              <Button variant="danger" disabled={busy} onClick={() => run(esp.restart)}>Riavvia ora</Button>
             </div>
           </div>
         )}
@@ -68,18 +68,23 @@ function NetworkForm({ ctl }: { ctl: Ctl }) {
   const [otaPass, setOtaPass] = useState('')
   const [pin, setPin] = useState<DataPin>(cfg.data_pin ?? limits.data_pin.default)
   const [saving, setSaving] = useState(false)
+  const [confirmSave, setConfirmSave] = useState(false)
   const n = parseOctet(octet)
+  // Changing the network or the data pin can lock the user out: ask once more.
+  const risky = ssid.trim() !== cfg.wifi_ssid || pin !== (cfg.data_pin ?? limits.data_pin.default)
   const prefix = subnetPrefix(ctl.status?.gateway) ?? 'x.x.x.'
 
   const submit = async (e: Event) => {
     e.preventDefault()
     if (n === null) return
+    if (risky && !confirmSave) { setConfirmSave(true); return }
+    setConfirmSave(false)
     setSaving(true)
     try {
       const res = await esp.saveNetwork(networkRequest({ ssid, pass, host, otaPass, octet: n, dataPin: pin }))
       ctl.notify(res.message)
     } catch (err) {
-      ctl.notify(`Not saved: ${errorText(err)}`, 'bad')
+      ctl.notify(`Non salvato: ${errorText(err)}`, 'bad')
     } finally {
       setSaving(false)
     }
@@ -88,44 +93,44 @@ function NetworkForm({ ctl }: { ctl: Ctl }) {
   return (
     <form class="stack-gap" onSubmit={submit}>
       <Card title="Wi-Fi">
-        <Field label="Network name">
+        <Field label="Nome della rete">
           <input class="input" type="text" value={ssid} autoComplete="off" autoCapitalize="off" spellcheck={false}
-            placeholder="Your Wi-Fi" onInput={(e) => setSsid(e.currentTarget.value)} />
+            placeholder="Il tuo Wi-Fi" onInput={(e) => setSsid(e.currentTarget.value)} />
         </Field>
-        <Field label="Password" hint="Leave empty to keep the saved one">
+        <Field label="Password" hint="Lascia vuoto per tenere quella salvata">
           <input class="input" type="password" value={pass} autoComplete="new-password" onInput={(e) => setPass(e.currentTarget.value)} />
         </Field>
-        <Field label="Fixed address, last number" error={n === null}
-          hint={n === null ? `0 (address from the router) or 1–${OCTET.max}`
-            : n === 0 ? 'The controller keeps the address the router gives it.'
-              : <>The controller moves to <strong class="em">{prefix}{n}</strong> if that fits the router's network. Give each controller its own number.</>}>
+        <Field label="Indirizzo fisso, ultimo numero" error={n === null}
+          hint={n === null ? `0 (indirizzo scelto dal router) oppure 1–${OCTET.max}`
+            : n === 0 ? 'Il controller usa l’indirizzo assegnato dal router.'
+              : <>Il controller passa a <strong class="em">{prefix}{n}</strong> se è compatibile con la rete. Ogni controller deve avere un numero diverso.</>}>
           <input class="input ui-num" type="number" inputMode="numeric" min={OCTET.min} max={OCTET.max} value={octet}
             onInput={(e) => setOctet(e.currentTarget.value)} />
         </Field>
       </Card>
 
-      <Card title="Updates over Wi-Fi" aside={<span class="ui-muted">Arduino OTA</span>}>
-        <Field label="Name on the network" hint={`Also the address http://${host.trim() || limits.ota_host.default}.local`}>
+      <Card title="Aggiornamenti via Wi-Fi" aside={<span class="ui-muted">Arduino OTA</span>}>
+        <Field label="Nome sulla rete" hint={`È anche l’indirizzo http://${host.trim() || limits.ota_host.default}.local`}>
           <input class="input" type="text" value={host} autoComplete="off" autoCapitalize="off" spellcheck={false}
             placeholder={limits.ota_host.default} onInput={(e) => setHost(e.currentTarget.value)} />
         </Field>
-        <Field label="Update password" hint="Leave empty to keep the saved one">
+        <Field label="Password di aggiornamento" hint="Vuoto = resta invariata. Quella di fabbrica è nota: cambiala">
           <input class="input" type="password" value={otaPass} autoComplete="new-password" onInput={(e) => setOtaPass(e.currentTarget.value)} />
         </Field>
       </Card>
 
-      <Card title="LED strip" aside={<span class="ui-muted">Wiring</span>}>
-        <Field label="Data pin" hint={pin === limits.data_pin.default
-          ? `GPIO ${limits.data_pin.default}, as in the build guide.`
-          : 'For a ready-made board, use the pin its strip output is wired to.'}>
+      <Card title="Striscia LED" aside={<span class="ui-muted">Cablaggio</span>}>
+        <Field label="Pin dati" hint={pin === limits.data_pin.default
+          ? `GPIO ${limits.data_pin.default}, come nella guida di montaggio.`
+          : 'Per una scheda già pronta, usa il pin collegato alla sua uscita striscia.'}>
           <select class="input" value={pin} onChange={(e) => setPin(Number(e.currentTarget.value) as DataPin)}>
-            {DATA_PINS.map((p) => <option key={p} value={p}>GPIO {p}{p === limits.data_pin.default ? ' (default)' : ''}</option>)}
+            {DATA_PINS.map((p) => <option key={p} value={p}>GPIO {p}{p === limits.data_pin.default ? ' (predefinito)' : ''}</option>)}
           </select>
         </Field>
       </Card>
 
-      <Button type="submit" variant="primary" block disabled={saving || ctl.offline || n === null}>{saving ? 'Saving…' : 'Save and restart'}</Button>
-      <p class="ui-muted center">The controller restarts to apply these settings.</p>
+      <Button type="submit" variant="primary" block disabled={saving || ctl.offline || n === null}>{saving ? 'Salvataggio…' : confirmSave ? 'Conferma: salva e riavvia' : 'Salva e riavvia'}</Button>
+      <p class="ui-muted center">{confirmSave ? 'Se il nome della rete o il pin sono sbagliati potresti perdere il controllo: premi di nuovo per confermare.' : 'Il controller si riavvia per applicare le impostazioni.'}</p>
     </form>
   )
 }

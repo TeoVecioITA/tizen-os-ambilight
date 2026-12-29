@@ -24,6 +24,12 @@
       "x-unit": "ms",
       "description": "Time since the last valid UDP frame; -1 if none was received yet."
     },
+    "last_discovery_ms": {
+      "type": "integer",
+      "minimum": -1,
+      "x-unit": "ms",
+      "description": "Time since the last TV discovery probe (UDP 9003); -1 if none since boot. The TV probes at least every 30 s. Missing on older firmware."
+    },
     "config_rev": {
       "type": "integer",
       "minimum": 0,

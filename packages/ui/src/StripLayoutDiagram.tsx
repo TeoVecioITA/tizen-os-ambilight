@@ -25,7 +25,7 @@ export interface StripLayoutDiagramProps {
   children?: ComponentChildren
 }
 
-const SIDE_LABEL: Record<Side, string> = { top: 'Top', right: 'Right', bottom: 'Bottom', left: 'Left' }
+const SIDE_LABEL: Record<Side, string> = { top: 'Alto', right: 'Destra', bottom: 'Basso', left: 'Sinistra' }
 
 export function StripLayoutDiagram(p: StripLayoutDiagramProps) {
   const counts = [p.top, p.right, p.bottom, p.left]
@@ -33,7 +33,7 @@ export function StripLayoutDiagram(p: StripLayoutDiagramProps) {
   const arrows = sideArrows(p.clockwise)
   // Vertical labels are rotated text, so they use a horizontal arrow that the rotation turns.
   const glyph = (i: number) => (i === 1 || i === 3 ? (p.clockwise ? '→' : '←') : arrows[i])
-  const dir = p.clockwise ? 'clockwise' : 'counter-clockwise'
+  const dir = p.clockwise ? 'in senso orario' : 'in senso antiorario'
 
   const corners = ([0, 1, 2, 3] as const).map((c) => {
     const start = c === p.startCorner
@@ -41,14 +41,14 @@ export function StripLayoutDiagram(p: StripLayoutDiagramProps) {
     const mark = <span class="ui-strip-led">{start ? '1' : ''}</span>
     return p.onCorner
       ? <button key={`c${c}`} type="button" class={cls} disabled={p.disabled} aria-pressed={start}
-          aria-label={`Start at the ${CORNER_NAMES[c]} corner`} onClick={() => p.onCorner!(c)}>{mark}</button>
+          aria-label={`Inizia dall’angolo ${CORNER_NAMES[c]}`} onClick={() => p.onCorner!(c)}>{mark}</button>
       : <span key={`c${c}`} class={cls} aria-hidden="true">{mark}</span>
   })
 
   const sides = SIDES.map((s, i) => {
     const cls = `ui-strip-side ${s}${p.focused === s ? ' focused' : ''}`
     const text = <span class="ui-strip-text"><span aria-hidden="true">{glyph(i)} </span>{SIDE_LABEL[s]} · {counts[i]}</span>
-    const label = `${SIDE_LABEL[s]}: ${counts[i]} LEDs, part ${order[i]} of the strip, ${dir}. Reverse the direction`
+    const label = `${SIDE_LABEL[s]}: ${counts[i]} LED, tratto ${order[i]} della striscia, ${dir}. Inverti la direzione`
     return p.onSide
       ? <button key={s} type="button" class={cls} disabled={p.disabled} aria-label={label} onClick={() => p.onSide!(s)}>{text}</button>
       : <span key={s} class={cls}>{text}</span>
@@ -56,7 +56,7 @@ export function StripLayoutDiagram(p: StripLayoutDiagramProps) {
 
   return (
     <div class="ui-strip" role={p.onCorner || p.onSide ? 'group' : 'img'}
-      aria-label={`Strip layout: starts at the ${CORNER_NAMES[p.startCorner]} corner, ${dir}`}>
+      aria-label={`Disposizione della striscia: parte dall’angolo ${CORNER_NAMES[p.startCorner]}, ${dir}`}>
       {corners[0]}{sides[0]}{corners[1]}
       {sides[3]}
       <div class="ui-strip-screen">{p.children ?? <span>TV</span>}</div>

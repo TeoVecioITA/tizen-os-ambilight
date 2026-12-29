@@ -82,9 +82,9 @@ export function Stepper({ label, value, min, max, onChange, disabled }: StepperP
   const clamp = (v: number) => Math.max(min, Math.min(max, Math.round(v)))
   return (
     <span class="stepper">
-      <button type="button" class="step-btn" aria-label={`Fewer ${label} LEDs`} disabled={disabled || value <= min} onClick={() => onChange(clamp(value - 1))}>−</button>
+      <button type="button" class="step-btn" aria-label={`Meno LED: ${label}`} disabled={disabled || value <= min} onClick={() => onChange(clamp(value - 1))}>−</button>
       <input class="step-input ui-num" type="number" inputMode="numeric" min={min} max={max} value={value} disabled={disabled}
-        aria-label={`${label} LEDs`}
+        aria-label={`LED: ${label}`}
         onChange={(e) => {
           // Committed (blur / Enter): clamp, show the clamped number even if the state is unchanged.
           const el = e.currentTarget
@@ -93,7 +93,7 @@ export function Stepper({ label, value, min, max, onChange, disabled }: StepperP
           el.value = String(c)
           if (c !== value) onChange(c)
         }} />
-      <button type="button" class="step-btn" aria-label={`More ${label} LEDs`} disabled={disabled || value >= max} onClick={() => onChange(clamp(value + 1))}>+</button>
+      <button type="button" class="step-btn" aria-label={`Più LED: ${label}`} disabled={disabled || value >= max} onClick={() => onChange(clamp(value + 1))}>+</button>
     </span>
   )
 }

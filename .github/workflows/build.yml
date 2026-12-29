@@ -29,6 +29,9 @@ jobs:
       - name: Package tests
         run: npm run protocol:test
 
+      - name: Connection state tests (web UI)
+        run: node --test "esp32/web/test/*.test.ts"
+
       - name: UI kit (@ambilight/ui) type-check and tests
         working-directory: packages/ui
         run: npm ci && npm run type-check && npm test

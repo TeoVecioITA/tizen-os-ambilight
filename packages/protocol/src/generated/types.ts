@@ -327,6 +327,14 @@ export interface Esp32Metrics {
    */
   last_frame_ms: number
   /**
+   * Time since the last TV discovery probe (UDP 9003); -1 if none since boot. The TV probes at
+   * least every 30 s. Missing on older firmware.
+   *
+   * @minimum -1
+   * @unit ms
+   */
+  last_discovery_ms?: number
+  /**
    * Settings revision: changes after every saved settings change (/save/*), starts at a random
    * value at boot; compare for equality only — any difference means re-read GET /config.
    *

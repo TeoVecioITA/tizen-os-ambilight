@@ -256,3 +256,15 @@ strong.em { color: var(--ui-text); font-weight: 600; }
 .steps li::marker { color: var(--ui-muted); font-weight: 700; }
 
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+
+/* ---------------------------------------------------------------- desktop and tablet landscape */
+
+@media (min-width: 900px) {
+  .shell { max-width: 1040px; }
+  /* Two columns of cards; a banner and forms keep the full width. */
+  .screen { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .screen > .ui-banner, .screen > form, .screen > .ui-card:only-child { grid-column: 1 / -1; }
+}
+
+/* Italian is longer than English: status lines wrap on narrow phones instead of being cut. */
+.ui-line-title, .ui-line-detail { white-space: normal; }
