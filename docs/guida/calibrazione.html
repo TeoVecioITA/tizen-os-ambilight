@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LED e calibrazione · Guida Ambilight</title>
+<meta name="description" content="Numero di pixel, primo pixel, verso e colori.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html" aria-current="page">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 7 di 10</p>
+<h1>LED e calibrazione</h1>
+<p class="lead">Numero di pixel, primo pixel, verso e colori.</p>
+
+<h2>L'idea</h2>
+<p>Il controller deve sapere quanti pixel ci sono su ogni lato, dove si trova il primo e in che verso prosegue la striscia. Si ragiona <strong>guardando lo schermo da davanti</strong>.</p>
+<figure class="mid">
+<button type="button" class="zoom" data-full="../assets/img/numerazione-led.svg" data-w="800" data-h="580" aria-haspopup="dialog" aria-label="Ingrandisci: Numerazione dei pixel in senso orario a partire da in alto a sinistra: alto rosso 1–10, destra verde 11–16, basso giallo 17–26, sinistra blu 27–32">
+<img src="../assets/img/numerazione-led.svg" alt="Numerazione dei pixel in senso orario a partire da in alto a sinistra: alto rosso 1–10, destra verde 11–16, basso giallo 17–26, sinistra blu 27–32" width="800" height="580" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Esempio con i valori iniziali.</figcaption>
+</figure>
+<div class="note warn"><span class="note-title">I valori iniziali non sono i tuoi</span><p>Di fabbrica la disposizione è <strong>10 alto, 6 destra, 10 basso, 6 sinistra = 32 pixel</strong>. Il numero totale iniziale usato dal <em>Colore fisso</em> è invece 300: quindi prima della calibrazione un colore fisso può accendere tutta la striscia mentre <em>Segui l'immagine</em> ne usa solo 32. Salvando la disposizione i due numeri si allineano.</p></div>
+<h2 id="disposizione">Imposta la disposizione</h2>
+<ol class="steps"><li>Apri <code>http://ambilight.local</code> e vai alla scheda <strong>Disposizione</strong>. Il disegno <em>Vista di fronte</em> rappresenta lo schermo.</li>
+<li>In <strong>LED per lato</strong> inserisci i <em>pixel</em> di <strong>Alto</strong>, <strong>Destra</strong>, <strong>Basso</strong> e <strong>Sinistra</strong> (con − / + o scrivendo il numero). Ogni lato può avere da 0 a 255.</li>
+<li>Nel disegno tocca l'angolo dove entra la striscia: è il pixel 1.</li>
+<li>Tocca un lato per cambiare tra verso orario e antiorario.</li>
+<li>A ogni modifica la striscia mostra per 10 secondi l'anteprima: <strong>alto rosso, destra verde, basso giallo, sinistra blu</strong> e primo pixel <strong>bianco</strong>. Nel riquadro <em>Prova sulla striscia</em>, <em>Accendi la striscia</em> la ripete.</li>
+<li>Quando i quattro lati sono giusti, premi <strong>Salva disposizione</strong>. Finché non lo fai, nulla viene memorizzato.</li></ol>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/web-layout.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, scheda Disposizione">
+<img src="../assets/screens/web-layout.png" alt="Web controller, scheda Disposizione" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Web controller, scheda Disposizione.</figcaption>
+</figure>
+<div class="table" tabindex="0" role="region" aria-label="Tabella: Cosa vedi, Cosa correggere"><table><thead><tr><th scope="col">Cosa vedi</th><th scope="col">Cosa correggere</th></tr></thead><tbody><tr><th scope="row">Il bianco non è all'inizio della striscia</th><td>Angolo di partenza</td></tr><tr><th scope="row">I lati sono scambiati o specchiati</th><td>Verso (orario/antiorario) o angolo; ricorda: da davanti</td></tr><tr><th scope="row">Un colore «sconfina» sul lato accanto</th><td>Numero di pixel di quei lati</td></tr><tr><th scope="row">Il rosso appare verde o blu</th><td>Ordine dei colori (sotto)</td></tr></tbody></table></div>
+<h2 id="colori">Ordine dei colori</h2>
+<p>Le strisce WS2811 di marche diverse collegano rosso, verde e blu in ordini diversi. Il firmware presume <strong>BRG</strong>, scelto <strong>al momento della compilazione</strong>: non è un'impostazione dell'interfaccia.</p>
+<ol class="steps"><li>Scheda <em>Home</em>, modalità <strong>Colore fisso</strong>: tocca l'ultimo cerchio (<em>Colore personalizzato</em>) e imposta rosso puro <code>#ff0000</code>. Il cerchio rosso già pronto è più tenue e non va bene per la prova.</li>
+<li>Se la striscia è di un altro colore, apri <code>esp32/src/LEDController.cpp</code> e, nella riga <code>addLeds&lt;WS2811, …, BRG&gt;</code>, sostituisci <code>BRG</code> con <code>RGB</code>, <code>GRB</code> ecc.</li>
+<li>Ricompila e carica (<a href="firmware.html">capitolo 5</a>), poi riprova finché il rosso è rosso, e verifica anche verde (<code>#00ff00</code>) e blu (<code>#0000ff</code>).</li></ol>
+<p>Da un computer puoi fare la stessa prova con lo strumento del progetto:</p>
+<pre tabindex="0"><code>python3 tools/led_tester.py --host 192.168.1.245 --mode solid --color 255 0 0
+python3 tools/led_tester.py --host 192.168.1.245 --mode sides</code></pre>
+<p>Su Windows il comando può chiamarsi <code>python</code>. <code>--mode sides</code> usa i colori dell'anteprima, senza il primo pixel bianco.</p>
+<h2 id="regolazioni">Regolazioni</h2>
+<ul>
+<li><strong>Home:</strong> <em>Illuminazione</em> (spenta, la striscia resta buia), <em>Luminosità</em>, <em>Modalità</em>: <em>Segui l'immagine</em> (buia finché la TV non invia colori; si spegne in dissolvenza 5 s dopo l'ultimo) oppure <em>Colore fisso</em>.</li>
+<li><strong>Immagine:</strong> nel riquadro <em>Colore</em> ci sono <em>Gamma</em> (di partenza 2,2), <em>Saturazione</em> e il bilanciamento del bianco (<em>Rosso</em>, <em>Verde</em>, <em>Blu</em>), che riguardano i colori della TV. Nel riquadro <em>Potenza</em> c'è il limite.</li>
+<li>In <em>Limite, W</em> metti i watt che l'alimentatore può dare (0 = nessun limite); in <em>Un LED, W</em> i watt per pixel: watt al metro ÷ pixel al metro (14,4 ÷ 20 = 0,72 W per una 12 V con 60 LED/m). È una stima.</li>
+</ul>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Orario / antiorario</dt><dd>Il verso delle lancette, visto da davanti, o il suo contrario.</dd><dt>Gamma</dt><dd>Come vengono distribuite le sfumature tra scuro e chiaro.</dd><dt>Saturazione</dt><dd>Quanto i colori sono vivi.</dd><dt>Bilanciamento del bianco</dt><dd>La correzione che rende neutro il bianco.</dd><dt>RGB, BRG</dt><dd>L'ordine in cui la striscia si aspetta rosso (R), verde (G) e blu (B).</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="wifi.html">← Wi-Fi</a>
+<a class="btn primary next" href="app-tv.html">App per la TV →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montaggio · Guida Ambilight</title>
+<meta name="description" content="Schema di cablaggio, sicurezza e posa della striscia.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html" aria-current="page">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 4 di 10</p>
+<h1>Montaggio</h1>
+<p class="lead">Schema di cablaggio, sicurezza e posa della striscia.</p>
+
+<div class="note bad"><span class="note-title">Sicurezza: leggi prima di saldare</span><ul><li>La corrente di casa resta <strong>solo dentro l'alimentatore</strong>: non aprirlo mai e non modificarlo.</li><li>Stacca la spina prima di saldare o spostare un filo.</li><li>Controlla la polarità (+ e −) prima di dare corrente.</li><li>Misura 5,0 V all'uscita del convertitore <strong>prima</strong> di collegare l'ESP32.</li><li>Isola ogni giunzione: un filo scoperto che tocca il metallo può causare un corto.</li><li>Il saldatore scotta; lavora in un luogo ventilato.</li><li>Per prudenza, non collegare insieme il cavo USB e l'alimentazione a 12 V.</li></ul></div>
+<h2 id="schema">Schema di cablaggio</h2>
+<figure class="narrow">
+<button type="button" class="zoom" data-full="../assets/img/cablaggio.svg" data-w="680" data-h="1010" aria-haspopup="dialog" aria-label="Ingrandisci: Schema di cablaggio: alimentatore 12 V, condensatore 1000 µF, convertitore a 5 V verso VIN e GND dell'ESP32, GPIO 23 con resistenza da 330 ohm verso i dati della striscia, massa in comune">
+<img src="../assets/img/cablaggio.svg" alt="Schema di cablaggio: alimentatore 12 V, condensatore 1000 µF, convertitore a 5 V verso VIN e GND dell'ESP32, GPIO 23 con resistenza da 330 ohm verso i dati della striscia, massa in comune" width="680" height="1010" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Schema di cablaggio dell'edizione italiana. È questo, non la foto, da seguire.</figcaption>
+</figure>
+<p>I quattro punti fondamentali:</p>
+<ul>
+<li>I 12 V vanno alla striscia e all'ingresso del convertitore.</li>
+<li>L'ESP32 riceve <strong>5 V</strong> sul pin <code>VIN</code> (o <code>5V</code>, a seconda della scheda) e GND.</li>
+<li>I dati escono da <strong>GPIO 23</strong> (sulla scheda spesso scritto <code>D23</code>), passano dalla resistenza da 330 Ω e vanno all'ingresso <code>DIN</code> della striscia.</li>
+<li><strong>Massa comune:</strong> GND di alimentatore, convertitore, ESP32 e striscia devono essere tutti collegati.</li>
+</ul>
+<h2>Passo per passo</h2>
+<ol class="steps"><li><strong>Misura la TV.</strong> Decidi da quale angolo partirà la striscia (dove arriverà il filo del controller) e in che verso girerà.</li>
+<li><strong>Taglia la striscia solo sui segni.</strong> Rispetta la freccia: i dati entrano dal lato <code>DIN</code> e proseguono nel verso della freccia. Prima di incollare, pulisci il retro. Negli angoli piega con delicatezza oppure taglia e ricollega i tre fili.</li>
+<li><strong>Salda il condensatore da 1000 µF</strong> ai capi del jack, con la striscia chiara sul −. Va il più vicino possibile all'ingresso di alimentazione della striscia.</li>
+<li><strong>Collega il jack</strong> al connettore della striscia (+12 V e GND) e all'ingresso del convertitore (IN+ e IN−). Se usi il fusibile, mettilo subito dopo il + del jack, prima che il filo si divida: così protegge tutto ciò che sta a valle.</li>
+<li><strong>Alimenta e misura.</strong> Senza ESP32 collegato, dai corrente e misura con il multimetro (tensione continua) tra OUT+ e OUT−: devi leggere circa 5,0 V. Poi stacca.</li>
+<li><strong>Collega il convertitore all'ESP32:</strong> OUT+ → <code>VIN/5V</code>, OUT− → <code>GND</code>, con il condensatore da 100 µF tra i due (striscia chiara sul −).</li>
+<li><strong>Collega i dati:</strong> <code>GPIO 23</code> → 330 Ω → filo dati della striscia. La resistenza va vicino all'ESP32. Tieni il filo dati corto.</li>
+<li><strong>Controlla a spina staccata.</strong> Con il multimetro in modalità continuità, +12 V e GND non devono risultare in corto (i condensatori possono far suonare per un istante), e tutti i GND devono risultare collegati.</li></ol>
+<div class="note "><span class="note-title">Il pin dati si può cambiare</span><p>Se usi una scheda già pronta (per esempio un controller WLED), nel web controller, scheda <em>Dispositivo</em>, campo <em>Pin dati</em>, poi <em>Salva e riavvia</em>.</p></div>
+<h2>Il controller di riferimento, visto da vicino</h2>
+<div class="note warn"><span class="note-title">La foto non è uno schema</span><p>Nella foto il filo rosso <strong>non arriva al pin <code>VIN</code></strong> (in basso a sinistra, lasciato libero). È saldato in basso a destra accanto a GND, una posizione che su schede di questo tipo di solito è <code>3V3</code>; la tensione di uscita di quel convertitore non è nota. <strong>Non copiare quel collegamento</strong>: collega i 5 V misurati a <code>VIN/5V</code> come nello schema.</p><p>Anche i colori non seguono le convenzioni: nella foto il filo bianco va al morsetto «−» e quello blu al «+». Non usarli come riferimento.</p></div>
+<div class="gallery">
+<figure class="photo">
+<button type="button" class="zoom" data-full="../assets/hardware/esp32-controller-enclosure.webp" data-w="1500" data-h="2000" aria-haspopup="dialog" aria-label="Ingrandisci: Foto dell'interno del controller ESP32 nel contenitore">
+<img src="../assets/hardware/esp32-controller-enclosure.webp" alt="Foto dell'interno del controller ESP32 nel contenitore" width="1500" height="2000" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Controller ESP32 all'interno del contenitore: vista ravvicinata della scheda, dei collegamenti elettrici e dei componenti utilizzati. <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+<figure class="">
+<button type="button" class="zoom" data-full="../assets/img/controller-annotato.svg" data-w="1500" data-h="2780" data-kind="object" aria-haspopup="dialog" aria-label="Ingrandisci: Foto del controller con etichette numerate">
+<object type="image/svg+xml" data="../assets/img/controller-annotato.svg" aria-label="Foto del controller con etichette numerate" tabindex="-1" style="aspect-ratio:1500/2780;height:auto"></object><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>La stessa foto con le etichette sulle parti visibili. <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+</div>
+<figure class="narrow">
+<button type="button" class="zoom" data-full="../assets/img/controller-disegno.svg" data-w="1180" data-h="2560" aria-haspopup="dialog" aria-label="Ingrandisci: Illustrazione numerata dell'interno del controller">
+<img src="../assets/img/controller-disegno.svg" alt="Illustrazione numerata dell'interno del controller" width="1180" height="2560" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Vista illustrata del controller, con le parti numerate. <strong>Disegno ricavato dalla foto, non è uno schema elettrico.</strong> <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+<h2>La striscia sul televisore</h2>
+<p>Attenzione: la foto è presa <strong>da dietro</strong>. Nella <a href="calibrazione.html">calibrazione</a> si ragiona invece guardando lo schermo <strong>da davanti</strong>: destra e sinistra si scambiano.</p>
+<div class="gallery">
+<figure class="photo">
+<button type="button" class="zoom" data-full="../assets/hardware/tv-led-strip-installation.webp" data-w="1500" data-h="2000" aria-haspopup="dialog" aria-label="Ingrandisci: Foto del retro di un televisore con la striscia LED lungo il perimetro">
+<img src="../assets/hardware/tv-led-strip-installation.webp" alt="Foto del retro di un televisore con la striscia LED lungo il perimetro" width="1500" height="2000" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Esempio reale di installazione della striscia LED sul retro del televisore, lungo il perimetro dello schermo. <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+<figure class="">
+<button type="button" class="zoom" data-full="../assets/img/tv-disegno.svg" data-w="1500" data-h="1360" aria-haspopup="dialog" aria-label="Ingrandisci: Illustrazione numerata del retro del televisore con la striscia">
+<img src="../assets/img/tv-disegno.svg" alt="Illustrazione numerata del retro del televisore con la striscia" width="1500" height="1360" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Vista illustrata del retro della TV, con le parti numerate. <strong>Disegno ricavato dalla foto, non è uno schema elettrico.</strong> <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+</div>
+<h2>Prima accensione</h2>
+<p>Con il firmware appena caricato la striscia può restare <strong>spenta</strong>: è normale, in modalità <em>Segui l'immagine</em> aspetta i colori della TV. Continua con il <a href="firmware.html">firmware</a>.</p>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>GPIO</dt><dd>Un piedino della scheda che il programma può comandare. Il numero (23) identifica quale.</dd><dt>VIN</dt><dd>Il piedino di ingresso dell'alimentazione della scheda (qui 5 V).</dd><dt>3V3</dt><dd>Il piedino a 3,3 V: non è un ingresso per i 5 V.</dd><dt>DIN / DO</dt><dd>Ingresso e uscita dei dati della striscia.</dd><dt>Saldare</dt><dd>Unire due metalli con stagno fuso.</dd><dt>Continuità</dt><dd>Prova del multimetro: suona se due punti sono collegati.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="componenti.html">← Componenti</a>
+<a class="btn primary next" href="firmware.html">Firmware ESP32 →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

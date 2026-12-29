@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wi-Fi · Guida Ambilight</title>
+<meta name="description" content="Collegare il controller alla rete di casa.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html" aria-current="page">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 6 di 10</p>
+<h1>Wi-Fi</h1>
+<p class="lead">Collegare il controller alla rete di casa.</p>
+
+<h2>Prima di cominciare</h2>
+<ul><li>L'ESP32 usa solo il Wi-Fi a <strong>2,4 GHz</strong>.</li><li>Scegli la stessa rete della TV, non una rete «ospiti» e senza isolamento tra i dispositivi.</li><li>Tieni a portata di mano la password.</li></ul>
+<h2>1. Entra nella rete del controller</h2>
+<p>La rete si chiama <code>ambilight-setup</code> ed è <strong>aperta</strong> (senza password). Appare quando il controller non ha una rete salvata o non riesce a raggiungerla entro 12 secondi.</p>
+<h3 id="windows">Windows</h3>
+<p>Clicca l'icona di rete in basso a destra, scegli <code>ambilight-setup</code> e <em>Connetti</em>. Se la pagina non si apre da sola, nel browser vai a <code>http://192.168.4.1</code>.</p>
+<h3 id="android">Android</h3>
+<p>Impostazioni → Wi-Fi → <code>ambilight-setup</code>. Se il telefono avvisa che la rete non ha Internet, resta collegato. Se la pagina non si apre, vai a <code>http://192.168.4.1</code>; può aiutare disattivare per un momento i dati mobili.</p>
+<h3 id="iphone">iPhone e iPad</h3>
+<p>Impostazioni → Wi-Fi → <code>ambilight-setup</code>. Di solito si apre una finestra da sola; altrimenti apri Safari su <code>http://192.168.4.1</code>.</p>
+<h2>2. Collega il controller alla rete di casa</h2>
+<p>La pagina si intitola <strong>«Collega il controller al tuo Wi-Fi»</strong>. Scrivi nome della rete e password, poi premi <strong>Collega</strong>. La scheda si riavvia.</p>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/web-setup.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, pagina di prima configurazione">
+<img src="../assets/screens/web-setup.png" alt="Web controller, pagina di prima configurazione" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Web controller, pagina di prima configurazione.</figcaption>
+</figure>
+<h2 id="indirizzo">3. Ritrova il controller</h2>
+<p>Riporta il telefono sul Wi-Fi di casa e apri uno di questi indirizzi:</p>
+<ul>
+<li><code>http://ambilight.local</code></li>
+<li>l'indirizzo che finisce in <code>.245</code>, per esempio <code>http://192.168.1.245</code> (le prime tre parti sono quelle del tuo router).</li>
+</ul>
+<p>La TV trova il controller da sola: sulla TV non devi scrivere indirizzi.</p>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/web-home.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, scheda Home">
+<img src="../assets/screens/web-home.png" alt="Web controller, scheda Home" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Web controller, scheda Home.</figcaption>
+</figure>
+<h3 id="alternative">Se non si apre</h3>
+<ul>
+<li>Alcuni dispositivi non risolvono i nomi <code>.local</code>: usa l'indirizzo IP.</li>
+<li>Nella pagina del router cerca l'elenco dei dispositivi collegati.</li>
+<li>Con il cavo USB, <code>pio device monitor</code> mostra l'indirizzo.</li>
+<li>Se <code>.245</code> non è adatto alla tua rete (per esempio è il router stesso), la scheda tiene l'indirizzo assegnato dal router e lo scrive nel registro.</li>
+</ul>
+<h2>Indirizzo fisso e più controller</h2>
+<p>Nella scheda <em>Dispositivo</em> il campo <strong>Indirizzo fisso, ultimo numero</strong> vale <code>245</code>. Cambialo (1–254) se quel numero è già usato, o metti <code>0</code> per lasciare decidere al router. La scheda non controlla se un altro apparecchio usa già l'indirizzo. Con più controller, dai a ciascuno un numero diverso; <em>Fai lampeggiare</em> ti fa capire quale è quale. Poi <em>Salva e riavvia</em>.</p>
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="../assets/screens/web-device.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, scheda Dispositivo">
+<img src="../assets/screens/web-device.png" alt="Web controller, scheda Dispositivo" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Web controller, scheda Dispositivo.</figcaption>
+</figure>
+<h2>Dopo un blackout</h2>
+<p>Se l'ESP32 si accende prima del router, riapre <code>ambilight-setup</code> e, mentre nessuno vi è collegato, riprova la rete salvata ogni minuto. Quando il router torna, si riavvia e si ricollega.</p>
+<div class="note warn"><span class="note-title">Rete locale senza password</span><p>La pagina di controllo non richiede accesso: chi è sulla tua rete può cambiare le impostazioni. Cambia la password di aggiornamento predefinita (<code>123456</code>) e non aprire porte del router verso il controller.</p></div>
+<p>Per cambiare rete in seguito usa la scheda <em>Dispositivo</em>. Per azzerare tutto: tieni premuto <strong>BOOT</strong> per 3 secondi con il firmware in funzione.</p>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>2,4 GHz</dt><dd>Una delle bande del Wi-Fi. Molti router trasmettono anche a 5 GHz, che l'ESP32 non riceve.</dd><dt>Captive portal</dt><dd>La pagina che si apre da sola quando entri in una rete.</dd><dt>Punto di accesso</dt><dd>Una rete Wi-Fi creata dal dispositivo stesso.</dd><dt>mDNS / .local</dt><dd>Un sistema per trovare un apparecchio per nome invece che per numero.</dd><dt>DHCP</dt><dd>La funzione del router che assegna gli indirizzi.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="firmware.html">← Firmware ESP32</a>
+<a class="btn primary next" href="calibrazione.html">LED e calibrazione →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

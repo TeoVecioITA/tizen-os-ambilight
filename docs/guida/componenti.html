@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Componenti · Guida Ambilight</title>
+<meta name="description" content="Cosa serve, come riconoscerlo e gli errori da evitare.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html" aria-current="page">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 3 di 10</p>
+<h1>Componenti</h1>
+<p class="lead">Cosa serve, come riconoscerlo e gli errori da evitare.</p>
+
+<h2>Lista della spesa</h2>
+<div class="table wide" tabindex="0" role="region" aria-label="Tabella: Componente, Quantità, Specifiche, Obbligatorio?"><table><thead><tr><th scope="col">Componente</th><th scope="col">Quantità</th><th scope="col">Specifiche</th><th scope="col">Obbligatorio?</th></tr></thead><tbody><tr><th scope="row">Scheda ESP32</th><td>1</td><td>ESP32-WROOM-32 (classico, tipo DevKitC)</td><td>Sì</td></tr><tr><th scope="row">Striscia LED</th><td>perimetro della TV</td><td>WS2811, 12 V</td><td>Sì</td></tr><tr><th scope="row">Alimentatore</th><td>1</td><td>12 V; potenza secondo la striscia</td><td>Sì</td></tr><tr><th scope="row">Convertitore DC-DC</th><td>1</td><td>da 12 V a 5 V, almeno 1 A</td><td>Sì</td></tr><tr><th scope="row">Condensatore</th><td>1</td><td>1000 µF, 16 V</td><td>Sì</td></tr><tr><th scope="row">Condensatore</th><td>1</td><td>100 µF, 10 V</td><td>Sì</td></tr><tr><th scope="row">Resistenza</th><td>1</td><td>330 Ω, 1/4 W</td><td>Sì</td></tr><tr><th scope="row">Jack DC femmina</th><td>1</td><td>5,5 × 2,1 mm, positivo al centro (con morsetti a vite)</td><td>Sì</td></tr><tr><th scope="row">Connettore JST-SM</th><td>1 coppia</td><td>3 poli</td><td>Sì</td></tr><tr><th scope="row">Cavo USB <em>dati</em></th><td>1</td><td>adatto alla porta della scheda</td><td>Sì, per programmarla</td></tr><tr><th scope="row">Fusibile in linea</th><td>1</td><td>poco sopra la corrente massima della striscia</td><td>Facoltativo, consigliato</td></tr><tr><th scope="row">Adattatore di livello</th><td>1</td><td>3,3 → 5 V, per esempio 74AHCT125</td><td>Facoltativo</td></tr><tr><th scope="row">Contenitore</th><td>1</td><td>isolante, di plastica</td><td>Consigliato</td></tr></tbody></table></div>
+<p>Attrezzi: saldatore, stagno, forbici, <strong>multimetro</strong>, guaina termorestringente o nastro isolante.</p>
+
+<h3 id="esp32">Scheda ESP32</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Un piccolo computer su circuito stampato, con Wi-Fi.</dd><dt>Cosa fa</dt><dd>Riceve i colori dalla TV, li elabora e comanda la striscia. Ospita anche la pagina di controllo.</dd><dt>Perché serve</dt><dd>È il «cervello» del progetto.</dd><dt>Specifiche</dt><dd>ESP32 <strong>classico</strong>, modulo ESP32-WROOM-32 (la compilazione usa il profilo <code>esp32dev</code>). Il documento hardware originale dice «qualsiasi variante», ma il firmware è compilato solo per questa.</dd><dt>Come riconoscerlo</dt><dd>Un riquadro metallico con la scritta ESP-32 o ESP32-WROOM, una porta USB, due file di piedini con sigle come <code>VIN</code>, <code>GND</code>, <code>D23</code>.</dd><dt>Errori di acquisto</dt><dd>ESP32-S2, S3, C3 o ESP8266: non sono la stessa scheda.</dd></dl>
+<h3 id="striscia">Striscia LED WS2811 a 12 V</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Un nastro adesivo con LED e piccoli chip di comando.</dd><dt>Cosa fa</dt><dd>Mostra i colori: ogni pixel si controlla separatamente.</dd><dt>Perché serve</dt><dd>È la luce vera e propria.</dd><dt>Specifiche</dt><dd>12 V, protocollo WS2811, tre collegamenti: +12 V, dati e massa (GND). La lunghezza è il perimetro della TV (un 55 pollici è circa 3,8 m).</dd><dt>Come riconoscerlo</dt><dd>Sul nastro si leggono 12V, DIN/DO, GND e frecce che indicano la direzione dei dati. I segni di taglio arrivano ogni 3 LED.</dd><dt>Errori di acquisto</dt><dd>Comprare una striscia a 5 V (WS2812B), una striscia «RGB» a quattro fili non indirizzabile, o una a quattro colori RGBW.</dd></dl>
+<figure class="mid">
+<button type="button" class="zoom" data-full="../assets/img/pixel.svg" data-w="640" data-h="360" aria-haspopup="dialog" aria-label="Ingrandisci: Un pixel WS2811 a 12 V: un chip e tre LED; si taglia solo sui segni">
+<img src="../assets/img/pixel.svg" alt="Un pixel WS2811 a 12 V: un chip e tre LED; si taglia solo sui segni" width="640" height="360" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Nella WS2811 a 12 V conti i pixel, non i LED.</figcaption>
+</figure>
+<h3 id="alimentatore">Alimentatore 12 V</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>L'apparecchio che trasforma la corrente di casa in 12 V continui.</dd><dt>Cosa fa</dt><dd>Alimenta striscia e controller.</dd><dt>Perché serve</dt><dd>La striscia assorbe molta più corrente di una porta USB.</dd><dt>Specifiche</dt><dd>12 V. Potenza = watt al metro × metri, più circa il 20%. Il progetto indica circa 100 W per un 55 pollici. Modelli sottili (circa 1,8 cm) stanno dietro quasi tutte le TV.</dd><dt>Come riconoscerlo</dt><dd>Sull'etichetta: «Output 12V» e la corrente in ampere o la potenza in watt; spinotto 5,5 × 2,1 mm con positivo al centro.</dd><dt>Errori di acquisto</dt><dd>Uscita a 5 V o 24 V; potenza insufficiente; spinotto 5,5 × 2,5 mm; polarità centrale negativa. Scegli un prodotto con marcature di sicurezza, di un venditore affidabile.</dd></dl>
+<div class="note "><span class="note-title">Esempio di calcolo</span><p>Striscia da 14,4 W/m (60 LED/m), lunga 3,8 m: 14,4 × 3,8 = 55 W; con il 20% in più, circa 66 W come minimo. Controlla sempre la scheda tecnica della <em>tua</em> striscia.</p></div>
+<h3 id="convertitore">Convertitore DC-DC 12 V → 5 V</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Un piccolo modulo che abbassa la tensione.</dd><dt>Cosa fa</dt><dd>Fornisce all'ESP32 i 5 V di cui ha bisogno.</dd><dt>Perché serve</dt><dd>Collegare 12 V all'ESP32 lo distrugge.</dd><dt>Specifiche</dt><dd>Ingresso 12 V, uscita 5 V, almeno 1 A.</dd><dt>Come riconoscerlo</dt><dd>Piazzole o morsetti marcati IN+, IN−, OUT+, OUT−.</dd><dt>Errori di acquisto</dt><dd>Un modulo regolabile lasciato a una tensione sbagliata: <strong>misura sempre l'uscita</strong> prima di collegare la scheda.</dd></dl>
+<h3 id="cap1000">Condensatore 1000 µF 16 V</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Un piccolo cilindro che accumula energia.</dd><dt>Cosa fa</dt><dd>Attenua gli sbalzi sulla linea a 12 V.</dd><dt>Perché serve</dt><dd>Protegge striscia ed elettronica dai picchi.</dd><dt>Specifiche</dt><dd>1000 µF, almeno 16 V. Elettrolitico: <strong>ha un verso</strong>.</dd><dt>Come riconoscerlo</dt><dd>Valori stampati sul fianco; una striscia chiara indica il polo negativo (−).</dd><dt>Errori di acquisto</dt><dd>Tensione nominale troppo bassa (per esempio 10 V su una linea a 12 V); montarlo al contrario.</dd></dl>
+<h3 id="cap100">Condensatore 100 µF 10 V</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Come il precedente, più piccolo.</dd><dt>Cosa fa</dt><dd>Stabilizza i 5 V in uscita dal convertitore.</dd><dt>Perché serve</dt><dd>Aiuta l'ESP32 a non riavviarsi per piccoli cali di tensione.</dd><dt>Specifiche</dt><dd>100 µF, 10 V, con polarità.</dd><dt>Come riconoscerlo</dt><dd>Striscia sul fianco = polo negativo.</dd><dt>Errori di acquisto</dt><dd>Invertirlo, o confonderlo con quello da 1000 µF.</dd></dl>
+<h3 id="resistenza">Resistenza da 330 Ω</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Un componente che limita il passaggio di corrente.</dd><dt>Cosa fa</dt><dd>Sta in serie sul filo dati.</dd><dt>Perché serve</dt><dd>Attenua i disturbi («ringing», oscillazioni del segnale) che fanno sfarfallare i LED.</dd><dt>Specifiche</dt><dd>330 ohm, 1/4 W.</dd><dt>Come riconoscerlo</dt><dd>Con 4 bande: arancione, arancione, marrone, oro. Con 5 bande: arancione, arancione, nero, nero, marrone. Il multimetro la misura direttamente.</dd><dt>Errori di acquisto</dt><dd>Prendere 330 kΩ al posto di 330 Ω: il segnale non passa.</dd></dl>
+<h3 id="jack">Jack DC 5,5 × 2,1 mm</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>La presa in cui entra lo spinotto dell'alimentatore.</dd><dt>Cosa fa</dt><dd>Porta i 12 V dentro il contenitore.</dd><dt>Perché serve</dt><dd>Permette di staccare l'alimentatore senza dissaldare.</dd><dt>Specifiche</dt><dd>5,5 × 2,1 mm, positivo al centro; comodi quelli con morsetti a vite.</dd><dt>Come riconoscerlo</dt><dd>Morsetti marcati + e −.</dd><dt>Errori di acquisto</dt><dd>Misura 5,5 × 2,5 mm, che non fa buon contatto.</dd></dl>
+<h3 id="jst">Connettore JST-SM a 3 poli</h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Una spina e una presa con tre fili.</dd><dt>Cosa fa</dt><dd>Collega la striscia al controller.</dd><dt>Perché serve</dt><dd>Puoi togliere il controller per lavorarci.</dd><dt>Specifiche</dt><dd>3 poli: +12 V, dati, GND.</dd><dt>Come riconoscerlo</dt><dd>Coppia maschio/femmina con linguetta di aggancio.</dd><dt>Errori di acquisto</dt><dd>Fidarsi dei colori dei fili: controlla quale piazzola della striscia corrisponde a ogni filo.</dd></dl>
+<h3 id="fusibile">Fusibile in linea <span class="muted">(facoltativo)</span></h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Un elemento che si interrompe se passa troppa corrente.</dd><dt>Cosa fa</dt><dd>Stacca i 12 V in caso di corto circuito.</dd><dt>Perché serve</dt><dd>Un corto dietro la TV può scaldare i fili. Non è obbligatorio per funzionare, ma è consigliato.</dd><dt>Specifiche</dt><dd>Poco sopra la corrente massima della striscia (watt ÷ 12).</dd><dt>Come riconoscerlo</dt><dd>Portafusibile con due fili, da inserire sul +12 V.</dd><dt>Errori di acquisto</dt><dd>Un valore molto più alto del necessario, che non protegge.</dd></dl>
+<h3 id="level">Adattatore di livello 3,3 → 5 V <span class="muted">(facoltativo)</span></h3>
+<dl class="glossary"><dt>Cos'è</dt><dd>Un chip che alza la tensione del segnale dati.</dd><dt>Cosa fa</dt><dd>L'ESP32 «parla» a 3,3 V; l'adattatore porta il segnale a 5 V.</dd><dt>Perché serve</dt><dd>Di norma non serve con un filo dati corto. Aggiungilo solo se i primi LED sfarfallano o mostrano colori casuali.</dd><dt>Specifiche</dt><dd>Per esempio 74AHCT125.</dd><dt>Come riconoscerlo</dt><dd>La sigla è stampata sul chip.</dd><dt>Errori di acquisto</dt><dd>Convertitori pensati per bus lenti, non adatti a un segnale dati veloce.</dd></dl>
+<h2>Potenza e strisce lunghe</h2>
+<p>Se in fondo alla striscia il bianco appare più debole o giallastro, porta +12 V e GND anche all'altra estremità. Nel web controller, scheda <em>Immagine</em>, nel riquadro <em>Potenza</em>, puoi impostare un limite: è una stima ricavata dai colori, non sostituisce fusibile e alimentatore adeguato.</p>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Volt (V)</dt><dd>La tensione: la «spinta» della corrente.</dd><dt>Ampere (A)</dt><dd>La quantità di corrente.</dd><dt>Watt (W)</dt><dd>La potenza: volt × ampere.</dd><dt>GND o massa</dt><dd>Il polo negativo, il riferimento comune a tutti i componenti.</dd><dt>Ohm (Ω)</dt><dd>L'unità della resistenza.</dd><dt>µF (microfarad)</dt><dd>L'unità della capacità di un condensatore.</dd><dt>DC-DC</dt><dd>Da corrente continua a corrente continua, con tensione diversa.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="compatibilita.html">← Compatibilità TV</a>
+<a class="btn primary next" href="montaggio.html">Montaggio →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ambilight per TV Samsung Tizen · Edizione italiana</title>
+<meta name="description" content="Luci LED dietro la TV Samsung che seguono l'immagine, leggendo i colori dal processore video. Senza fotocamera né splitter HDMI. Guida completa in italiano.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="index.html"><img src="assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="index.html" aria-current="page">Home</a></li>
+<li><a href="index.html#funzionalita">Funzionalità</a></li>
+<li><a href="guida/index.html">Guida</a></li>
+<li><a href="index.html#hardware">Hardware</a></li>
+<li><a href="index.html#compatibilita">Compatibilità</a></li>
+<li><a href="guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+
+<div class="hero">
+<div class="wrap hero-grid">
+<div>
+<h1>La luce della scena, dietro il tuo televisore</h1>
+<p class="lead">Una striscia LED che segue i colori dell'immagine sulle TV Samsung con sistema operativo Tizen. I colori sono misurati dal processore video della TV: niente fotocamera puntata sullo schermo e niente splitter HDMI.</p>
+<div class="btn-row">
+<a class="btn primary" href="guida/index.html">Inizia ora</a>
+<a class="btn" href="https://github.com/exzos28/tizen-os-ambilight">Visualizza su GitHub</a>
+</div>
+<p class="muted">Il collegamento porta al progetto originale (in inglese). Prima di comprare i componenti, <a href="guida/compatibilita.html">controlla la tua TV</a>.</p>
+<ul class="facts">
+<li><strong>14 punti</strong> letti lungo i bordi dello schermo</li>
+<li><strong>circa 7 al secondo</strong> gli aggiornamenti dei colori, poi ammorbiditi dal controller</li>
+<li><strong>ESP32 + WS2811</strong> a 12 V, dati su GPIO 23</li>
+<li><strong>Tutto in casa</strong> TV e controller si parlano sulla tua rete locale</li>
+</ul>
+</div>
+<figure class="photo">
+<button type="button" class="zoom" data-full="assets/hardware/tv-led-strip-installation.webp" data-w="1500" data-h="2000" aria-haspopup="dialog" aria-label="Ingrandisci: Foto del retro di un televisore con la striscia LED lungo il perimetro">
+<img src="assets/hardware/tv-led-strip-installation.webp" alt="Foto del retro di un televisore con la striscia LED lungo il perimetro" width="1500" height="2000" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Esempio reale di installazione della striscia LED sul retro del televisore, lungo il perimetro dello schermo. <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+</div>
+</div>
+
+<section id="come-funziona">
+<div class="wrap">
+<h2>Come funziona</h2>
+<p class="lead">Il colore viaggia in un solo senso: dallo schermo alla striscia, passando per la tua rete di casa.</p>
+<ol class="flow" aria-label="Percorso dei colori">
+<li><strong>Processore video</strong>Il chip della TV che disegna l'immagine misura il colore in punti vicini ai bordi.</li>
+<li class="link">lettura</li>
+<li><strong>Servizio .NET</strong>Un programma in sottofondo sulla TV raccoglie 14 campioni e prepara un pacchetto.</li>
+<li class="link">UDP<br>porta 9001</li>
+<li><strong>ESP32</strong>Il piccolo controller interpola, corregge e ammorbidisce i colori.</li>
+<li class="link">filo dati<br>GPIO 23</li>
+<li><strong>Striscia LED</strong>WS2811 a 12 V incollata sul retro della TV.</li>
+</ol>
+<ul class="cards">
+<li class="card"><h3>Scoperta automatica</h3><p>Il servizio invia un messaggio a tutta la rete (UDP, porta 9003). Ogni controller risponde con il proprio indirizzo: non devi digitare nulla sulla TV.</p></li>
+<li class="card"><h3>Comandi (HTTP, porta 80)</h3><p>L'app sulla TV e il web controller sul telefono parlano con l'ESP32 per accendere, cambiare luminosità, modalità e disposizione.</p></li>
+<li class="card"><h3>HyperHDR (facoltativo)</h3><p>Il servizio può inviare i colori anche, o soltanto, a un server HyperHDR tramite TCP, porta 19400. <a href="guida/hyperhdr.html">Come configurarlo</a>.</p></li>
+</ul>
+</div>
+</section>
+
+<section id="funzionalita">
+<div class="wrap">
+<h2>Funzionalità</h2>
+<ul class="cards">
+<li class="card"><h3>Legge dal processore video</h3><p>Sulle TV con la cattura hardware funziona con app di streaming, HDMI e menu, anche con i video protetti (DRM).</p></li>
+<li class="card"><h3>Web controller sul telefono</h3><p>Servito direttamente dall'ESP32: schede Home, Immagine, Disposizione e Dispositivo.</p></li>
+<li class="card"><h3>App sulla TV</h3><p>Home, Immagine, Disposizione, Uscite e Diagnostica, con il telecomando. Dice anche se la tua TV è supportata.</p></li>
+<li class="card"><h3>Due modalità</h3><p><em>Segui l'immagine</em> oppure <em>Colore fisso</em>, con interruttore <em>Illuminazione</em> e regolazione della <em>Luminosità</em>.</p></li>
+<li class="card"><h3>Calibrazione guidata</h3><p>Imposti i pixel per lato, l'angolo di partenza e il verso. Un'anteprima colorata ti mostra subito se sono giusti.</p></li>
+<li class="card"><h3>Limite di potenza</h3><p>Puoi abbassare la luminosità quando la potenza stimata supera quella del tuo alimentatore. È una stima, non una misura.</p></li>
+<li class="card"><h3>Più controller</h3><p>Il servizio invia i colori a tutti i controller che rispondono sulla rete.</p></li>
+<li class="card"><h3>Aggiornamento via Wi-Fi</h3><p>Dopo il primo caricamento via USB puoi aggiornare il firmware senza smontare nulla.</p></li>
+</ul>
+</div>
+</section>
+
+<section id="hardware">
+<div class="wrap">
+<h2>Hardware</h2>
+<p class="lead">Pochi componenti comuni e un po' di saldatura. Ti servono anche un saldatore e un multimetro (lo strumento che misura tensioni e continuità).</p>
+<ul class="cards">
+<li class="card"><h3>ESP32 classico</h3><p>Scheda con modulo ESP32-WROOM-32 (profilo <code>esp32dev</code>). Le varianti S2, S3, C3 non sono previste dalla compilazione.</p></li>
+<li class="card"><h3>Striscia WS2811 a 12 V</h3><p>Indirizzabile: ogni pixel (3 LED) ha il suo colore.</p></li>
+<li class="card"><h3>Alimentatore 12 V</h3><p>Dimensionato sulla lunghezza della striscia, con circa il 20% di margine.</p></li>
+<li class="card"><h3>Convertitore 12 V → 5 V</h3><p>Alimenta l'ESP32. Va misurato prima di collegarlo.</p></li>
+<li class="card"><h3>Minuteria</h3><p>Condensatori 1000 µF e 100 µF, resistenza da 330 Ω, jack 5,5 × 2,1 mm, connettore JST-SM a 3 poli.</p></li>
+</ul>
+<p><a href="guida/componenti.html">Elenco completo, spiegazioni ed errori di acquisto</a></p>
+<div class="gallery">
+<figure class="photo">
+<button type="button" class="zoom" data-full="assets/hardware/esp32-controller-enclosure.webp" data-w="1500" data-h="2000" aria-haspopup="dialog" aria-label="Ingrandisci: Foto dell'interno del controller ESP32 nel contenitore">
+<img src="assets/hardware/esp32-controller-enclosure.webp" alt="Foto dell'interno del controller ESP32 nel contenitore" width="1500" height="2000" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Controller ESP32 all'interno del contenitore: vista ravvicinata della scheda, dei collegamenti elettrici e dei componenti utilizzati. <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+<figure class="">
+<button type="button" class="zoom" data-full="assets/img/controller-disegno.svg" data-w="1180" data-h="2560" aria-haspopup="dialog" aria-label="Ingrandisci: Illustrazione numerata dell'interno del controller">
+<img src="assets/img/controller-disegno.svg" alt="Illustrazione numerata dell'interno del controller" width="1180" height="2560" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Vista illustrata del controller, con le parti numerate. <strong>Disegno ricavato dalla foto, non è uno schema elettrico.</strong> <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+</div>
+<div class="note warn"><span class="note-title">Non usare la foto come schema</span><p>Nella foto il filo rosso non arriva al pin <code>VIN</code>: è saldato in basso a destra, accanto a GND, dove su schede di questo tipo di solito c'è 3V3. La tensione di quel convertitore non è nota. <strong>Non copiare quel collegamento</strong>: segui lo <a href="guida/montaggio.html#schema">schema di cablaggio</a>.</p></div>
+<figure class="mid">
+<button type="button" class="zoom" data-full="assets/img/tv-disegno.svg" data-w="1500" data-h="1360" aria-haspopup="dialog" aria-label="Ingrandisci: Illustrazione numerata del retro del televisore con la striscia">
+<img src="assets/img/tv-disegno.svg" alt="Illustrazione numerata del retro del televisore con la striscia" width="1500" height="1360" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Vista illustrata del retro della TV, con le parti numerate. <strong>Disegno ricavato dalla foto, non è uno schema elettrico.</strong> <span class="credit">Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)</span></figcaption>
+</figure>
+</div>
+</section>
+
+<section id="compatibilita">
+<div class="wrap">
+<h2>Compatibilità</h2>
+<p>L'app si installa da Tizen 5.5 in poi (TV dal 2020). La lettura dei colori richiede inoltre un componente del processore che Samsung ha aperto per Hue Sync, quindi non tutti i modelli lo hanno.</p>
+<div class="table wide" tabindex="0" role="region" aria-label="Tabella: Modello, Anno, Tizen, Stato, Segnalazioni"><table><thead><tr><th scope="col">Modello</th><th scope="col">Anno</th><th scope="col">Tizen</th><th scope="col">Stato</th><th scope="col">Segnalazioni</th></tr></thead><tbody><tr><th scope="row">S95H · S90H · S85H</th><td>2026</td><td>9.0 – 10.0</td><td><span class="status-ok">✅ Confermato</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/36">#36</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/35">#35</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/56">#56</a></td></tr><tr><th scope="row">QN90D · QN92D · Q70D · Q60D · S85D</th><td>2024</td><td>8.0 – 9.0</td><td><span class="status-ok">✅ Confermato</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/46">#46</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/78">#78</a></td></tr><tr><th scope="row">S90C</th><td>2023</td><td>7.0</td><td><span class="status-ok">✅ Confermato</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/15">#15</a></td></tr><tr><th scope="row">S95B</th><td>2022</td><td>6.5</td><td><span class="status-ok">✅ Confermato</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/14">#14</a></td></tr><tr><th scope="row">Q8FA</th><td>—</td><td>—</td><td><span class="status-ok">✅ Confermato</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/63">#63</a></td></tr><tr><th scope="row">BU8000</th><td>2022</td><td>6.5</td><td><span class="status-wait">⏳ In attesa di verifica</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/16">#16</a></td></tr><tr><th scope="row">AU7002 · Q60A</th><td>2021</td><td>6.0</td><td><span class="status-ok">✅ Confermato</span>¹</td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/61">#61</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/57">#57</a></td></tr><tr><th scope="row">AU9000 · AU7600</th><td>2021</td><td>6.0</td><td><span class="status-wait">⏳ In attesa di verifica</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/54">#54</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/45">#45</a></td></tr><tr><th scope="row">Q90T · Q80T · TU8079</th><td>2020</td><td>5.5</td><td><span class="status-wait">⏳ In attesa di verifica</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/38">#38</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/62">#62</a> <a href="https://github.com/exzos28/tizen-os-ambilight/issues/37">#37</a></td></tr><tr><th scope="row">Q6F</th><td>—</td><td>—</td><td><span class="status-wait">⏳ In attesa di verifica</span></td><td><a href="https://github.com/exzos28/tizen-os-ambilight/issues/2">#2</a></td></tr></tbody></table></div><p class="muted">¹ Dalla versione <a href="https://github.com/exzos28/tizen-os-ambilight/releases/tag/v1.5.0">v1.5.0</a>, installata con un certificato Partner. Su queste TV l'app legge il video da sé, quindi i menu, l'app stessa e i video protetti (Netflix, HDMI con HDCP) restano al buio. I dati di compatibilità provengono dalle segnalazioni al progetto originale.</p>
+<p><a href="guida/compatibilita.html">Come controllare la tua TV prima di comprare</a></p>
+</div>
+</section>
+
+<section id="installazione">
+<div class="wrap">
+<h2>L'installazione in breve</h2>
+<ol class="steps"><li><strong>Controlla la TV.</strong> <a href="guida/compatibilita.html">Capitolo 2</a></li>
+<li><strong>Procura e monta l'hardware.</strong> <a href="guida/componenti.html">Componenti</a> e <a href="guida/montaggio.html">montaggio</a></li>
+<li><strong>Compila e carica il firmware italiano</strong> sull'ESP32. <a href="guida/firmware.html">Capitolo 5</a></li>
+<li><strong>Collega il controller al Wi-Fi</strong> dal telefono. <a href="guida/wifi.html">Capitolo 6</a></li>
+<li><strong>Calibra la striscia.</strong> <a href="guida/calibrazione.html">Capitolo 7</a></li>
+<li><strong>Compila e installa l'app sulla TV.</strong> <a href="guida/app-tv.html">Capitolo 8</a></li></ol>
+<div class="note warn"><span class="note-title">Download e lingua</span><p>Questa edizione italiana <strong>non ha release pubblicate</strong>. I file delle release del progetto originale e la voce nel catalogo di Apps2Samsung installano l'<strong>interfaccia originale in inglese</strong>. Per avere tutto in italiano, firmware e app TV vanno compilati dal codice di questa edizione.</p></div>
+<div class="gallery">
+<figure class="screenshot phone">
+<button type="button" class="zoom" data-full="assets/screens/web-home.png" aria-haspopup="dialog" aria-label="Ingrandisci: Web controller, scheda Home">
+<img src="assets/screens/web-home.png" alt="Web controller, scheda Home" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>Web controller, scheda Home.</figcaption>
+</figure>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="assets/screens/tv-home.png" aria-haspopup="dialog" aria-label="Ingrandisci: App per la TV, schermata Home">
+<img src="assets/screens/tv-home.png" alt="App per la TV, schermata Home" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>App per la TV, schermata Home.</figcaption>
+</figure>
+</div>
+</div>
+</section>
+
+<section id="pro-contro">
+<div class="wrap">
+<h2>Pro e contro, senza sconti</h2>
+<div class="table wide" tabindex="0" role="region" aria-label="Tabella: Aspetto, Questo progetto, Sistema con fotocamera, Acquisizione HDMI"><table><thead><tr><th scope="col">Aspetto</th><th scope="col">Questo progetto</th><th scope="col">Sistema con fotocamera</th><th scope="col">Acquisizione HDMI</th></tr></thead><tbody><tr><th scope="row">Da dove prende i colori</th><td>Dal processore video della TV</td><td>Da una fotocamera che riprende lo schermo</td><td>Dal segnale HDMI, tramite splitter e scheda di acquisizione</td></tr><tr><th scope="row">App interne della TV</th><td>Sì, con la cattura hardware</td><td>Sì, riprende ciò che vede</td><td>No: il segnale non passa dall'HDMI</td></tr><tr><th scope="row">Quali TV</th><td>Solo alcune Samsung Tizen</td><td>Qualsiasi schermo</td><td>Qualsiasi TV, per sorgenti esterne</td></tr><tr><th scope="row">Video protetti</th><td>Sì con cattura hardware; al buio con quella software di ripiego</td><td>Vede ciò che è a schermo</td><td>Dipende da come i dispositivi trattano la protezione HDCP</td></tr><tr><th scope="row">Luce nella stanza e riflessi</th><td>Non contano</td><td>Possono falsare i colori</td><td>Non contano</td></tr><tr><th scope="row">Oggetti in più</th><td>Controller e striscia</td><td>Fotocamera, computer, striscia</td><td>Splitter, scheda di acquisizione, computer, striscia</td></tr><tr><th scope="row">Installazione</th><td>Saldatura, modalità sviluppatore, certificato, compilazione</td><td>Posizionare e calibrare la fotocamera</td><td>Ricablare le sorgenti</td></tr><tr><th scope="row">Dettaglio dei colori</th><td>14 punti, circa 7 aggiornamenti al secondo</td><td>Dipende dall'hardware</td><td>Dipende dall'hardware</td></tr></tbody></table></div>
+<h3>Limiti da conoscere prima di iniziare</h3>
+<ul>
+<li>La compatibilità dipende dal modello di TV e, su alcuni, serve un certificato Samsung di livello Partner.</li>
+<li>I comandi del controller non richiedono password: chiunque sia sulla tua rete locale può cambiare le impostazioni. Non esporre il controller a Internet.</li>
+<li>Serve saldare e occorre attivare la modalità sviluppatore sulla TV.</li>
+<li>L'italiano richiede la compilazione dal codice.</li>
+</ul>
+</div>
+</section>
+
+<section id="faq">
+<div class="wrap">
+<h2>Domande frequenti</h2>
+<details><summary>Serve una fotocamera o uno splitter HDMI?</summary><div><p>No. I colori vengono letti dalla TV stessa.</p></div></details>
+<details><summary>Funziona con Netflix?</summary><div><p>Sulle TV con cattura hardware sì, anche con i video protetti. Sulle TV che usano la cattura software di ripiego, i video protetti, i menu e l'app Ambilight restano al buio.</p></div></details>
+<details><summary>La mia TV è supportata?</summary><div><p>Guarda la <a href="index.html#compatibilita">tabella</a>. Se il modello non c'è, l'app dice sulla schermata Home se la cattura funziona: <a href="guida/compatibilita.html">come fare la prova</a>.</p></div></details>
+<details><summary>Posso scaricare tutto già pronto in italiano?</summary><div><p>No. Non ci sono release di questa edizione: firmware e app TV italiani si compilano dal codice. I file pronti del progetto originale sono in inglese.</p></div></details>
+<details><summary>Posso usare una scheda ESP8266 o ESP32-S3?</summary><div><p>La compilazione prevede solo l'ESP32 classico (<code>esp32dev</code>). Il documento hardware originale dice «qualsiasi variante», ma il progetto compila solo per quella classica.</p></div></details>
+<details><summary>Posso usare una striscia WS2812B a 5 V?</summary><div><p>No: il firmware e questa guida sono per WS2811 a 12 V.</p></div></details>
+<details><summary>Ho già HyperHDR con WLED o Hue: devo saldare qualcosa?</summary><div><p>No. La TV può inviare i colori direttamente a HyperHDR. <a href="guida/hyperhdr.html">Capitolo 9</a>.</p></div></details>
+<details><summary>Che cosa succede se spengo la TV?</summary><div><p>Quando non arrivano più fotogrammi, dopo 5 secondi la striscia in modalità <em>Segui l'immagine</em> si spegne in dissolvenza.</p></div></details>
+</div>
+</section>
+
+<section class="center">
+<div class="wrap">
+<h2>Pronto a cominciare?</h2>
+<p>La guida è divisa in capitoli brevi, da seguire anche dal telefono.</p>
+<div class="btn-row" style="justify-content:center">
+<a class="btn primary" href="guida/index.html">Inizia ora</a>
+<a class="btn" href="https://github.com/exzos28/tizen-os-ambilight">Visualizza su GitHub</a>
+</div>
+</div>
+</section>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="guida/index.html">Guida illustrata</a></li><li><a href="guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

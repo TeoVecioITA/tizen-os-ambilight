@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App per la TV · Guida Ambilight</title>
+<meta name="description" content="Modalità sviluppatore, certificato e installazione.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html" aria-current="page">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 8 di 10</p>
+<h1>App per la TV</h1>
+<p class="lead">Modalità sviluppatore, certificato e installazione.</p>
+
+<div class="note warn"><span class="note-title">Per l'italiano si compila</span><p>Questa edizione italiana non ha release pubblicate. I file delle release del progetto originale e il catalogo di Apps2Samsung installano l'<strong>interfaccia originale in inglese</strong>. L'app italiana si ottiene compilandola dal codice di questa edizione. Se sulla TV c'è già l'app originale (o una firmata con un altro certificato), <strong>cancellala prima</strong>: usano lo stesso identificativo di pacchetto.</p></div>
+<h2>Cosa installare</h2>
+<ul>
+<li><a href="https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html">Tizen Studio</a> oppure Visual Studio Code con l'estensione Tizen, più <em>TV Extensions</em> e <em>Samsung Certificate Extension</em>.</li>
+<li>Node.js (per l'interfaccia della TV usa la versione 24).</li>
+<li>Un account Samsung, per il certificato.</li>
+<li>Il codice di questa edizione. TV e computer sulla stessa rete.</li>
+</ul>
+<h2 id="developer">1. Modalità sviluppatore</h2>
+<ol class="steps"><li>Trova l'IP del computer. Su Windows: apri il Prompt dei comandi, scrivi <code>ipconfig</code> e leggi <em>Indirizzo IPv4</em>.</li>
+<li>Sulla TV apri <strong>Apps</strong> e digita <kbd>12345</kbd> (modelli recenti: Apps → Impostazioni app → 12345).</li>
+<li>Attiva <em>Developer mode</em> e scrivi l'IP del computer in <em>Host PC IP</em>.</li>
+<li>Riavvia del tutto: tieni premuto il tasto di accensione circa 5 secondi, finché compare il logo.</li>
+<li>Nel pannello Apps ora si legge <em>DEVELOP MODE</em>.</li></ol>
+<h2 id="certificato">2. Collegamento e certificato</h2>
+<ol class="steps"><li>Collega il computer alla TV: <em>Device Manager</em> → <em>Remote Device Manager</em> → aggiungi l'IP della TV (oppure <code>sdb connect &lt;ip-della-tv&gt;</code>).</li>
+<li>Apri <em>Certificate Manager</em> → <strong>+</strong> → <strong>Samsung</strong> (non Tizen) → <em>TV</em>.</li>
+<li>Crea un nuovo certificato autore e accedi con l'account Samsung quando richiesto.</li>
+<li>Crea il certificato distributore con livello di privilegio <strong>Public</strong>. Con la TV collegata, il suo DUID viene aggiunto da solo (o si legge con <code>sdb shell 0 getduid</code>).</li></ol>
+<div class="note "><span class="note-title">TV senza cattura hardware</span><p>Se Home avvisa che la TV non permette di catturare lo schermo (spesso modelli 2020–2021), serve un certificato distributore di livello <strong>Partner</strong>: ricrealo e reinstalla. La cattura software è sperimentale e lascia al buio menu, app e video protetti.</p></div>
+<h2 id="compilare">3. Compila e installa</h2>
+<ol class="steps"><li>Costruisci l'interfaccia (da ripetere dopo ogni modifica):<pre tabindex="0"><code>cd tv/app
+npm ci
+npm run build</code></pre></li>
+<li>Apri la cartella <code>tv/</code> in VS Code con l'estensione Tizen e scegli il tuo certificato Samsung come profilo di firma attivo.</li>
+<li>Compila il progetto <strong><code>tv/ui</code></strong> (produce un pacchetto con app e servizio) ed eseguilo sulla TV collegata.</li></ol>
+<div class="note bad"><span class="note-title">Non installare la sola interfaccia</span><p>Un pacchetto con la sola app (per esempio creato con <code>tizen build-web</code>) ha lo stesso identificativo e sostituisce quello completo, <strong>cancellando il servizio</strong> che cattura i colori.</p></div>
+<h2 id="avvio">4. Primo avvio</h2>
+<ol class="steps"><li>Apri <strong>Ambilight</strong> sulla TV.</li>
+<li>Alla domanda <strong>«Che luci hai?»</strong> scegli <em>Striscia LED con ESP32</em>, <em>Server HyperHDR</em> o <em>Entrambi</em>.</li>
+<li>Se compare il banner, premi <strong>Avvia</strong>. Il servizio attende un attimo, cerca i controller e inizia a inviare i colori.</li>
+<li>In <strong>Home</strong> controlla lo stato. Se il controller non si trova, premi <strong>Cerca ora</strong>.</li>
+<li>In <strong>Diagnostica</strong> apri <strong>Immagini di prova</strong>: le frecce ◀ ▶ cambiano immagine, OK o Indietro chiudono. La striscia deve seguire.</li></ol>
+<p>Dai riavvii successivi il servizio parte da solo, circa un minuto dopo l'accensione. L'app ha le sezioni <em>Home</em>, <em>Immagine</em>, <em>Disposizione</em>, <em>Uscite</em> e <em>Diagnostica</em>; in Home trovi anche gli stili <em>Film</em>, <em>Quotidiano</em>, <em>Musica</em> e <em>Giochi</em>, che cambiano la reattività.</p>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="../assets/screens/tv-home.png" aria-haspopup="dialog" aria-label="Ingrandisci: App per la TV, schermata Home">
+<img src="../assets/screens/tv-home.png" alt="App per la TV, schermata Home" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>App per la TV, schermata Home.</figcaption>
+</figure>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="../assets/screens/tv-diagnostics.png" aria-haspopup="dialog" aria-label="Ingrandisci: App per la TV, schermata Diagnostica">
+<img src="../assets/screens/tv-diagnostics.png" alt="App per la TV, schermata Diagnostica" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>App per la TV, schermata Diagnostica.</figcaption>
+</figure>
+<h2 id="apps2samsung">In alternativa: Apps2Samsung (in inglese)</h2>
+<p>Senza compilare si può installare l'app <strong>originale in inglese</strong>: attiva la modalità sviluppatore con l'IP del computer o telefono che esegue <a href="https://github.com/Apps2Samsung/Apps2Samsung">Apps2Samsung</a>, scegli la TV, cerca <em>Tizen OS Ambilight</em> nel catalogo e installa. Apps2Samsung sa installare anche un file <code>.wgt</code> delle release: i dettagli (compreso il metodo TV-Store) sono in <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/INSTALL.md">installazione</a> (in inglese).</p>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Developer mode</dt><dd>Modalità sviluppatore.</dd><dt>SDK / estensione</dt><dd>Strumenti per creare app per una piattaforma.</dd><dt>DUID</dt><dd>Il codice unico della tua TV, inserito nel certificato.</dd><dt>.wgt</dt><dd>Il formato del pacchetto di un'app Tizen.</dd><dt>Servizio</dt><dd>Un programma che lavora in sottofondo, senza finestra.</dd><dt>Public / Partner</dt><dd>Due livelli di permesso di un certificato Samsung.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="calibrazione.html">← LED e calibrazione</a>
+<a class="btn primary next" href="hyperhdr.html">HyperHDR (facoltativo) →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

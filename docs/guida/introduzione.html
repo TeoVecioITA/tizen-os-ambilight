@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introduzione · Guida Ambilight</title>
+<meta name="description" content="Che cos'è, come funziona e in cosa differisce dagli altri sistemi.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html" aria-current="page">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 1 di 10</p>
+<h1>Introduzione</h1>
+<p class="lead">Che cos'è, come funziona e in cosa differisce dagli altri sistemi.</p>
+
+<h2>Che cosa fa</h2>
+<p>Un «Ambilight» è una striscia di luci dietro il televisore che prende il colore di ciò che si vede vicino ai bordi. Qui i colori vengono chiesti direttamente alla TV: un programma installato sul televisore legge 14 punti lungo i bordi e li spedisce, via Wi-Fi o cavo di rete, a una piccola scheda elettronica che comanda la striscia.</p>
+<ol class="flow" aria-label="Percorso dei colori">
+<li><strong>TV</strong>Processore video e servizio in sottofondo</li>
+<li class="link">rete di casa</li>
+<li><strong>Controller ESP32</strong>Calcola il colore di ogni pixel</li>
+<li class="link">filo dati</li>
+<li><strong>Striscia LED</strong>Si illumina sul muro</li>
+</ol>
+<h2>Differenze rispetto agli altri sistemi</h2>
+<div class="table wide" tabindex="0" role="region" aria-label="Tabella: Sistema, Come funziona, Vantaggi, Svantaggi"><table><thead><tr><th scope="col">Sistema</th><th scope="col">Come funziona</th><th scope="col">Vantaggi</th><th scope="col">Svantaggi</th></tr></thead><tbody><tr><th scope="row">Questo progetto</th><td>La TV stessa fornisce i colori</td><td>Nessuna fotocamera né splitter; vede anche le app interne (con cattura hardware)</td><td>Solo alcune TV Samsung; 14 punti, circa 7 aggiornamenti al secondo</td></tr><tr><th scope="row">Fotocamera</th><td>Una telecamera riprende lo schermo</td><td>Funziona con qualsiasi TV</td><td>Riflessi e luce ambiente disturbano; va posizionata e calibrata</td></tr><tr><th scope="row">Acquisizione HDMI</th><td>Uno splitter copia il segnale HDMI verso una scheda di acquisizione</td><td>Funziona con qualsiasi TV</td><td>Non vede le app interne della TV; più apparecchi e cavi; la protezione HDCP può ostacolare</td></tr></tbody></table></div>
+<h2>Cosa ti serve, in breve</h2>
+<ul class="check">
+<li>Una TV Samsung Tizen compatibile (<a href="compatibilita.html">controllala subito</a>).</li>
+<li>I <a href="componenti.html">componenti elettronici</a>, un saldatore e un multimetro.</li>
+<li>Un computer con cavo USB per compilare e caricare i programmi.</li>
+<li>TV, controller e computer sulla stessa rete di casa (non la rete «ospiti»).</li>
+</ul>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Firmware</dt><dd>Il programma che vive dentro un apparecchio, qui nella scheda ESP32.</dd><dt>ESP32</dt><dd>Una scheda economica con un piccolo computer e il Wi-Fi integrato.</dd><dt>Pixel</dt><dd>La più piccola parte della striscia che può avere un colore proprio. Nella WS2811 a 12 V è un gruppo di 3 LED.</dd><dt>LED</dt><dd>La singola lucina.</dd><dt>HDMI</dt><dd>Il cavo che porta immagine e audio da un lettore o una console alla TV.</dd><dt>HDCP</dt><dd>La protezione anticopia applicata ad alcuni contenuti.</dd><dt>Compilare</dt><dd>Trasformare il codice sorgente in un programma installabile.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="index.html">← Indice</a>
+<a class="btn primary next" href="compatibilita.html">Compatibilità TV →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

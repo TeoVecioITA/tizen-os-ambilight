@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HyperHDR (facoltativo) · Guida Ambilight</title>
+<meta name="description" content="Usare luci che hai già.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html" aria-current="page">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 9 di 10</p>
+<h1>HyperHDR (facoltativo)</h1>
+<p class="lead">Usare luci che hai già.</p>
+
+<div class="note ok"><span class="note-title">Questo capitolo è facoltativo</span><p>Serve solo se usi già, o vuoi usare, un server <a href="https://github.com/awawa-dev/HyperHDR">HyperHDR</a> con le sue luci (WLED, Philips Hue, Adalight…). Puoi usarlo al posto dell'ESP32 di questo progetto o insieme.</p></div>
+<h2>Come funziona</h2>
+<p>Il servizio sulla TV trasforma i 14 campioni in una piccola immagine (64 × 36) e la invia a HyperHDR (TCP, porta 19400). HyperHDR la tratta come una sorgente video qualsiasi.</p>
+<h2>1. Su HyperHDR (versione 20 o successiva)</h2>
+<ul>
+<li><em>Network services</em> → <em>Flatbuffers server</em>: attivo, porta <code>19400</code>.</li>
+<li>Configura la disposizione dei LED come per qualsiasi sorgente.</li>
+<li><em>Black border detection</em> (rilevamento bande nere): <strong>spento</strong>.</li>
+<li><em>HDR tone mapping</em> per Flatbuffers: spento.</li>
+<li><em>Smoothing</em>: circa 250 ms.</li>
+<li>Se la TV è in un'altra sottorete, autorizza il suo indirizzo nelle impostazioni di rete di HyperHDR.</li>
+</ul>
+<h2>2. Sulla TV</h2>
+<ol class="steps"><li>Apri Ambilight → <strong>Uscite</strong> (al primo avvio: <em>Server HyperHDR</em> o <em>Entrambi</em>).</li>
+<li>Nella sezione HyperHDR scrivi l'indirizzo del server, la porta <code>19400</code> e, se vuoi, la priorità (150 di base; vince il numero più basso).</li>
+<li>Premi <strong>Applica e prova</strong>. L'app mostra <em>Connesso</em> quando HyperHDR risponde, e in HyperHDR compare la sorgente <em>Tizen Ambilight</em>.</li></ol>
+<figure class="screenshot">
+<button type="button" class="zoom" data-full="../assets/screens/tv-outputs.png" aria-haspopup="dialog" aria-label="Ingrandisci: App per la TV, schermata Uscite">
+<img src="../assets/screens/tv-outputs.png" alt="App per la TV, schermata Uscite" loading="lazy" decoding="async"><span class="zoom-hint" aria-hidden="true">Ingrandisci</span></button>
+<figcaption>App per la TV, schermata Uscite.</figcaption>
+</figure>
+<h2>Immagine intera (sperimentale)</h2>
+<p>In <em>Uscite</em>, l'opzione sperimentale <strong>Immagine intera</strong> invia a HyperHDR il video intero ridotto a 160 × 90 quando la cattura software ha un'immagine (di solito con certificato Partner). Con menu e video protetti si torna ai soli bordi. Consuma più processore della TV.</p>
+<h2>Valori nel pacchetto</h2>
+<p>I valori iniziali stanno in <code>tv/service/res/ambilight.json</code>; per cambiarli lì bisogna ricompilare. Quelli impostati dalla TV hanno la precedenza.</p>
+<p>Dettagli: <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/HYPERHDR.md">uscita HyperHDR</a> (in inglese). La compatibilità è stata provata dal progetto originale su una S95B.</p>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Server</dt><dd>Un programma o computer che resta acceso e riceve richieste dagli altri.</dd><dt>TCP / UDP</dt><dd>Due modi di spedire dati in rete: il primo conferma la consegna, il secondo no.</dd><dt>FlatBuffers</dt><dd>Il formato con cui la TV impacchetta le immagini per HyperHDR.</dd><dt>HDR</dt><dd>Immagini con più gamma di luminosità.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="app-tv.html">← App per la TV</a>
+<a class="btn primary next" href="problemi.html">Risoluzione dei problemi →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

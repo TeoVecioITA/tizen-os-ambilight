@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Risoluzione dei problemi · Guida Ambilight</title>
+<meta name="description" content="Sintomi, cause, diagnosi e soluzioni.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html" aria-current="page">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html" aria-current="page">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 10 di 10</p>
+<h1>Risoluzione dei problemi</h1>
+<p class="lead">Sintomi, cause, diagnosi e soluzioni.</p>
+
+<p><label for="cerca">Cerca un problema (per esempio: spenta, colori, certificato)</label></p>
+<input class="search" id="cerca" type="search" autocomplete="off">
+<p class="muted" id="esito" role="status"></p>
+<h2>Indice</h2>
+<ul class="numbered"><li><a href="#esp32-non-parte">L'ESP32 non si avvia</a></li><li><a href="#wifi">Non riesce a collegarsi al Wi-Fi</a></li><li><a href="#non-trovato">Il controller non si trova in rete</a></li><li><a href="#ambilight-local"><code>ambilight.local</code> non funziona</a></li><li><a href="#tv-non-trova">La TV non trova l'ESP32</a></li><li><a href="#striscia-spenta">La striscia resta spenta (o si accende solo in parte)</a></li><li><a href="#colori">I colori sono sbagliati</a></li><li><a href="#orientamento">L'orientamento è sbagliato</a></li><li><a href="#cattura">La cattura dello schermo non funziona</a></li><li><a href="#servizio">Il servizio in sottofondo si ferma o non parte</a></li><li><a href="#app-non-parte">L'app sulla TV non si installa o non si avvia</a></li><li><a href="#hyperhdr-errore">HyperHDR non funziona</a></li><li><a href="#aggiornamento">L'aggiornamento del firmware fallisce</a></li><li><a href="#web-non-disponibile">Il web controller non si apre</a></li><li><a href="#connessione">La connessione cade</a></li></ul>
+<section class="issue" id="esp32-non-parte" style="padding:18px">
+<h2>L'ESP32 non si avvia</h2>
+<h3>Sintomi</h3><p>Nessuna rete <code>ambilight-setup</code>, nessun messaggio, pagina irraggiungibile.</p>
+<h3>Causa probabile</h3><p>Manca l'alimentazione a 5 V, il firmware non è caricato o è stato caricato a un indirizzo sbagliato.</p>
+<h3>Diagnosi</h3><p>Misura i 5 V tra VIN/5V e GND. Collega solo via USB (senza i 12 V) e apri <code>pio device monitor</code>: a ogni avvio deve comparire <code>Starting Tizen OS Ambilight</code>.</p>
+<h3>Soluzione</h3><p>Correggi il collegamento del convertitore; ricarica il firmware.</p>
+<h3>Risultato atteso</h3><p>Compare il messaggio di avvio e, senza rete salvata, la rete <code>ambilight-setup</code>.</p>
+<p class="muted">Vedi: <a href="montaggio.html#schema">Schema di cablaggio</a> · <a href="firmware.html">Firmware</a></p>
+</section>
+<section class="issue" id="wifi" style="padding:18px">
+<h2>Non riesce a collegarsi al Wi-Fi</h2>
+<h3>Sintomi</h3><p>Dopo <em>Collega</em> la rete <code>ambilight-setup</code> ricompare entro un minuto.</p>
+<h3>Causa probabile</h3><p>Password errata, rete solo a 5 GHz, segnale debole, isolamento tra dispositivi.</p>
+<h3>Diagnosi</h3><p>Controlla che il router abbia una rete a 2,4 GHz; prova con il controller vicino al router; leggi il monitor seriale.</p>
+<h3>Soluzione</h3><p>Rientra in <code>ambilight-setup</code> e reinserisci i dati, rispettando maiuscole e minuscole.</p>
+<h3>Risultato atteso</h3><p>La rete <code>ambilight-setup</code> sparisce e il controller risponde sulla rete di casa.</p>
+<p class="muted">Vedi: <a href="wifi.html">Wi-Fi</a></p>
+</section>
+<section class="issue" id="non-trovato" style="padding:18px">
+<h2>Il controller non si trova in rete</h2>
+<h3>Sintomi</h3><p>Si è collegato, ma non sai a quale indirizzo.</p>
+<h3>Causa probabile</h3><p>Il nome <code>.local</code> non è risolto, o <code>.245</code> non è adatto o è usato da un altro apparecchio.</p>
+<h3>Diagnosi</h3><p>Guarda l'elenco dispositivi del router o il monitor seriale.</p>
+<h3>Soluzione</h3><p>Usa l'indirizzo IP trovato; in <em>Dispositivo</em> cambia <em>Indirizzo fisso, ultimo numero</em> o metti 0.</p>
+<h3>Risultato atteso</h3><p>La pagina si apre sempre allo stesso indirizzo.</p>
+<p class="muted">Vedi: <a href="wifi.html#indirizzo">Trovare il controller</a></p>
+</section>
+<section class="issue" id="ambilight-local" style="padding:18px">
+<h2><code>ambilight.local</code> non funziona</h2>
+<h3>Sintomi</h3><p>Il browser dice che il sito non esiste, ma con l'IP si apre.</p>
+<h3>Causa probabile</h3><p>Il dispositivo non supporta la ricerca dei nomi <code>.local</code> (mDNS), la rete la blocca, o il nome è stato cambiato.</p>
+<h3>Diagnosi</h3><p>Apri <code>http://&lt;ip&gt;/status</code>; se risponde, il problema è solo il nome.</p>
+<h3>Soluzione</h3><p>Usa l'indirizzo IP e salvalo nei preferiti; controlla il nome in <em>Dispositivo</em>.</p>
+<h3>Risultato atteso</h3><p>Il controller è raggiungibile.</p>
+<p class="muted">Vedi: <a href="wifi.html#indirizzo">Trovare il controller</a></p>
+</section>
+<section class="issue" id="tv-non-trova" style="padding:18px">
+<h2>La TV non trova l'ESP32</h2>
+<h3>Sintomi</h3><p>L'app sulla TV segnala che nessun controller risponde.</p>
+<h3>Causa probabile</h3><p>TV e controller su reti diverse, rete ospiti o isolamento dei client, controller spento, uscita ESP32 disattivata.</p>
+<h3>Diagnosi</h3><p>Dal telefono, sulla stessa rete della TV, apri la pagina del controller: nel riquadro <em>Stato</em> la riga <em>TV</em> dice <em>Rilevata</em> se la TV lo ha cercato o gli ha inviato colori di recente. Sulla TV controlla <em>Uscite</em>.</p>
+<h3>Soluzione</h3><p>Metti entrambi sulla stessa rete con i messaggi broadcast consentiti; attiva l'uscita ESP32; premi <em>Cerca ora</em>.</p>
+<h3>Risultato atteso</h3><p>Il controller compare in <em>Uscite</em> e la striscia segue l'immagine.</p>
+<p class="muted">Vedi: <a href="app-tv.html">App per la TV</a> · <a href="wifi.html#indirizzo">Trovare il controller</a></p>
+</section>
+<section class="issue" id="striscia-spenta" style="padding:18px">
+<h2>La striscia resta spenta (o si accende solo in parte)</h2>
+<h3>Sintomi</h3><p>Nessuna luce, oppure solo un tratto.</p>
+<h3>Causa probabile</h3><p>Illuminazione spenta; modalità <em>Segui l'immagine</em> senza colori dalla TV; disposizione non salvata (32 pixel di base); alimentazione, massa, verso della striscia o pin dati.</p>
+<h3>Diagnosi</h3><p>Nella scheda <em>Home</em> guarda il riquadro <em>Stato</em> (riga <em>Fotogrammi dalla TV</em>), poi scegli <em>Colore fisso</em>. Se si accende, il cablaggio è a posto: il problema è TV o rete. Se si accende solo l'inizio, controlla i pixel per lato. Se resta buia, controlla 12 V, GND comune, ingresso DIN e <em>Pin dati</em>.</p>
+<h3>Soluzione</h3><p>Accendi <em>Illuminazione</em>; correggi e salva la disposizione; ripara il cablaggio (GPIO 23 → 330 Ω → DIN).</p>
+<h3>Risultato atteso</h3><p>Tutta la striscia si accende con il colore fisso.</p>
+<p class="muted">Vedi: <a href="montaggio.html#schema">Schema di cablaggio</a> · <a href="calibrazione.html">Calibrazione</a></p>
+</section>
+<section class="issue" id="colori" style="padding:18px">
+<h2>I colori sono sbagliati</h2>
+<h3>Sintomi</h3><p>Il rosso appare verde o blu; primi LED casuali o sfarfallanti.</p>
+<h3>Causa probabile</h3><p>Ordine colori diverso da BRG (rosso scambiato), oppure disturbo sui dati (sfarfallio).</p>
+<h3>Diagnosi</h3><p>In <em>Colore fisso</em>, con il colore personalizzato <code>#ff0000</code>, guarda cosa si accende.</p>
+<h3>Soluzione</h3><p>Cambia l'ordine nel codice e ricompila. Per lo sfarfallio: filo dati corto, resistenza da 330 Ω, massa comune, eventuale adattatore di livello.</p>
+<h3>Risultato atteso</h3><p>Rosso, verde e blu corrispondono.</p>
+<p class="muted">Vedi: <a href="calibrazione.html#colori">Ordine dei colori</a> · <a href="componenti.html">Componenti</a></p>
+</section>
+<section class="issue" id="orientamento" style="padding:18px">
+<h2>L'orientamento è sbagliato</h2>
+<h3>Sintomi</h3><p>I colori del lato destro appaiono a sinistra, o tutto è ruotato.</p>
+<h3>Causa probabile</h3><p>Angolo di partenza o verso errati, spesso perché si è ragionato guardando il retro (come nella foto) invece che il davanti.</p>
+<h3>Diagnosi</h3><p>Nella scheda <em>Disposizione</em> premi <em>Accendi la striscia</em> e confronta, da davanti: alto rosso, destra verde, basso giallo, sinistra blu, primo pixel bianco.</p>
+<h3>Soluzione</h3><p>Correggi angolo, verso e pixel per lato, poi <em>Salva disposizione</em>.</p>
+<h3>Risultato atteso</h3><p>Ogni lato mostra il suo colore.</p>
+<p class="muted">Vedi: <a href="calibrazione.html">Calibrazione</a></p>
+</section>
+<section class="issue" id="cattura" style="padding:18px">
+<h2>La cattura dello schermo non funziona</h2>
+<h3>Sintomi</h3><p>L'app dice che questa TV non permette di catturare lo schermo, o che la cattura non funziona; striscia al buio in <em>Segui l'immagine</em>.</p>
+<h3>Causa probabile</h3><p>La TV non ha la cattura hardware; serve un certificato Partner; oppure stai guardando un contenuto protetto o un menu con la cattura software.</p>
+<h3>Diagnosi</h3><p>Apri <em>Diagnostica</em> e <em>Immagini di prova</em>; prova con contenuti diversi. Il registro può mostrare <code>CaptureError invalid HW condition</code>. Subito dopo l'accensione il processore può non essere pronto: il servizio riprova.</p>
+<h3>Soluzione</h3><p>Attendi un minuto e riavvia la TV; reinstalla con certificato Partner se la TV usa la cattura software. Se il modello non ha nessuna cattura, non c'è soluzione.</p>
+<h3>Risultato atteso</h3><p>La striscia segue le immagini di prova.</p>
+<p class="muted">Vedi: <a href="compatibilita.html">Compatibilità</a> · <a href="app-tv.html#certificato">Certificato</a></p>
+</section>
+<section class="issue" id="servizio" style="padding:18px">
+<h2>Il servizio in sottofondo si ferma o non parte</h2>
+<h3>Sintomi</h3><p>La striscia segue solo dopo aver aperto l'app, o mai; compare il banner con <em>Avvia</em>.</p>
+<h3>Causa probabile</h3><p>Il servizio non è ancora partito (circa un minuto dopo l'accensione), è stato rimosso installando la sola interfaccia, o la versione è vecchia (Tizen 5.5–7 richiede almeno la 1.2.2).</p>
+<h3>Diagnosi</h3><p>Apri Ambilight dopo un minuto e guarda lo stato.</p>
+<h3>Soluzione</h3><p>Premi <em>Avvia</em>; reinstalla il pacchetto completo compilando <code>tv/ui</code>.</p>
+<h3>Risultato atteso</h3><p>Il servizio resta attivo anche dopo un riavvio della TV.</p>
+<p class="muted">Vedi: <a href="app-tv.html">App per la TV</a></p>
+</section>
+<section class="issue" id="app-non-parte" style="padding:18px">
+<h2>L'app sulla TV non si installa o non si avvia</h2>
+<h3>Sintomi</h3><p>Errore di installazione, schermata vuota o di errore.</p>
+<h3>Causa probabile</h3><p>Certificato non valido per quella TV, app precedente firmata diversamente, interfaccia non costruita prima del pacchetto, modalità sviluppatore o <em>Host PC IP</em> errati.</p>
+<h3>Diagnosi</h3><p>Controlla <em>DEVELOP MODE</em>, l'IP, il DUID nel certificato e che <code>tv/ui/index.html</code> esista.</p>
+<h3>Soluzione</h3><p>Cancella l'app esistente, esegui <code>npm run build</code> in <code>tv/app</code>, ricompila e reinstalla.</p>
+<h3>Risultato atteso</h3><p>L'app si apre sulla schermata iniziale.</p>
+<p class="muted">Vedi: <a href="app-tv.html">App per la TV</a> · <a href="app-tv.html#certificato">Certificato</a></p>
+</section>
+<section class="issue" id="hyperhdr-errore" style="padding:18px">
+<h2>HyperHDR non funziona</h2>
+<h3>Sintomi</h3><p>Stato non connesso, o luci che non cambiano.</p>
+<h3>Causa probabile</h3><p>Server Flatbuffers spento, indirizzo o porta errati, TV in un'altra sottorete, priorità di un'altra sorgente più bassa, bande nere attive.</p>
+<h3>Diagnosi</h3><p>In <em>Uscite</em> leggi il messaggio dopo <em>Applica e prova</em>; in HyperHDR controlla la sorgente attiva.</p>
+<h3>Soluzione</h3><p>Attiva Flatbuffers sulla porta 19400, correggi l'indirizzo, autorizza la TV, abbassa il numero di priorità, spegni il rilevamento delle bande.</p>
+<h3>Risultato atteso</h3><p>In HyperHDR compare <em>Tizen Ambilight</em> e le luci seguono.</p>
+<p class="muted">Vedi: <a href="hyperhdr.html">HyperHDR</a></p>
+</section>
+<section class="issue" id="aggiornamento" style="padding:18px">
+<h2>L'aggiornamento del firmware fallisce</h2>
+<h3>Sintomi</h3><p><code>Host ambilight.local Not Found</code>, <code>No response from the ESP</code>, <code>Authentication Failed</code>, o nessuna porta USB.</p>
+<h3>Causa probabile</h3><p>Nome non risolto, indirizzo errato, password diversa, firewall, cavo solo di ricarica o driver mancante.</p>
+<h3>Diagnosi</h3><p>Apri <code>http://&lt;ip&gt;/status</code>. Il registro remoto (porta 2323) mostra <code>[OTA] Error 2</code> se il firewall blocca, <code>[OTA] Error 1</code> se il firmware non sta nello spazio (schede programmate prima della versione 1.0.0).</p>
+<h3>Soluzione</h3><p>Usa l'IP, la password corretta, autorizza Python nel firewall, oppure carica via USB; per <em>Error 1</em> ricarica una volta via USB.</p>
+<h3>Risultato atteso</h3><p>Il controller si riavvia in 10–20 secondi con la nuova versione e le impostazioni conservate.</p>
+<p class="muted">Vedi: <a href="firmware.html">Firmware</a></p>
+</section>
+<section class="issue" id="web-non-disponibile" style="padding:18px">
+<h2>Il web controller non si apre</h2>
+<h3>Sintomi</h3><p>Il browser non carica la pagina.</p>
+<h3>Causa probabile</h3><p>Controller spento o su un'altra rete, indirizzo cambiato, telefono sui dati mobili, o controller tornato in <code>ambilight-setup</code>.</p>
+<h3>Diagnosi</h3><p>Cerca la rete <code>ambilight-setup</code>; controlla il telefono sia sul Wi-Fi di casa; guarda il router.</p>
+<h3>Soluzione</h3><p>Ricollega il controller alla rete o usa l'IP giusto; togli e ridai alimentazione.</p>
+<h3>Risultato atteso</h3><p>La scheda <em>Home</em> si apre e mostra lo stato.</p>
+<p class="muted">Vedi: <a href="wifi.html">Wi-Fi</a></p>
+</section>
+<section class="issue" id="connessione" style="padding:18px">
+<h2>La connessione cade</h2>
+<h3>Sintomi</h3><p>La striscia si spegne e riaccende, o il controller sparisce a tratti.</p>
+<h3>Causa probabile</h3><p>Segnale Wi-Fi debole (il controller è dietro lo schermo), router riavviato, alimentazione instabile.</p>
+<h3>Diagnosi</h3><p>Nel riquadro <em>Stato</em> guarda <em>Wi-Fi</em> (segnale) e <em>Salute</em> (segnala riavvii per calo di tensione o errore); controlla il registro. Se la rete resta assente per 90 secondi la scheda si riavvia da sola.</p>
+<h3>Soluzione</h3><p>Avvicina il router o un punto di accesso, riposiziona il contenitore, verifica alimentatore, saldature e condensatori.</p>
+<h3>Risultato atteso</h3><p>Il collegamento resta stabile; dopo un'interruzione si ristabilisce da solo.</p>
+<p class="muted">Vedi: <a href="wifi.html">Wi-Fi</a> · <a href="montaggio.html#schema">Schema di cablaggio</a></p>
+</section>
+<div class="note "><span class="note-title">Ancora bloccato?</span><p>Annota il modello della TV, la versione (1.6.0) e fotografa la schermata <em>Diagnostica</em>. Il registro del servizio TV si legge eseguendo <code>tools/server.py</code> su un computer della stessa rete; quello dell'ESP32 via USB o sulla porta 2323. Per problemi legati al progetto originale: <a href="https://github.com/exzos28/tizen-os-ambilight/issues/new/choose">apri una segnalazione</a> (in inglese).</p></div>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Registro (log)</dt><dd>La cronaca dei messaggi di un programma, utile per capire cosa va storto.</dd><dt>Broadcast</dt><dd>Un messaggio inviato a tutti gli apparecchi della rete locale.</dd><dt>Firewall</dt><dd>La protezione del computer che blocca connessioni non autorizzate.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="hyperhdr.html">← HyperHDR (facoltativo)</a>
+<a class="btn primary next" href="index.html">Torna all'indice</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>

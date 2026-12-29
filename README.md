@@ -1,95 +1,87 @@
-# Tizen OS Ambilight
+# Tizen OS Ambilight, edizione italiana
 
-**Ambilight for Samsung TVs, straight from the video processor.** No HDMI splitter, no camera.
+**Ambilight per le TV Samsung, direttamente dal processore video.** Senza splitter HDMI e senza fotocamera.
 
-[![Release](https://img.shields.io/github/v/release/exzos28/tizen-os-ambilight?style=flat-square)](https://github.com/exzos28/tizen-os-ambilight/releases/latest) [![Build](https://img.shields.io/github/actions/workflow/status/exzos28/tizen-os-ambilight/build.yml?branch=main&style=flat-square&label=build)](https://github.com/exzos28/tizen-os-ambilight/actions/workflows/build.yml) [![License](https://img.shields.io/github/license/exzos28/tizen-os-ambilight?style=flat-square)](LICENSE)
+Questa è la versione italiana di [tizen-os-ambilight](https://github.com/exzos28/tizen-os-ambilight) di [exzos28](https://github.com/exzos28), distribuita con licenza [MIT](LICENSE). Versione di partenza: 1.6.0. Il progetto, il codice originale e le fotografie sono del suo autore.
 
-![Ambilight in action](docs/media/demo.gif)
+**[Guida illustrata](docs/guida/index.html)** e **[sito](docs/index.html)**: pagine statiche in `docs/`, pronte per GitHub Pages (in alternativa aprile nel browser dopo aver scaricato il codice).
 
-> [!TIP]
-> **Want one behind your TV?** Follow the **[step-by-step build guide →](docs/BUILDING.md)**: parts, wiring, flashing and setup, with pictures. Already have HyperHDR and WLED or Hue? The guide covers that too, with no soldering.
+> [!IMPORTANT]
+> Questa edizione **non ha release pubblicate**. I file delle release del progetto originale e la voce nel catalogo di Apps2Samsung installano l'**interfaccia originale in inglese**. Per l'italiano, firmware e app TV vanno compilati da questo codice.
 
-## How it works
+![Installazione reale della striscia LED](docs/assets/hardware/tv-led-strip-installation.webp)
+
+*Esempio reale di installazione della striscia LED sul retro del televisore, lungo il perimetro dello schermo.*
+*Foto: exzos28, progetto originale tizen-os-ambilight (licenza MIT)*
+
+## Come funziona
 
 ```mermaid
 flowchart LR
-  subgraph TV["Samsung TV"]
+  subgraph TV["TV Samsung"]
     direction TB
-    VP["Video processor<br/><small>measures edge colors after decoding, DRM too</small>"]
-    SVC["Service<br/><small>14 samples · ~7 fps</small>"]
-    APP["TV app<br/><small>on/off · brightness · status</small>"]
+    VP["Processore video<br/><small>misura i colori ai bordi</small>"]
+    SVC["Servizio .NET<br/><small>14 campioni · circa 7 al secondo</small>"]
+    APP["App TV<br/><small>comandi e stato</small>"]
     VP --> SVC
     APP <-. MessagePort .-> SVC
   end
-  PHONE["Phone<br/><small>controller web app</small>"]
-  ESP["ESP32<br/><small>interpolate · color-correct · smooth</small>"]
-  STRIP["LED strip<br/><small>WS2811 · 12 V</small>"]
-  HH["HyperHDR<br/><small>optional</small>"]
-  SVC -- "UDP frames" --> ESP
+  PHONE["Telefono<br/><small>web controller</small>"]
+  ESP["ESP32<br/><small>interpola · corregge · ammorbidisce</small>"]
+  STRIP["Striscia LED<br/><small>WS2811 · 12 V</small>"]
+  HH["HyperHDR<br/><small>facoltativo</small>"]
+  SVC -- "UDP" --> ESP
   APP -- "HTTP" --> ESP
   PHONE -- "HTTP" --> ESP
   ESP --> STRIP
-  SVC -. "TCP" .-> HH
+  SVC -. "TCP 19400" .-> HH
 ```
 
-The TV finds its controllers on its own. [Architecture](docs/ARCHITECTURE.md) · [Protocol](protocol/README.md) · [How the capture API was found](docs/RESEARCH.md)
+La TV trova i controller da sola.
 
-## Screens
+## TV supportate
 
-<p>
-  <img src="docs/media/tv-home@2x.png" width="49%" alt="TV app home: lighting switch, brightness, mode, style presets, status">
-  <img src="docs/media/tv-home-problem@2x.png" width="49%" alt="TV app when the controller stops answering: the problem and a Search now button on top">
-</p>
-<p>
-  <img src="docs/media/web-ui-home@2x.png" width="195" alt="Controller web app on a phone: lighting switch, brightness, mode and static colors, live status">
-  <img src="docs/media/web-ui-layout@2x.png" width="195" alt="Controller web app on a phone: strip layout with the sides in their preview colors, LEDs per side">
-</p>
+L'app si installa da Tizen 5.5 in poi (TV dal 2020). La cattura richiede anche l'hardware di misura dell'immagine che Samsung ha aperto per Hue Sync, quindi non tutti i modelli lo hanno. I dati provengono dalle segnalazioni al progetto originale.
 
-## Supported TVs
-
-The app installs on Tizen 5.5 and later (2020+ TVs). Capture also needs the picture-measurement hardware that Samsung opened for Hue Sync, so not every model has it.
-
-| Model | Year | Tizen | Status |
+| Modello | Anno | Tizen | Stato |
 |---|---|---|---|
-| S95H · S90H · S85H | 2026 | 9.0 – 10.0 | ✅ Confirmed support [#36](https://github.com/exzos28/tizen-os-ambilight/issues/36) [#35](https://github.com/exzos28/tizen-os-ambilight/issues/35) [#56](https://github.com/exzos28/tizen-os-ambilight/issues/56) |
-| QN90D · QN92D · Q70D · Q60D · S85D | 2024 | 8.0 – 9.0 | ✅ Confirmed support [#46](https://github.com/exzos28/tizen-os-ambilight/issues/46) [#78](https://github.com/exzos28/tizen-os-ambilight/issues/78) |
-| S90C | 2023 | 7.0 | ✅ Confirmed support [#15](https://github.com/exzos28/tizen-os-ambilight/issues/15) |
-| S95B | 2022 | 6.5 | ✅ Confirmed support [#14](https://github.com/exzos28/tizen-os-ambilight/issues/14) |
-| Q8FA | — | — | ✅ Confirmed support [#63](https://github.com/exzos28/tizen-os-ambilight/issues/63) |
-| BU8000 | 2022 | 6.5 | ⏳ Waiting for verification [#16](https://github.com/exzos28/tizen-os-ambilight/issues/16) |
-| AU7002 · Q60A | 2021 | 6.0 | ✅ Confirmed support¹ [#61](https://github.com/exzos28/tizen-os-ambilight/issues/61) [#57](https://github.com/exzos28/tizen-os-ambilight/issues/57) |
-| AU9000 · AU7600 | 2021 | 6.0 | ⏳ Waiting for verification [#54](https://github.com/exzos28/tizen-os-ambilight/issues/54) [#45](https://github.com/exzos28/tizen-os-ambilight/issues/45) |
-| Q90T · Q80T · TU8079 | 2020 | 5.5 | ⏳ Waiting for verification [#38](https://github.com/exzos28/tizen-os-ambilight/issues/38) [#62](https://github.com/exzos28/tizen-os-ambilight/issues/62) [#37](https://github.com/exzos28/tizen-os-ambilight/issues/37) |
-| Q6F | — | — | ⏳ Waiting for verification [#2](https://github.com/exzos28/tizen-os-ambilight/issues/2) |
+| S95H · S90H · S85H | 2026 | 9.0 – 10.0 | ✅ Supporto confermato [#36](https://github.com/exzos28/tizen-os-ambilight/issues/36) [#35](https://github.com/exzos28/tizen-os-ambilight/issues/35) [#56](https://github.com/exzos28/tizen-os-ambilight/issues/56) |
+| QN90D · QN92D · Q70D · Q60D · S85D | 2024 | 8.0 – 9.0 | ✅ Supporto confermato [#46](https://github.com/exzos28/tizen-os-ambilight/issues/46) [#78](https://github.com/exzos28/tizen-os-ambilight/issues/78) |
+| S90C | 2023 | 7.0 | ✅ Supporto confermato [#15](https://github.com/exzos28/tizen-os-ambilight/issues/15) |
+| S95B | 2022 | 6.5 | ✅ Supporto confermato [#14](https://github.com/exzos28/tizen-os-ambilight/issues/14) |
+| Q8FA | — | — | ✅ Supporto confermato [#63](https://github.com/exzos28/tizen-os-ambilight/issues/63) |
+| BU8000 | 2022 | 6.5 | ⏳ In attesa di verifica [#16](https://github.com/exzos28/tizen-os-ambilight/issues/16) |
+| AU7002 · Q60A | 2021 | 6.0 | ✅ Supporto confermato¹ [#61](https://github.com/exzos28/tizen-os-ambilight/issues/61) [#57](https://github.com/exzos28/tizen-os-ambilight/issues/57) |
+| AU9000 · AU7600 | 2021 | 6.0 | ⏳ In attesa di verifica [#54](https://github.com/exzos28/tizen-os-ambilight/issues/54) [#45](https://github.com/exzos28/tizen-os-ambilight/issues/45) |
+| Q90T · Q80T · TU8079 | 2020 | 5.5 | ⏳ In attesa di verifica [#38](https://github.com/exzos28/tizen-os-ambilight/issues/38) [#62](https://github.com/exzos28/tizen-os-ambilight/issues/62) [#37](https://github.com/exzos28/tizen-os-ambilight/issues/37) |
+| Q6F | — | — | ⏳ In attesa di verifica [#2](https://github.com/exzos28/tizen-os-ambilight/issues/2) |
 
-¹ Since [v1.5.0](https://github.com/exzos28/tizen-os-ambilight/releases/tag/v1.5.0), installed with a Partner certificate. The app reads the video itself on these TVs, so menus, this app and protected video (Netflix, HDMI with HDCP) stay dark.
+¹ Dalla [v1.5.0](https://github.com/exzos28/tizen-os-ambilight/releases/tag/v1.5.0), installata con un certificato Partner. Su queste TV l'app legge il video da sé, quindi menu, l'app stessa e video protetti (Netflix, HDMI con HDCP) restano al buio.
 
-[Install the app](#install-the-tv-app) — its home screen tells you whether your TV works. [Report it](docs/CONTRIBUTING.md) either way.
+## Per cominciare
 
-## Get started
+1. [Controlla la TV](docs/guida/compatibilita.html) prima di comprare.
+2. Procura i [componenti](docs/guida/componenti.html): ESP32 classico (ESP32-WROOM-32), striscia WS2811 a 12 V, alimentatore 12 V, convertitore 12→5 V, condensatori, resistenza da 330 Ω.
+3. [Monta](docs/guida/montaggio.html) seguendo lo schema (GPIO 23 → 330 Ω → dati; misura 5 V prima di collegare l'ESP32).
+4. [Compila e carica il firmware](docs/guida/firmware.html):
 
-```mermaid
-flowchart LR
-  A["1 · Build<br/><small>ESP32 + strip + PSU</small>"] --> B["2 · Flash<br/><small>Wi-Fi via the ambilight-setup hotspot</small>"]
-  B --> C["3 · Calibrate<br/><small>in the controller's web app</small>"]
-  C --> D["4 · Install the TV app<br/><small>Apps2Samsung, or build it</small>"]
-```
+   ```sh
+   cd esp32/web && npm install
+   cd .. && pio run -t upload
+   ```
+5. [Collega il Wi-Fi](docs/guida/wifi.html) (rete `ambilight-setup`), poi [calibra](docs/guida/calibrazione.html).
+6. [Compila e installa l'app sulla TV](docs/guida/app-tv.html):
 
-**[Build guide](docs/BUILDING.md)** · [Hardware](docs/HARDWARE.md) · [Installation](docs/INSTALL.md) · [Updating the firmware](docs/UPDATING.md) · [Latest release](https://github.com/exzos28/tizen-os-ambilight/releases/latest)
+   ```sh
+   cd tv/app && npm ci && npm run build
+   ```
 
-## Install the TV app
+   poi compila ed esegui il progetto `tv/ui` da VS Code con l'estensione Tizen.
 
-The quickest way is [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung): no Tizen Studio, no build.
+Problemi? [Risoluzione dei problemi](docs/guida/problemi.html). HyperHDR: [capitolo facoltativo](docs/guida/hyperhdr.html).
 
-1. Turn on Developer Mode on the TV: open **Apps**, press **1 2 3 4 5** on the remote, switch *Developer mode* on and enter the IP of the computer or phone running Apps2Samsung as *Host PC IP*. Restart the TV: hold the power button for ~5 s.
-2. Open Apps2Samsung on that computer or phone (same network as the TV) and pick the TV.
-3. Find **Tizen OS Ambilight** in the catalog and press *Install*. The first install asks you to sign in to Samsung once to create a certificate for your TV.
-4. Open **Ambilight** on the TV and press **Start** in the banner. From then on the service starts by itself when the TV boots.
+## Documentazione tecnica (in inglese)
 
-Installed it from VS Code before? Delete it on the TV first: a package signed with another certificate can't be installed over it. A release `.wgt`, TV-Store, building from source: [Installation § TV apps](docs/INSTALL.md#4-tv-apps).
+[Architettura](docs/ARCHITECTURE.md) · [Rete e protocollo](docs/NETWORKING.md) · [Hardware](docs/HARDWARE.md) · [Installazione](docs/INSTALL.md) · [Costruzione](docs/BUILDING.md) · [Aggiornamenti](docs/UPDATING.md) · [HyperHDR](docs/HYPERHDR.md) · [App TV](tv/README.md) · [Kit UI](packages/ui/README.md) · [Strumenti](tools/README.md) · [Contribuire](docs/CONTRIBUTING.md) · [Licenza MIT](LICENSE)
 
-## More
-
-[Networking](docs/NETWORKING.md) · [HyperHDR](docs/HYPERHDR.md) · [TV apps](tv/README.md) · [UI kit](packages/ui/README.md) · [Tools](tools/README.md) · [Contributing](docs/CONTRIBUTING.md) · MIT [License](LICENSE)
-
-<sub>Created for educational purposes through reverse engineering. No responsibility is assumed for any use of this code, including violations of third-party terms of service or damage to equipment. Use at your own risk.</sub>
+<sub>Creato a scopo didattico tramite reverse engineering. Non si assume alcuna responsabilità per l'uso di questo codice, incluse violazioni dei termini di servizio di terzi o danni alle apparecchiature. Usalo a tuo rischio.</sub>

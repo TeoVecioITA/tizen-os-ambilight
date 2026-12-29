@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Firmware ESP32 · Guida Ambilight</title>
+<meta name="description" content="Compilare e caricare il programma sulla scheda.">
+<meta name="theme-color" content="#0b0e13">
+<link rel="icon" href="../assets/img/logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+<script src="../assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="nav">
+<nav class="nav-in" aria-label="Principale">
+<a class="brand" href="../index.html"><img src="../assets/img/logo.svg" alt="" width="34" height="34">Ambilight <small>edizione italiana</small></a>
+<ul class="nav-links" id="menu">
+<li><a href="../index.html">Home</a></li>
+<li><a href="../index.html#funzionalita">Funzionalità</a></li>
+<li><a href="../guida/index.html" aria-current="page">Guida</a></li>
+<li><a href="../index.html#hardware">Hardware</a></li>
+<li><a href="../index.html#compatibilita">Compatibilità</a></li>
+<li><a href="../guida/problemi.html">Risoluzione problemi</a></li>
+<li><a href="../index.html#faq">FAQ</a></li>
+<li><a href="https://github.com/exzos28/tizen-os-ambilight" title="Repository del progetto originale">GitHub</a></li>
+</ul>
+<a class="btn primary nav-cta" href="../guida/index.html">Inizia ora</a>
+<button type="button" class="btn menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+</nav>
+</header>
+<main id="contenuto">
+<div class="wrap guide">
+<nav class="toc" aria-label="Capitoli della guida"><details open><summary>Capitoli della guida</summary><ol>
+<li><a href="index.html">Indice</a></li>
+<li><a href="introduzione.html">1. Introduzione</a></li>
+<li><a href="compatibilita.html">2. Compatibilità TV</a></li>
+<li><a href="componenti.html">3. Componenti</a></li>
+<li><a href="montaggio.html">4. Montaggio</a></li>
+<li><a href="firmware.html" aria-current="page">5. Firmware ESP32</a></li>
+<li><a href="wifi.html">6. Wi-Fi</a></li>
+<li><a href="calibrazione.html">7. LED e calibrazione</a></li>
+<li><a href="app-tv.html">8. App per la TV</a></li>
+<li><a href="hyperhdr.html">9. HyperHDR (facoltativo)</a></li>
+<li><a href="problemi.html">10. Risoluzione dei problemi</a></li>
+</ol></details></nav>
+<article class="article">
+<p class="kicker">Capitolo 5 di 10</p>
+<h1>Firmware ESP32</h1>
+<p class="lead">Compilare e caricare il programma sulla scheda.</p>
+
+<div class="note warn"><span class="note-title">Per l'italiano si compila</span><p>Questa edizione italiana non ha release pubblicate. I file delle release del progetto originale e il catalogo di Apps2Samsung installano l'<strong>interfaccia originale in inglese</strong>. Il firmware italiano si ottiene compilando il codice di questa edizione. Caricare in seguito un file <code>app.bin</code> originale riporta il web controller in inglese.</p></div>
+<h2>Cosa installare sul computer</h2>
+<ul>
+<li><a href="https://code.visualstudio.com/">Visual Studio Code</a> con l'estensione <a href="https://platformio.org/install">PlatformIO</a> (oppure PlatformIO da riga di comando).</li>
+<li><a href="https://nodejs.org/">Node.js</a> 18 o successivo, con npm: la compilazione costruisce anche il web controller.</li>
+<li>Il codice di <strong>questa edizione italiana</strong> (la cartella del repository da cui proviene questo sito), salvata sul computer.</li>
+</ul>
+<h2>Compilare e caricare via USB</h2>
+<ol class="steps"><li>Collega l'ESP32 al computer con un cavo USB che trasporti <strong>dati</strong> (alcuni cavi servono solo a ricaricare).</li>
+<li>Apri un terminale (in VS Code: il terminale di PlatformIO) nella cartella dell'edizione italiana e installa le parti del web controller, una volta sola:<pre tabindex="0"><code>cd esp32/web
+npm install</code></pre></li>
+<li>Compila e carica:<pre tabindex="0"><code>cd ..
+pio run -t upload</code></pre></li>
+<li>Se vuoi leggere i messaggi della scheda:<pre tabindex="0"><code>pio device monitor</code></pre></li></ol>
+<p>La velocità del monitor è 115200 baud. Il caricamento con <code>pio run -t upload</code> conserva le impostazioni salvate.</p>
+<h2 id="driver">Driver e porta</h2>
+<p>Sulla scheda c'è un chip che fa da ponte USB. Se il computer non crea la porta, installa il driver giusto: <a href="https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers">CP210x</a> oppure <a href="https://www.wch-ic.com/downloads/CH341SER_EXE.html">CH340</a> (la sigla è stampata sul chip).</p>
+<div class="table" tabindex="0" role="region" aria-label="Tabella: Sistema, Nome tipico della porta, Dove guardare"><table><thead><tr><th scope="col">Sistema</th><th scope="col">Nome tipico della porta</th><th scope="col">Dove guardare</th></tr></thead><tbody><tr><th scope="row">Windows</th><td><code>COM3</code> (il numero cambia)</td><td>Gestione dispositivi → Porte (COM e LPT)</td></tr><tr><th scope="row">macOS</th><td><code>/dev/cu.usbserial-…</code></td><td>Terminale: <code>ls /dev/cu.*</code></td></tr><tr><th scope="row">Linux</th><td><code>/dev/ttyUSB0</code></td><td>Terminale: <code>ls /dev/ttyUSB*</code></td></tr></tbody></table></div>
+<p>Se PlatformIO sceglie la porta sbagliata, imposta <code>upload_port</code> nella sezione <code>[env:esp32dev]</code> di <code>esp32/platformio.ini</code>.</p>
+<h2 id="webflasher">Alternativa: ESP Web Flasher</h2>
+<p>Puoi creare i file da caricare con lo script <code>esp32/scripts/make_release.sh</code> (richiede <code>bash</code>, <code>python3</code>, <code>shasum</code> e PlatformIO; pensato per Linux e macOS). Li trovi in <code>esp32/release/</code>.</p>
+<div class="table wide" tabindex="0" role="region" aria-label="Tabella: File, Indirizzo, Quando, Impostazioni"><table><thead><tr><th scope="col">File</th><th scope="col">Indirizzo</th><th scope="col">Quando</th><th scope="col">Impostazioni</th></tr></thead><tbody><tr><th scope="row"><code>ambilight-esp32-factory.bin</code></th><td><code>0x0</code></td><td>Primo caricamento o ripartenza da zero</td><td><strong>Cancellate</strong> (Wi-Fi, disposizione)</td></tr><tr><th scope="row"><code>ambilight-esp32-app.bin</code></th><td><code>0x10000</code></td><td>Aggiornamento di una scheda già programmata</td><td>Conservate</td></tr></tbody></table></div>
+<ol class="steps"><li>In Chrome o Edge apri <a href="https://espressif.github.io/esptool-js/">ESP Web Flasher</a>.</li>
+<li>Premi <em>Connect</em> e scegli la porta della scheda.</li>
+<li>In <em>Flash Address</em> scrivi l'indirizzo della tabella, scegli il file e premi <em>Program</em>.</li>
+<li>Al termine scollega e ricollega la scheda.</li></ol>
+<h2 id="errori">Errori comuni</h2>
+<div class="table" tabindex="0" role="region" aria-label="Tabella: Messaggio o sintomo, Cosa fare"><table><thead><tr><th scope="col">Messaggio o sintomo</th><th scope="col">Cosa fare</th></tr></thead><tbody><tr><th scope="row">Nessuna porta, oppure <code>No serial data received</code></th><td>Cambia cavo (dati) o installa il driver.</td></tr><tr><th scope="row"><code>Failed to connect to ESP32: Wrong boot mode detected</code></th><td>Tieni premuto <strong>BOOT</strong> mentre si collega e rilascialo quando inizia a scrivere.</td></tr><tr><th scope="row">La compilazione si ferma su npm</th><td>Controlla Node.js (18 o successivo) e ripeti <code>npm install</code> in <code>esp32/web</code>.</td></tr></tbody></table></div>
+<div class="note warn"><span class="note-title">BOOT: due usi diversi</span><p><strong>Durante il caricamento</strong> BOOT serve a far entrare la scheda in modalità scrittura. <strong>Mentre il firmware è in funzione</strong>, tenerlo premuto 3 secondi <strong>azzera tutte le impostazioni</strong>, Wi-Fi compreso.</p></div>
+<h2 id="primo-avvio">Primo avvio</h2>
+<p>Senza una rete salvata, la scheda apre la rete Wi-Fi <code>ambilight-setup</code>. Nel monitor seriale compaiono righe come <code>Starting Tizen OS Ambilight 1.6.0</code> e l'avviso che avvia il punto di accesso. La striscia spenta è normale. Continua con il <a href="wifi.html">Wi-Fi</a>.</p>
+<h2 id="aggiornare">Aggiornare in seguito via Wi-Fi</h2>
+<p>Con il controller in rete, dalla cartella <code>esp32</code>:</p>
+<pre tabindex="0"><code>pio run -e ota -t upload</code></pre>
+<p>Usa il nome <code>ambilight.local</code> e la password di aggiornamento <code>123456</code>. Cambiala nella scheda <em>Dispositivo</em> (poi aggiorna <code>--auth</code> nella sezione <code>[env:ota]</code> di <code>platformio.ini</code>). Se il nome non funziona, metti l'indirizzo IP in <code>upload_port</code>. Il firewall del computer deve permettere la connessione. Altri modi: <a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/docs/UPDATING.md">aggiornamento del firmware</a> (in inglese).</p>
+<details><summary>Parole nuove di questo capitolo</summary><div><dl class="glossary"><dt>Flashare</dt><dd>Scrivere il firmware nella memoria della scheda.</dd><dt>Driver</dt><dd>Il programmino che permette al computer di riconoscere un apparecchio.</dd><dt>Porta seriale</dt><dd>Il canale con cui computer e scheda comunicano via USB.</dd><dt>OTA</dt><dd>«Over The Air»: aggiornamento senza fili.</dd><dt>PlatformIO</dt><dd>Lo strumento che compila e carica programmi su schede elettroniche.</dd><dt>Terminale</dt><dd>La finestra in cui si digitano i comandi.</dd><dt>0x0, 0x10000</dt><dd>Posizioni nella memoria, scritte in esadecimale.</dd></dl></div></details>
+<nav class="pager" aria-label="Capitoli">
+<a class="btn" href="montaggio.html">← Montaggio</a>
+<a class="btn primary next" href="wifi.html">Wi-Fi →</a>
+</nav>
+</article>
+</div>
+</main>
+<footer>
+<div class="wrap foot-grid">
+<div><h2>Ambilight per TV Samsung Tizen</h2><p>Edizione italiana, versione 1.6.0. Basata sul progetto <a href="https://github.com/exzos28/tizen-os-ambilight">tizen-os-ambilight</a> di <a href="https://github.com/exzos28">exzos28</a>.</p></div>
+<div><h2>Sito</h2><ul><li><a href="../guida/index.html">Guida illustrata</a></li><li><a href="../guida/problemi.html">Risoluzione dei problemi</a></li><li><a href="../index.html#faq">Domande frequenti</a></li></ul></div>
+<div><h2>Progetto originale (in inglese)</h2><ul><li><a href="https://github.com/exzos28/tizen-os-ambilight">GitHub</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/tree/main/docs">Documentazione tecnica</a></li><li><a href="https://github.com/exzos28/tizen-os-ambilight/blob/main/LICENSE">Licenza MIT</a></li></ul></div>
+<div><h2>Avvertenza</h2><p>Progetto realizzato a scopo didattico tramite reverse engineering, senza garanzie. Lo usi a tuo rischio. Non è affiliato a Samsung.</p></div>
+</div>
+</footer>
+</body>
+</html>
