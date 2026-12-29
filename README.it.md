@@ -5,7 +5,7 @@
   Una striscia LED dietro la TV segue i colori dell'immagine: senza fotocamera e senza splitter HDMI.
 </p>
 
-<p align="center">🇬🇧 <a href="README.md">English</a> · 🇮🇹 <b>Italiano</b></p>
+<p align="center">🌐 <a href="README.md">English</a> · <b>Italiano</b></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">

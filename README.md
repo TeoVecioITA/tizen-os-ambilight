@@ -5,7 +5,7 @@
   An LED strip behind the TV follows the colors of the picture: no camera, no HDMI splitter.
 </p>
 
-<p align="center">🇬🇧 <b>English</b> · 🇮🇹 <a href="README.it.md">Italiano</a></p>
+<p align="center">🌐 <b>English</b> · <a href="README.it.md">Italiano</a></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT">
