@@ -170,7 +170,7 @@ The app installs on Tizen 5.5 and later (2020+ TVs). Capture also needs the pict
 ## 📌 Status
 
 - Reimagined's changes were built and tried in a browser with simulated data. **No test on a real ESP32, LED strip or TV.**
-- The TV app interface was built, but the complete TV package (`.wgt`, with the .NET service) was never built.
+- The [automatic build](../../actions/workflows/build.yml) compiles the firmware and the .NET service and produces the TV package (`.wgt`) as a downloadable artifact. That package was **never installed on a TV**.
 - No published releases: build from the code.
 - The technical documents and some messages from the TV service are in English only.
 - The controller has no password for its commands: keep it on your home network, never exposed to the Internet, and change the default update password.

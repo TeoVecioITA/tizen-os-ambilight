@@ -165,7 +165,7 @@ L'app si installa da Tizen 5.5 in poi (TV dal 2020). La cattura richiede anche l
 ## 📌 Stato
 
 - Le novità di Reimagined sono state compilate e provate nel browser con dati simulati. **Nessuna prova su un ESP32, una striscia LED o una TV veri.**
-- L'interfaccia dell'app TV è stata compilata, ma il pacchetto TV completo (`.wgt`, con il servizio .NET) non è mai stato creato.
+- La [compilazione automatica](../../actions/workflows/build.yml) compila il firmware e il servizio .NET e produce il pacchetto TV (`.wgt`) come file scaricabile. Quel pacchetto **non è mai stato installato su una TV**.
 - Nessuna release pubblicata: si compila dal codice.
 - I documenti tecnici e alcuni messaggi del servizio TV sono solo in inglese.
 - I comandi del controller non richiedono password: tienilo sulla rete di casa, mai esposto a Internet, e cambia la password di aggiornamento predefinita.
